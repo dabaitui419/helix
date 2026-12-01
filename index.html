@@ -376,43 +376,17 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
   <div class="grid">
     <div class="card">
       <h2><span class="bar"></span>三层口径：配额 → 执行预算 → 实际排放</h2>
-      <div class="kv"><span class="k">每日配额 base（57 天未变）</span><span class="v gd">31,500</span></div>
-      <div class="kv"><span class="k">D57 执行预算（系数 45%）</span><span class="v">14,175</span></div>
-      <div class="kv"><span class="k">D57 实际排放（官方口径）</span><span class="v rd">881.14</span></div>
-      <div class="kv"><span class="k">D58 执行系数（今日）</span><span class="v cy" id="f57">50%</span></div>
-      <div class="kv"><span class="k">D58 执行预算（=31,500×50%）</span><span class="v">15,750</span></div>
-      <div class="note i" style="margin-top:14px">
-        执行系数<b>每天由协议按市场状态动态结算</b>（官方字段 DailyFactorFinalized，风险等级 2），不是固定值。
-        D1=100% → 一路降到 <b>D26–D54 连续 29 天 30%</b> → D55=35% → D56=40% → D57=45% → <b>D58=50%</b>。
-      </div>
+      <div id="emTop"><div class="note i">加载中…</div></div>
+      <div class="note i" id="emFactorNote" style="margin-top:14px"></div>
       <div id="chartSettle"></div>
-      <div class="legend">
-        <span><i style="background:var(--gd)"></i>每日配额 31,500</span>
-        <span><i style="background:var(--cy)"></i>执行预算（= 配额 × 系数）</span>
-      </div>
+      <div class="legend" id="emLegend"></div>
     </div>
-
     <div class="card">
-      <h2><span class="bar"></span>57 天累计：钱都去哪了</h2>
-      <div class="kv"><span class="k">配额累计</span><span class="v">1,795,500</span></div>
-      <div class="kv"><span class="k">执行预算累计（46.3%）</span><span class="v">831,165.3</span></div>
-      <div class="kv"><span class="k">实际排放累计（2.2%）</span><span class="v rd">39,967.3</span></div>
-      <div class="kv"><span class="k">压制量累计（74.8%）</span><span class="v gd">1,343,286.9</span></div>
-      <div class="kv"><span class="k">动态未分配累计（23.0%）</span><span class="v">412,245.8</span></div>
-      <div class="bar3">
-        <div style="width:2.2%;background:#D9534F" title="实际排放 2.2%">2.2%</div>
-        <div style="width:23.0%;background:#A855F7" title="动态未分配 23.0%">23.0%</div>
-        <div style="width:74.8%;background:#C08A00" title="压制量 74.8%">74.8%</div>
-      </div>
-      <div class="legend">
-        <span><i style="background:var(--rd)"></i>实际排放 39,967.3</span>
-        <span><i style="background:var(--pp)"></i>动态未分配 412,245.8</span>
-        <span><i style="background:var(--gd)"></i>压制量 1,343,286.9</span>
-      </div>
-      <div class="note w" style="margin-top:14px">
-        <b>动态三池</b>：56 天动态预算约 408,495，真正批准分到地址的只有 <b>3,337 枚（不足 1%）</b>。
-        未发放部分按白皮书 8.14：<b>50% 转 DAO 组织激励储备 + 50% 转保险储备池</b>，不再返回 Community。
-      </div>
+      <h2><span class="bar"></span>累计：钱都去哪了</h2>
+      <div id="emCum"></div>
+      <div class="bar3" id="emBar"></div>
+      <div class="legend" id="emBarLegend"></div>
+      <div class="note w" id="emNoteW" style="margin-top:14px"></div>
       <div class="note i">
         压制量 = 系数压制 + 静态预算未激活；实际排放 = 静态实际激活 + 动态批准。
         三者相加 = 配额，官方 API 可逐日复核。
@@ -420,7 +394,6 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     </div>
   </div>
 </section>
-
 <!-- ============ TAB 3 P 等级 ============ -->
 <section class="panel" id="p3">
   <div class="grid">
@@ -1149,6 +1122,7 @@ async function refreshTop(silent) {
     $('hActual').textContent = fmt(S.official.lastSettled.actual, 2);
     $('hPrice').textContent = fmt(S.official.priceLive, 0);
     calcMain();
+    renderEmission();
     st.textContent = '✓ 已刷新：' + parts.join(' · ') + '（' + new Date().toLocaleTimeString('zh-CN') + '）';
   } catch (e) {
     st.textContent = '刷新失败（浏览器跨域或网络限制），继续使用内置数据';
@@ -1186,7 +1160,8 @@ document.querySelectorAll('.tab').forEach(t => {
     document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
     t.classList.add('on');
     $(t.dataset.p).classList.add('on');
-    if (t.dataset.p === 'p3') drawSettleChart();
+    if (t.dataset.p === 'p2') renderEmission();
+    if (t.dataset.p === 'p3') calcLevel();
     if (t.dataset.p === 'p5') calcRoi();
     if (t.dataset.p === 'p6' && $('r6Addr') && $('r6Addr').value.trim()) queryRight();
     if (t.dataset.p === 'p7') c7build();
@@ -1293,32 +1268,100 @@ function calcMain() {
 if ($('inReinvest')) $('inReinvest').addEventListener('change', calcMain);
 
 // ---------- TAB2 图表 ----------
-function drawSettleChart() {
-  const H = S.history;
-  const W = 1000, HT = 300, PL = 52, PR = 16, PT = 20, PB = 34;
+// ---------- ③ 全网排放全景（实时） ----------
+function emKv(k, v, cls) { return '<div class="kv"><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; }
+function drawSettleChartLive(days) {
+  const el = $('chartSettle'); if (!el) return;
+  if (!days || !days.length) { el.innerHTML = '<div class="note w">暂无排放数据</div>'; return; }
+  const H = days;
+  const W = 1000, HT = 300, PL = 60, PR = 16, PT = 22, PB = 36;
   const iw = W - PL - PR, ih = HT - PT - PB;
-  const maxY = 34000;
-  const x = i => PL + (i / (H.length - 1)) * iw;
-  const y = v => PT + ih - (v / maxY) * ih;
-  const ptsA = H.map((r, i) => `${x(i).toFixed(1)},${y(r[2]).toFixed(1)}`).join(' ');
-  const area = `M ${x(0).toFixed(1)},${PT+ih} L ${H.map((r,i)=>`${x(i).toFixed(1)},${y(r[2]).toFixed(1)}`).join(' L ')} L ${x(H.length-1).toFixed(1)},${PT+ih} Z`;
-  const grid = [0, 10000, 20000, 30000].map(v =>
-    `<line x1="${PL}" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="#D9CBF5" stroke-dasharray="3 5"/>
-     <text x="${PL-8}" y="${y(v)+4}" text-anchor="end" fill="#A79BC4" font-size="10">${fmtInt(v)}</text>`).join('');
-  const ticks = [0, 10, 20, 30, 40, 55].filter(i => i < H.length).map(i =>
-    `<text x="${x(i)}" y="${PT+ih+18}" text-anchor="middle" fill="#A79BC4" font-size="10">D${H[i][0]}</text>`).join('');
-  $('chartSettle').innerHTML = `<svg viewBox="0 0 ${W} ${HT}" class="chart">
-    <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6D4AFF" stop-opacity=".4"/><stop offset="1" stop-color="#6D4AFF" stop-opacity="0"/>
-    </linearGradient></defs>
-    ${grid}
-    <line x1="${PL}" x2="${W-PR}" y1="${y(31500)}" y2="${y(31500)}" stroke="#C08A00" stroke-width="1.5" stroke-dasharray="6 4" opacity=".85"/>
-    <path d="${area}" fill="url(#ga)"/>
-    <polyline points="${ptsA}" fill="none" stroke="#6D4AFF" stroke-width="2.2"/>
-    ${ticks}
-  </svg>`;
+  const maxY = Math.max(35000, Math.max.apply(null, H.map(function (d) { return Math.max(d.budget, d.actual); }))) * 1.08;
+  const x = function (i) { return PL + (i / Math.max(1, H.length - 1)) * iw; };
+  const y = function (v) { return PT + ih - (Math.min(v, maxY) / maxY) * ih; };
+  const lineB = H.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.budget).toFixed(1); }).join(' ');
+  const lineA = H.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.actual).toFixed(1); }).join(' ');
+  const area = 'M ' + x(0).toFixed(1) + ',' + (PT + ih) + ' L ' + lineA.split(' ').join(' L ') + ' L ' + x(H.length - 1).toFixed(1) + ',' + (PT + ih) + ' Z';
+  const gy = [0, 10000, 20000, 30000].filter(function (v) { return v <= maxY; });
+  const grid = gy.map(function (v) {
+    return '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#D9CBF5" stroke-dasharray="3 5"/>' +
+      '<text x="' + (PL - 8) + '" y="' + (y(v) + 5) + '" text-anchor="end" fill="#A79BC4" font-size="12">' + fmtInt(v) + '</text>';
+  }).join('');
+  const step = Math.max(1, Math.floor(H.length / 7));
+  let ticks = '';
+  for (let i = 0; i < H.length; i += step) {
+    ticks += '<text x="' + x(i) + '" y="' + (PT + ih + 22) + '" text-anchor="middle" fill="#A79BC4" font-size="12">D' + H[i].day + '</text>';
+  }
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + HT + '" class="chart"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9534F" stop-opacity=".30"/><stop offset="1" stop-color="#D9534F" stop-opacity="0"/></linearGradient></defs>' +
+    grid +
+    '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y(31500) + '" y2="' + y(31500) + '" stroke="#C08A00" stroke-width="1.5" stroke-dasharray="6 4" opacity=".85"/>' +
+    '<polyline points="' + lineB + '" fill="none" stroke="#6D4AFF" stroke-width="2.2"/>' +
+    '<path d="' + area + '" fill="url(#ga)"/>' +
+    '<polyline points="' + lineA + '" fill="none" stroke="#D9534F" stroke-width="2"/>' +
+    '<text x="' + (PL + 6) + '" y="' + (y(31500) - 8) + '" fill="#C08A00" font-size="12">配额 31,500</text>' +
+    ticks + '</svg>';
 }
-
+async function renderEmission() {
+  if (!$('emTop')) return;
+  try {
+    const em = await fetch(API + 'emission').then(function (r) { return r.json(); });
+    const days = (em.recentDays || []).map(function (d) {
+      const base = Number(d.communityBase) || 0;
+      const fac = Number(d.factorBps) / 10000;
+      return {
+        day: Number(d.day), base: base, factor: fac, budget: base * fac,
+        actual: Number(d.communityActual) || 0,
+        unalloc: Number(d.dynamicUnallocated) || 0,
+        dyn: Number(d.dynamicApproved) || 0
+      };
+    });
+    const cur = em.clock || {};
+    const facToday = em.factor ? Number(em.factor.factorBps) / 100 : null;
+    const base = Number((em.community && em.community.budgetToday) || 31500);
+    const last = days[days.length - 1];
+    let h = '';
+    h += emKv('每日配额 base', fmtInt(base) + ' 枚', 'gd');
+    if (last) {
+      h += emKv('D' + last.day + ' 执行预算（系数 ' + (last.factor * 100).toFixed(0) + '%）', fmt(last.budget, 2) + ' 枚');
+      h += emKv('D' + last.day + ' 实际排放（官方口径）', fmt(last.actual, 2) + ' 枚', 'rd');
+    }
+    if (facToday != null) {
+      const cd = (cur.currentDay != null ? cur.currentDay : '?');
+      h += emKv('D' + cd + ' 执行系数（今日）', (facToday * 100).toFixed(1) + '%', 'cy');
+      h += emKv('D' + cd + ' 执行预算（=' + fmtInt(base) + '×' + (facToday * 100).toFixed(1) + '%）', fmt(base * facToday / 100, 2) + ' 枚');
+    }
+    $('emTop').innerHTML = h;
+    const tail = days.slice(-8).map(function (d) { return 'D' + d.day + '=' + (d.factor * 100).toFixed(0) + '%'; }).join(' → ');
+    $('emFactorNote').innerHTML = '执行系数<b>每天由协议按市场状态动态结算</b>（官方字段 DailyFactorFinalized，风险等级 ' +
+      (em.factor && em.factor.riskLevel != null ? em.factor.riskLevel : '—') + '）。最近 ' + Math.min(8, days.length) + ' 天：' + tail + '。';
+    drawSettleChartLive(days);
+    $('emLegend').innerHTML = '<span><i style="background:var(--gd)"></i>每日配额 ' + fmtInt(base) + '</span><span><i style="background:var(--pp)"></i>执行预算（配额 × 系数）</span><span><i style="background:var(--rd)"></i>实际排放</span>';
+    let budget = 0, dynB = 0, dynA = 0, winActual = 0;
+    days.forEach(function (d) { budget += d.budget; winActual += d.actual; dynB += d.budget * 0.5; dynA += d.dyn; });
+    const lastSettled = (em.community && em.community.lastSettledDay) || (last ? last.day : days.length);
+    const quotaAll = base * lastSettled;
+    const actualAll = Number((em.community && em.community.releasedCum) || winActual);
+    const supAll = Number((em.community && em.community.suppressedCum) || Math.max(0, quotaAll - actualAll));
+    const unallocAll = Math.max(0, quotaAll - actualAll - supAll);
+    const pct = function (v) { return quotaAll > 0 ? v / quotaAll * 100 : 0; };
+    const n = days.length;
+    let ch = '';
+    ch += emKv('全周期配额（D1–D' + lastSettled + '）', fmtInt(quotaAll) + ' 枚');
+    ch += emKv('全周期实际排放（官方 releasedCum）', fmt(actualAll, 1) + ' 枚（' + pct(actualAll).toFixed(1) + '%）', 'rd');
+    ch += emKv('全周期压制量（官方 suppressedCum）', fmt(supAll, 1) + ' 枚（' + pct(supAll).toFixed(1) + '%）', 'gd');
+    ch += emKv('全周期动态未分配（倒推）', fmt(unallocAll, 1) + ' 枚（' + pct(unallocAll).toFixed(1) + '%）');
+    ch += emKv('最近 ' + n + ' 天执行预算累计', fmt(budget, 1) + ' 枚');
+    ch += emKv('最近 ' + n + ' 天实际排放累计', fmt(winActual, 1) + ' 枚');
+    $('emCum').innerHTML = ch;
+    $('emBar').innerHTML = '<div style="width:' + pct(actualAll).toFixed(2) + '%;background:#D9534F">' + pct(actualAll).toFixed(1) + '%</div>' +
+      '<div style="width:' + pct(unallocAll).toFixed(2) + '%;background:#A855F7">' + pct(unallocAll).toFixed(1) + '%</div>' +
+      '<div style="width:' + pct(supAll).toFixed(2) + '%;background:#C08A00">' + pct(supAll).toFixed(1) + '%</div>';
+    $('emBarLegend').innerHTML = '<span><i style="background:var(--rd)"></i>实际排放 ' + fmt(actualAll, 1) + '</span><span><i style="background:var(--pp)"></i>动态未分配 ' + fmt(unallocAll, 1) + '</span><span><i style="background:var(--gd)"></i>压制量 ' + fmt(supAll, 1) + '</span>';
+    $('emNoteW').innerHTML = '<b>动态三池</b>：最近 ' + n + ' 天动态预算约 ' + fmt(dynB, 0) + ' 枚，真正批准分到地址的 <b>' + fmt(dynA, 0) + ' 枚（' + (dynB > 0 ? (dynA / dynB * 100).toFixed(2) : '0') + '%）</b>。未发放部分按白皮书 8.14：<b>50% 转 DAO 组织激励储备 + 50% 转保险储备池</b>，不再返回 Community。';
+  } catch (e) {
+    $('emTop').innerHTML = '<div class="note w">排放数据加载失败（跨域/网络限制）</div>';
+  }
+}
 // ---------- TAB3 等级 ----------
 const LV_NAMES = ['P1','P2','P3','P4','P5','P6','P7'];
 function calcLevel() {
@@ -1797,11 +1840,25 @@ const RPCS = {
   anubis: ['https://rpc.anubispace.org', 'https://browser.anubispace.org/api/eth-rpc', 'https://rpc2.anubispace.org'],
   polygon: ['https://polygon-bor-rpc.publicnode.com', 'https://1rpc.io/matic', 'https://polygon.drpc.org']
 };
+async function fetchJson(url, timeoutMs) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), timeoutMs || 6000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(tid); }
+}
 async function rpcCall(chain, method, params) {
   let lastErr = null;
   for (const url of (RPCS[chain] || [])) {
     try {
-      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) });
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 5000);
+      let r;
+      try {
+        r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }), signal: ctrl.signal });
+      } finally { clearTimeout(tid); }
       const j = await r.json();
       if (j && j.error) { lastErr = new Error(j.error.message || 'rpc error'); continue; }
       if (j && j.result !== undefined) return j.result;
@@ -1891,47 +1948,107 @@ if ($('c7go')) $('c7go').onclick = () => {
 };
 
 // —— ⑧ 钱包资产 ——
+// —— ⑧ 钱包资产（区块浏览器 API，GET 跨域友好）——
+const C8_BS = { anubis: 'https://browser.anubispace.org/api/v2/addresses/', polygon: 'https://polygon.blockscout.com/api/v2/addresses/' };
+const C8_BSAPI = { anubis: 'https://browser.anubispace.org/api', polygon: 'https://polygon.blockscout.com/api' };
+// 关注代币（固定显示，余额 0 也列出；地址均已链上核实）
+const C8_WATCH = {
+  anubis: [
+    { sym: 'DAI', name: 'Dai Stablecoin', dec: 18, addr: '0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14' },
+    { sym: 'AiLGNS', name: 'AiLGNS', dec: 18, addr: '0x256EdB652db43E721EC6A12B6b51b6967D3bb8cB' },
+    { sym: 'sLGNS', name: 'Staked Longinus', dec: 9, addr: '0x2243aE29F73137d678197b61B0621AE942845B8C' },
+    { sym: 'LGNS', name: 'Longinus', dec: 9, addr: '0x4D1D808a081FdAc440703b3765FC61f8028C06B8' },
+    { sym: 'gLGNS', name: 'Governance LGNS', dec: 18, addr: '0xf140a92C156e76F5A1d3D6f96284b250330F8F4c' },
+    { sym: 'USDT', name: 'Bridged USDT', dec: 6, addr: '0xDfb6a28BC6DC51fed17c27C880F2c66cDd040A3e' },
+    { sym: 'A', name: 'Bridged A', dec: 18, addr: '0xA921267c56B3a57696d6Fd7949c9FaD0A8E0c177' },
+    { sym: 'fLGNS', name: 'Fun Longinus', dec: 18, addr: '0xffFfBe730E2CdE54D8928D36F547e41DEb66Aaaa' }
+  ],
+  polygon: [
+    { sym: 'DAI', name: 'Dai (P链)', dec: 18, addr: '0x8f3cf7ad23cd3cadbd9735aff958023239c6a063' },
+    { sym: 'USDT', name: 'Tether', dec: 6, addr: '0xc2132D05D31c914a87C6611C10748AEb04B58e8F' },
+    { sym: 'USDC', name: 'USD Coin', dec: 6, addr: '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359' },
+    { sym: 'WBTC', name: 'Wrapped BTC', dec: 8, addr: '0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6' },
+    { sym: 'WETH', name: 'Wrapped ETH', dec: 18, addr: '0x7ceb23fd6bc0add59e62ac25578270cff1b9f619' },
+    { sym: 'LGNS', name: 'LGNS (P链)', dec: 18, addr: '0xeb51d9a39ad5eef215dc0bf39a8821ff804a0f01' },
+    { sym: 'sLGNS', name: 'sLGNS (P链)', dec: 18, addr: '0x99a57e6c8558bc6689f894e068733adf83c19725' }
+  ]
+};
+async function c8tokenBalance(chain, token, addr) {
+  const u = C8_BSAPI[chain] + '?module=account&action=tokenbalance&contractaddress=' + token + '&address=' + addr;
+  const j = await fetchJson(u, 8000);
+  if (!j || String(j.status) !== '1' || j.result == null) throw new Error('余额查询失败');
+  return BigInt(j.result);
+}
+async function c8chainRows(chain, addr) {
+  const base = C8_BS[chain] + addr;
+  const rows = [];
+  const notes = [];
+  const nativeSym = chain === 'anubis' ? 'DAI (gas)' : 'POL';
+  let info = null, toks = null;
+  try { info = await fetchJson(base, 8000); } catch (e) { notes.push('原生币查询失败'); }
+  try { toks = await fetchJson(base + '/token-balances', 12000); } catch (e) { toks = null; }
+  let native = 0n; try { native = BigInt((info && info.coin_balance) || '0'); } catch (e) {}
+  rows.push([CHAIN_CN(chain), '原生币', nativeSym, info ? fmtUnits(native, 18) : '—', '']);
+  const map = {};
+  if (Array.isArray(toks)) {
+    toks.forEach(function (x) {
+      const tk = x.token || {};
+      const a = (tk.address_hash || '').toLowerCase();
+      if (!a) return;
+      const dec = Number(tk.decimals || 18);
+      let v = 0n; try { v = BigInt(x.value || '0'); } catch (e) {}
+      map[a] = { sym: tk.symbol || '?', name: tk.name || '', dec: dec, v: v };
+    });
+  }
+  // 关注代币：固定显示（余额 0 也列）
+  const watch = C8_WATCH[chain] || [];
+  const watchRes = await Promise.all(watch.map(async function (w) {
+    const key = w.addr.toLowerCase();
+    if (map[key]) { const m = map[key]; delete map[key]; return { w: w, v: m.v, dec: m.dec }; }
+    try { const v = await c8tokenBalance(chain, w.addr, addr); return { w: w, v: v, dec: w.dec }; }
+    catch (e) { return { w: w, v: null, dec: w.dec }; }
+  }));
+  watchRes.forEach(function (r) {
+    rows.push([CHAIN_CN(chain), '代币', r.w.sym + ' · ' + r.w.name, r.v === null ? '查询失败' : fmtUnits(r.v, r.dec), r.w.addr]);
+  });
+  // 其他代币（非关注，仅余额 > 0）
+  const rest = Object.keys(map).map(function (k) {
+    const m = map[k];
+    return { addr: k, sym: m.sym, v: m.v, dec: m.dec };
+  }).filter(function (x) { return x.v > 0n; });
+  rest.sort(function (a, b) { return a.v > b.v ? -1 : (a.v < b.v ? 1 : 0); });
+  rest.slice(0, 30).forEach(function (x) {
+    rows.push([CHAIN_CN(chain), /LP/i.test(x.sym) ? 'LP 份额' : '代币', x.sym, fmtUnits(x.v, x.dec), x.addr]);
+  });
+  if (rest.length > 30) rows.push([CHAIN_CN(chain), '—', '…其余 ' + (rest.length - 30) + ' 个有余额代币省略', '', '']);
+  return { rows: rows, notes: notes };
+}
 async function c8query() {
   const addr = ($('c8addr') ? $('c8addr').value : '').trim();
-  if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { $('c8res').innerHTML = '<span class="rd">地址格式不对</span>'; return; }
-  const out = $('c8res'); out.innerHTML = '查询中…（两链原生币、代币、NFT、LP）';
-  const rows = [];
-  try { const nat = hexBig(await rpcCall('anubis', 'eth_getBalance', [addr, 'latest'])); rows.push(['A链', '原生币', 'DAI (gas)', fmtUnits(nat, 18), '']); } catch (e) { rows.push(['A链', '原生币', '查询失败', '—', '']); }
-  try { const nat = hexBig(await rpcCall('polygon', 'eth_getBalance', [addr, 'latest'])); rows.push(['马蹄链', '原生币', 'POL', fmtUnits(nat, 18), '']); } catch (e) { rows.push(['马蹄链', '原生币', '查询失败', '—', '']); }
-  const toks = (CHAIN_DATA && CHAIN_DATA.knownTokens) || {};
+  const out = $('c8res');
+  if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { out.innerHTML = '<span class="rd">地址格式不对（0x + 40 位十六进制）</span>'; return; }
+  out.innerHTML = '查询中…（区块浏览器 API，约 3~12 秒）';
+  const rows = [], notes = [];
   for (const chain of ['anubis', 'polygon']) {
-    for (const tk of (toks[chain] || [])) {
-      const bal = await tokenBalance(chain, tk.address, addr);
-      let dec = 18;
-      try { const d = await ethCall(chain, tk.address, '0x313ce567'); if (d && d !== '0x') dec = Number(BigInt(d)); } catch (e) {}
-      rows.push([CHAIN_CN(chain), '代币', tk.name, fmtUnits(bal, dec), tk.address]);
+    try {
+      const r = await c8chainRows(chain, addr);
+      rows.push.apply(rows, r.rows);
+      if (r.notes.length) notes.push(CHAIN_CN(chain) + '：' + r.notes.join('、'));
+    } catch (e) {
+      const msg = (e && e.name === 'AbortError') ? '请求超时' : (e && e.message ? e.message : '查询失败');
+      notes.push(CHAIN_CN(chain) + '：' + msg);
+      rows.push([CHAIN_CN(chain), '—', '查询失败（' + msg + '）', '—', '']);
     }
   }
-  const nfts = (CHAIN_DATA && CHAIN_DATA.nftContracts) || {};
-  for (const chain of ['anubis', 'polygon']) {
-    for (const n of (nfts[chain] || [])) {
-      const bal = await tokenBalance(chain, n.address, addr);
-      rows.push([CHAIN_CN(chain), 'NFT', n.name, bal.toString(), n.address]);
-    }
-  }
-  for (const p of (((CHAIN_DATA || {}).ailgnsPools || {}).anubis || [])) {
-    const lp = await tokenBalance('anubis', p.address, addr);
-    let extra = '';
-    if (lp > 0n) {
-      try {
-        const r = await ethCall('anubis', p.address, '0x0902f1ac');
-        const w = (r.slice(2).match(/.{64}/g) || []);
-        const r0 = BigInt('0x' + w[0]), r1 = BigInt('0x' + w[1]), tot = BigInt('0x' + w[2]);
-        if (tot > 0n) extra = '（占池 ' + (Number(lp) / Number(tot) * 100).toFixed(4) + '%，≈ ' + fmtUnits(r0 * lp / tot, 18) + ' + ' + fmtUnits(r1 * lp / tot, 18) + '）';
-      } catch (e) {}
-    }
-    rows.push(['A链', 'LP 份额', p.name, fmtUnits(lp, 18) + extra, p.address]);
-  }
-  out.innerHTML = '<div style="overflow:auto"><table style="min-width:860px"><tr><th>链</th><th>类型</th><th>资产</th><th class="num">余额</th><th>合约</th></tr>' +
-    rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="num">' + r[3] + '</td><td style="font-size:16px">' + (r[4] || '') + '</td></tr>').join('') + '</table></div>';
+  let html = '<div class="tablewrap"><table style="min-width:820px"><tr><th>链</th><th>类型</th><th>资产</th><th class="num">余额</th><th>合约</th></tr>' +
+    rows.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="num">' + r[3] + '</td><td style="font-size:14px">' + (r[4] || '') + '</td></tr>';
+    }).join('') + '</table></div>';
+  if (notes.length) html += '<div class="note w" style="margin-top:10px">部分数据失败：' + notes.join('；') + '</div>';
+  html += '<div style="font-size:13px;color:var(--dm);margin-top:8px">数据来源：Blockscout API。前 8 行是「关注代币」（余额 0 也显示），后面是有余额的其他代币（最多 30 个）。</div>';
+  out.innerHTML = html;
 }
 if ($('c8go')) $('c8go').onclick = c8query;
-
 // —— ⑨ 资金监控台 ——
 function c9build() {
   const box = $('c9groups');
