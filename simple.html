@@ -323,15 +323,12 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     <h2><span class="bar"></span>P 级成员名单（链上扫描 · 每人数据）</h2>
     <div class="note i" style="margin-top:0">
       名单由链上事件扫描生成（PowerRecorded 真实 DAI 累计 + 推荐树三线业绩 + 当前锁仓价值），按官方门槛推算 P 级：
-      <b id="pCounts">加载中…</b>。官方口径（D57 评估）：P1 232 · P2 62 · P3 15 · P4 3（评估 524,737 地址）。
+      <b id="pCounts">加载中…</b>。官方口径（实时）：<span id="pOffCounts">加载中…</span>。
       <br/>列说明：ve = 锁仓价值（DAI）· 大区/二区/三区 = 三条最大直推线业绩 · 直推 = 一级下级数 · 团队算力 = 团队 DAI 业绩；
       点<b>地址</b>可查该地址的官方动态数据（增长/网络算力、奖励累计）。
     </div>
     <div class="chips" id="pLevelTabs" style="margin-top:10px">
-      <button class="chip on" data-lv="P1">P1</button>
-      <button class="chip" data-lv="P2">P2</button>
-      <button class="chip" data-lv="P3">P3</button>
-      <button class="chip" data-lv="P4">P4</button>
+      <span style="font-size:14px;color:var(--dm)">名单加载中…</span>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center">
       <div class="inp" style="flex:1;min-width:260px"><input id="pSearch" placeholder="按地址搜索…" style="font-size:17.5px"/></div>
@@ -356,43 +353,17 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
   <div class="grid">
     <div class="card">
       <h2><span class="bar"></span>三层口径：配额 → 执行预算 → 实际排放</h2>
-      <div class="kv"><span class="k">每日配额 base（57 天未变）</span><span class="v gd">31,500</span></div>
-      <div class="kv"><span class="k">D57 执行预算（系数 45%）</span><span class="v">14,175</span></div>
-      <div class="kv"><span class="k">D57 实际排放（官方口径）</span><span class="v rd">881.14</span></div>
-      <div class="kv"><span class="k">D58 执行系数（今日）</span><span class="v cy" id="f57">50%</span></div>
-      <div class="kv"><span class="k">D58 执行预算（=31,500×50%）</span><span class="v">15,750</span></div>
-      <div class="note i" style="margin-top:14px">
-        执行系数<b>每天由协议按市场状态动态结算</b>（官方字段 DailyFactorFinalized，风险等级 2），不是固定值。
-        D1=100% → 一路降到 <b>D26–D54 连续 29 天 30%</b> → D55=35% → D56=40% → D57=45% → <b>D58=50%</b>。
-      </div>
+      <div id="emTop"><div class="note i">加载中…</div></div>
+      <div class="note i" id="emFactorNote" style="margin-top:14px"></div>
       <div id="chartSettle"></div>
-      <div class="legend">
-        <span><i style="background:var(--gd)"></i>每日配额 31,500</span>
-        <span><i style="background:var(--cy)"></i>执行预算（= 配额 × 系数）</span>
-      </div>
+      <div class="legend" id="emLegend"></div>
     </div>
-
     <div class="card">
-      <h2><span class="bar"></span>57 天累计：钱都去哪了</h2>
-      <div class="kv"><span class="k">配额累计</span><span class="v">1,795,500</span></div>
-      <div class="kv"><span class="k">执行预算累计（46.3%）</span><span class="v">831,165.3</span></div>
-      <div class="kv"><span class="k">实际排放累计（2.2%）</span><span class="v rd">39,967.3</span></div>
-      <div class="kv"><span class="k">压制量累计（74.8%）</span><span class="v gd">1,343,286.9</span></div>
-      <div class="kv"><span class="k">动态未分配累计（23.0%）</span><span class="v">412,245.8</span></div>
-      <div class="bar3">
-        <div style="width:2.2%;background:#D9534F" title="实际排放 2.2%">2.2%</div>
-        <div style="width:23.0%;background:#A855F7" title="动态未分配 23.0%">23.0%</div>
-        <div style="width:74.8%;background:#C08A00" title="压制量 74.8%">74.8%</div>
-      </div>
-      <div class="legend">
-        <span><i style="background:var(--rd)"></i>实际排放 39,967.3</span>
-        <span><i style="background:var(--pp)"></i>动态未分配 412,245.8</span>
-        <span><i style="background:var(--gd)"></i>压制量 1,343,286.9</span>
-      </div>
-      <div class="note w" style="margin-top:14px">
-        <b>动态三池</b>：56 天动态预算约 408,495，真正批准分到地址的只有 <b>3,337 枚（不足 1%）</b>。
-        未发放部分按白皮书 8.14：<b>50% 转 DAO 组织激励储备 + 50% 转保险储备池</b>，不再返回 Community。
-      </div>
+      <h2><span class="bar"></span>累计：钱都去哪了</h2>
+      <div id="emCum"></div>
+      <div class="bar3" id="emBar"></div>
+      <div class="legend" id="emBarLegend"></div>
+      <div class="note w" id="emNoteW" style="margin-top:14px"></div>
       <div class="note i">
         压制量 = 系数压制 + 静态预算未激活；实际排放 = 静态实际激活 + 动态批准。
         三者相加 = 配额，官方 API 可逐日复核。
@@ -400,7 +371,6 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     </div>
   </div>
 </section>
-
 <!-- ============ TAB 3 P 等级 ============ -->
 <section class="panel" id="p3">
   <div class="card" style="margin-bottom:18px">
@@ -449,7 +419,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       <h3 style="margin-top:20px">逐级对照</h3>
       <div class="ladder" id="ladder"></div>
       <div class="note i" style="margin-top:16px">
-        官方对全网 <b>524,737</b> 个地址评估（D57）：P1–P4 分别为 <b>232 / 62 / 15 / 3</b> 人，P5–P7 为 <b>0 人</b>。
+        官方实时：<span id="lvOffCounts">加载中…</span>。
         三个区的划分口径官方未公开，链上只能按最大 3 条直推线估算（215/59/14/3），以官方 DApp 为准。
       </div>
     </div>
@@ -866,7 +836,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       <div class="chips" id="p13pools" style="margin-top:4px">
         <label class="chip on" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p0" data-pool="AILGNS_DAI_PAIR" checked disabled style="width:14px;height:14px;margin:0"/> 主池 AiLGNS/DAI</label>
         <label class="chip on" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p1" data-pool="AILGNS_LGNS_PAIR" checked style="width:14px;height:14px;margin:0"/> AiLGNS/LGNS</label>
-        <label class="chip" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p2" data-pool="AILGNS_GLGNS_PAIR" style="width:14px;height:14px;margin:0"/> AiLGNS/gLGNS</label>
+        <label class="chip" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p2" data-pool="AILGNS_GLGNS_PAIR" checked style="width:14px;height:14px;margin:0"/> AiLGNS/gLGNS</label>
         <label class="chip" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p3" data-pool="AILGNS_USDT_PAIR" style="width:14px;height:14px;margin:0"/> AiLGNS/USDT</label>
         <label class="chip" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p4" data-pool="AILGNS_A_PAIR" style="width:14px;height:14px;margin:0"/> AiLGNS/A</label>
       </div>
@@ -909,7 +879,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
         <b>多池动态路由</b><br/>
         不集中在主池卖，按流动性/深度/成交量/滑点/风险分配：<br/>
         AiLGNS/DAI 主池 · /LGNS · /gLGNS · /USDT · /A<br/>
-        <span style="color:var(--rd)"><b>注意：目前只有主池 + LGNS 池开放交易，其余 3 池（gLGNS/USDT/A）尚未开放</b></span>
+        <span style="color:var(--rd)"><b>注意：主池 AiLGNS/DAI 恒定开放；LGNS 池 + gLGNS 池已开放；USDT / A 池尚未开放</b></span>
       </div>
       <div class="note o" style="margin:0">
         <b>滑点控制</b><br/>
@@ -1089,52 +1059,47 @@ syncDayBadge(S.meta.day);
 async function refreshTop(silent) {
   const st = $('refreshStatus');
   if (!silent) st.textContent = '正在刷新…';
+  const parts = [], fails = [];
+  let mon = null;
+  const e1 = await fetchJson(API + 'emission', 9000).catch(function () { fails.push('emission'); return null; });
+  const e2 = await fetchJson(API + 'power', 9000).catch(function () { fails.push('power'); return null; });
+  const e3 = await fetchJson(API + 'overview', 9000).catch(function () { fails.push('overview'); return null; });
+  if (!e1 || !e2 || !e3) { try { mon = await loadMonitor(); } catch (e) { mon = null; } }
   try {
-    const [em, pw, ov] = await Promise.all([
-      fetch(API + 'emission').then(r => r.json()),
-      fetch(API + 'power').then(r => r.json()),
-      fetch(API + 'overview').then(r => r.json())
-    ]);
-    const parts = [];
-    if (pw && pw.totalActivePower != null) {
-      S.official.totalActivePowerOfficial = Number(pw.totalActivePower);
-      const el = $('inActive'); if (el) el.value = Math.round(Number(pw.totalActivePower));
-      parts.push('全网算力 ' + fmt(Number(pw.totalActivePower), 0));
+    const ap = (e2 && e2.totalActivePower != null) ? Number(e2.totalActivePower) : (mon && mon.protocol ? Number(mon.protocol.activePower) : null);
+    if (ap != null && isFinite(ap) && ap > 0) {
+      S.official.totalActivePowerOfficial = ap;
+      const el = $('inActive'); if (el) el.value = Math.round(ap);
+      parts.push('全网算力 ' + fmt(ap, 0) + (e2 ? '' : '（备用）'));
     }
-    if (ov && ov.price != null) {
-      S.official.priceLive = Number(ov.price);
-      const ip = $('inPrice'); if (ip) ip.value = Math.round(Number(ov.price));
-      parts.push('参考价 ' + fmt(Number(ov.price), 2));
+    const pr = (e3 && e3.price != null) ? Number(e3.price) : (mon && mon.protocol ? Number(mon.protocol.priceDAI) : null);
+    if (pr != null && isFinite(pr) && pr > 0) {
+      S.official.priceLive = pr;
+      const ip = $('inPrice'); if (ip) ip.value = Math.round(pr);
+      parts.push('参考价 ' + fmt(pr, 2) + (e3 ? '' : '（备用）'));
     }
-    if (em) {
-      if (em.clock && em.clock.currentDay != null) syncDayBadge(Number(em.clock.currentDay));
-      if (em.factor) {
-        S.official.factorToday = em.factor;
-        if ($('f57')) $('f57').textContent = (Number(em.factor.factorBps) / 100).toFixed(1) + '%';
-      }
-      if (em.community && em.community.lastSettledDay != null) {
-        const row = (em.recentDays || []).find(x => Number(x.day) === Number(em.community.lastSettledDay));
-        if (row && row.communityActual != null) {
-          S.official.lastSettled.actual = Number(row.communityActual);
-          S.official.lastSettled.day = Number(em.community.lastSettledDay);
-          parts.push('D' + em.community.lastSettledDay + ' 实际排放 ' + fmt(Number(row.communityActual), 2));
-        }
-        if (em.community.releasedCum != null) {
-          S.official.releasedCum = Number(em.community.releasedCum);
-          S.official.suppressedCum = Number(em.community.suppressedCum);
-        }
-      }
+    const cd = (e1 && e1.clock && e1.clock.currentDay != null) ? Number(e1.clock.currentDay) : (mon && mon.protocol ? Number(mon.protocol.day) : null);
+    if (cd != null) syncDayBadge(cd);
+    const fb = (e1 && e1.factor && e1.factor.factorBps != null) ? Number(e1.factor.factorBps) : (mon && mon.rewards && mon.rewards.latest ? Number(mon.rewards.latest.factorBps) : null);
+    if (fb != null) { S.official.factorToday = { day: cd, factorBps: fb }; if ($('f57')) $('f57').textContent = (fb / 100).toFixed(1) + '%'; }
+    let la = null, ld = null;
+    if (e1 && e1.community && e1.community.lastSettledDay != null) {
+      ld = Number(e1.community.lastSettledDay);
+      const row = (e1.recentDays || []).find(function (x) { return Number(x.day) === ld; });
+      if (row && row.communityActual != null) la = Number(row.communityActual);
     }
+    if (la == null && mon && mon.rewards && mon.rewards.latest) { ld = Number(mon.rewards.latest.day); la = Number(mon.rewards.latest.total); }
+    if (la != null) { S.official.lastSettled.actual = la; S.official.lastSettled.day = ld; parts.push('D' + ld + ' 实际排放 ' + fmt(la, 2) + (e1 ? '' : '（备用）')); }
     $('hActive').textContent = fmt(S.official.totalActivePowerOfficial, 0);
     $('hActual').textContent = fmt(S.official.lastSettled.actual, 2);
     $('hPrice').textContent = fmt(S.official.priceLive, 0);
     calcMain();
-    st.textContent = '✓ 已刷新：' + parts.join(' · ') + '（' + new Date().toLocaleTimeString('zh-CN') + '）';
+    renderEmission();
+    st.textContent = (fails.length ? '⚠ ' + fails.join('/') + ' 接口失败，已用备用源 · ' : '✓ 已刷新：') + parts.join(' · ') + '（' + new Date().toLocaleTimeString('zh-CN') + '）';
   } catch (e) {
-    st.textContent = '刷新失败（浏览器跨域或网络限制），继续使用内置数据';
+    st.textContent = '刷新失败：' + ((e && e.message) ? e.message : '网络/跨域限制');
   }
-}
-if ($('btnTopRefresh')) $('btnTopRefresh').onclick = () => refreshTop(false);
+}if ($('btnTopRefresh')) $('btnTopRefresh').onclick = () => refreshTop(false);
 // 自动刷新：打开页面即拉一次；之后每 10 分钟一次；切回标签页时（超过 5 分钟）补拉
 let lastRefreshAt = 0;
 const origRefresh = refreshTop;
@@ -1166,7 +1131,8 @@ document.querySelectorAll('.tab').forEach(t => {
     document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
     t.classList.add('on');
     $(t.dataset.p).classList.add('on');
-    if (t.dataset.p === 'p3') drawSettleChart();
+    if (t.dataset.p === 'p2') renderEmission();
+    if (t.dataset.p === 'p3') calcLevel();
     if (t.dataset.p === 'p5') calcRoi();
     if (t.dataset.p === 'p6' && $('r6Addr') && $('r6Addr').value.trim()) queryRight();
     if (t.dataset.p === 'p7') c7build();
@@ -1238,7 +1204,7 @@ function calcMain() {
     $('outNet').textContent = fmt(netN, 2) + ' DAI';
     $('outPct').textContent = dai > 0 ? (netN / dai * 100).toFixed(2) + '%' : '—';
     $('outLife').textContent = fmt(remain, 2) + ' / ' + fmt(power, 2) + '（上限 = 初始算力 = 250% 本金）';
-    $('fml').textContent =
+    if ($('fml')) $('fml').textContent =
       'Power     = ' + fmt(dai, 0) + ' × 2.5' + (lgns > 0 ? ' + ' + fmt(lgns, 0) + ' × 2.0' : '') + ' = ' + fmt(power, 2) + '\n' +
       '每日收益  = 当日算力 × 0.28% = ' + fmt(day1Dai, 2) + ' DAI（首日 = 本金 × 0.7%）\n' +
       '算力衰减  = 每天扣当天值 × 0.2795%：' + fmt(power, 2) + ' → ' + fmt(power * (1 - DECAY), 2) + ' → …\n' +
@@ -1258,7 +1224,7 @@ function calcMain() {
     $('reInjected').textContent = fmt(injected, 2) + ' DAI';
     $('reCash').textContent = fmt(cash, 2) + ' DAI';
     $('rePowerEnd').textContent = fmt(pRe, 2);
-    $('fml').textContent =
+    if ($('fml')) $('fml').textContent =
       '复投模式：先复投 ' + reDays + ' 天，再从复投结束那天起算持有 ' + days + ' 天（总周期 ' + totalDays + ' 天）\n' +
       '前 ' + reDays + ' 天：每天收益卖出（扣 ' + (feePct * 100).toFixed(1) + '%）后按 1 DAI → 2.5 算力复投（无现金）\n' +
       '之后 ' + days + ' 天：每天领到的币全部卖出，累计现金\n' +
@@ -1272,33 +1238,137 @@ function calcMain() {
 if ($('inReinvest')) $('inReinvest').addEventListener('change', calcMain);
 
 // ---------- TAB2 图表 ----------
-function drawSettleChart() {
-  const H = S.history;
-  const W = 1000, HT = 300, PL = 52, PR = 16, PT = 20, PB = 34;
+// ---------- ③ 全网排放全景（实时） ----------
+function emKv(k, v, cls) { return '<div class="kv"><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; }
+function drawSettleChartLive(days) {
+  const el = $('chartSettle'); if (!el) return;
+  if (!days || !days.length) { el.innerHTML = '<div class="note w">暂无排放数据</div>'; return; }
+  const H = days;
+  const W = 1000, HT = 300, PL = 60, PR = 16, PT = 22, PB = 36;
   const iw = W - PL - PR, ih = HT - PT - PB;
-  const maxY = 34000;
-  const x = i => PL + (i / (H.length - 1)) * iw;
-  const y = v => PT + ih - (v / maxY) * ih;
-  const ptsA = H.map((r, i) => `${x(i).toFixed(1)},${y(r[2]).toFixed(1)}`).join(' ');
-  const area = `M ${x(0).toFixed(1)},${PT+ih} L ${H.map((r,i)=>`${x(i).toFixed(1)},${y(r[2]).toFixed(1)}`).join(' L ')} L ${x(H.length-1).toFixed(1)},${PT+ih} Z`;
-  const grid = [0, 10000, 20000, 30000].map(v =>
-    `<line x1="${PL}" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="#D9CBF5" stroke-dasharray="3 5"/>
-     <text x="${PL-8}" y="${y(v)+4}" text-anchor="end" fill="#A79BC4" font-size="10">${fmtInt(v)}</text>`).join('');
-  const ticks = [0, 10, 20, 30, 40, 55].filter(i => i < H.length).map(i =>
-    `<text x="${x(i)}" y="${PT+ih+18}" text-anchor="middle" fill="#A79BC4" font-size="10">D${H[i][0]}</text>`).join('');
-  $('chartSettle').innerHTML = `<svg viewBox="0 0 ${W} ${HT}" class="chart">
-    <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6D4AFF" stop-opacity=".4"/><stop offset="1" stop-color="#6D4AFF" stop-opacity="0"/>
-    </linearGradient></defs>
-    ${grid}
-    <line x1="${PL}" x2="${W-PR}" y1="${y(31500)}" y2="${y(31500)}" stroke="#C08A00" stroke-width="1.5" stroke-dasharray="6 4" opacity=".85"/>
-    <path d="${area}" fill="url(#ga)"/>
-    <polyline points="${ptsA}" fill="none" stroke="#6D4AFF" stroke-width="2.2"/>
-    ${ticks}
-  </svg>`;
+  const maxY = Math.max(35000, Math.max.apply(null, H.map(function (d) { return Math.max(d.budget, d.actual); }))) * 1.08;
+  const x = function (i) { return PL + (i / Math.max(1, H.length - 1)) * iw; };
+  const y = function (v) { return PT + ih - (Math.min(v, maxY) / maxY) * ih; };
+  const lineB = H.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.budget).toFixed(1); }).join(' ');
+  const lineA = H.map(function (d, i) { return x(i).toFixed(1) + ',' + y(d.actual).toFixed(1); }).join(' ');
+  const area = 'M ' + x(0).toFixed(1) + ',' + (PT + ih) + ' L ' + lineA.split(' ').join(' L ') + ' L ' + x(H.length - 1).toFixed(1) + ',' + (PT + ih) + ' Z';
+  const gy = [0, 10000, 20000, 30000].filter(function (v) { return v <= maxY; });
+  const grid = gy.map(function (v) {
+    return '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#D9CBF5" stroke-dasharray="3 5"/>' +
+      '<text x="' + (PL - 8) + '" y="' + (y(v) + 5) + '" text-anchor="end" fill="#A79BC4" font-size="12">' + fmtInt(v) + '</text>';
+  }).join('');
+  const step = Math.max(1, Math.floor(H.length / 7));
+  let ticks = '';
+  for (let i = 0; i < H.length; i += step) {
+    ticks += '<text x="' + x(i) + '" y="' + (PT + ih + 22) + '" text-anchor="middle" fill="#A79BC4" font-size="12">D' + H[i].day + '</text>';
+  }
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + HT + '" class="chart"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9534F" stop-opacity=".30"/><stop offset="1" stop-color="#D9534F" stop-opacity="0"/></linearGradient></defs>' +
+    grid +
+    '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y(31500) + '" y2="' + y(31500) + '" stroke="#C08A00" stroke-width="1.5" stroke-dasharray="6 4" opacity=".85"/>' +
+    '<polyline points="' + lineB + '" fill="none" stroke="#6D4AFF" stroke-width="2.2"/>' +
+    '<path d="' + area + '" fill="url(#ga)"/>' +
+    '<polyline points="' + lineA + '" fill="none" stroke="#D9534F" stroke-width="2"/>' +
+    '<text x="' + (PL + 6) + '" y="' + (y(31500) - 8) + '" fill="#C08A00" font-size="12">配额 31,500</text>' +
+    ticks + '</svg>';
 }
-
-// ---------- TAB3 等级 ----------
+// ---------- 数据源：官方 API + 监测站兜底 ----------
+const MONITOR_DATA_URL = 'https://cdn.jsdelivr.net/gh/dixonwei/ailgns-monitor@main/data.json';
+let MONITOR_CACHE = null, MONITOR_AT = 0;
+async function loadMonitor() {
+  if (MONITOR_CACHE && Date.now() - MONITOR_AT < 5 * 60 * 1000) return MONITOR_CACHE;
+  const d = await fetchJson(MONITOR_DATA_URL, 15000);
+  MONITOR_CACHE = d; MONITOR_AT = Date.now();
+  return d;
+}
+async function loadEmissionNormalized() {
+  try {
+    const em = await fetchJson(API + 'emission', 9000);
+    if (em && em.recentDays && em.recentDays.length) {
+      return {
+        source: '官方 API',
+        clock: em.clock || {},
+        factor: em.factor || {},
+        community: em.community || {},
+        recentDays: em.recentDays.map(function (d) {
+          const base = Number(d.communityBase) || 0;
+          const fac = Number(d.factorBps) / 10000;
+          return { day: Number(d.day), base: base, factor: fac, budget: base * fac,
+                   actual: Number(d.communityActual) || 0,
+                   unalloc: Number(d.dynamicUnallocated) || 0,
+                   dyn: Number(d.dynamicApproved) || 0 };
+        })
+      };
+    }
+  } catch (e) {}
+  const mon = await loadMonitor();
+  const hist = (mon.rewards && mon.rewards.history) ? mon.rewards.history.slice().reverse() : [];
+  const days = hist.map(function (r) {
+    const base = Number(r.base) || 0;
+    const fac = Number(r.factorBps) / 10000;
+    const actual = Number(r.total) || 0;
+    const sup = Number(r.suppressed) || 0;
+    return { day: Number(r.day), base: base, factor: fac, budget: base * fac, actual: actual,
+             unalloc: Math.max(0, base - actual - sup), dyn: 0 };
+  });
+  const latest = (mon.rewards && mon.rewards.latest) || {};
+  return {
+    source: '监测站（备用）',
+    clock: { currentDay: (mon.protocol && mon.protocol.day) || null, currentEpoch: (mon.protocol && mon.protocol.epoch) || null },
+    factor: { factorBps: Number(latest.factorBps) || 5000, riskLevel: '—' },
+    community: { budgetToday: latest.base || 31500, lastSettledDay: latest.day || null, releasedCum: null, suppressedCum: null },
+    recentDays: days
+  };
+}
+async function renderEmission() {
+  if (!$('emTop')) return;
+  try {
+    const em = await loadEmissionNormalized();
+    const days = em.recentDays || [];
+    const last = days[days.length - 1];
+    const facToday = (em.factor && em.factor.factorBps != null) ? Number(em.factor.factorBps) / 100 : null;
+    const base = Number((em.community && em.community.budgetToday) || 31500);
+    const curDay = (em.clock && em.clock.currentDay != null) ? em.clock.currentDay : null;
+    let h = '';
+    h += emKv('每日配额 base', fmtInt(base) + ' 枚', 'gd');
+    if (last) {
+      h += emKv('D' + last.day + ' 执行预算（系数 ' + (last.factor * 100).toFixed(0) + '%）', fmt(last.budget, 2) + ' 枚');
+      h += emKv('D' + last.day + ' 实际排放', fmt(last.actual, 2) + ' 枚', 'rd');
+    }
+    if (facToday != null) {
+      h += emKv('D' + (curDay != null ? curDay : '?') + ' 执行系数（今日）', (facToday * 100).toFixed(1) + '%', 'cy');
+      h += emKv('D' + (curDay != null ? curDay : '?') + ' 执行预算（=' + fmtInt(base) + '×' + (facToday * 100).toFixed(1) + '%）', fmt(base * facToday / 100, 2) + ' 枚');
+    }
+    $('emTop').innerHTML = h;
+    const tail = days.slice(-8).map(function (d) { return 'D' + d.day + '=' + (d.factor * 100).toFixed(0) + '%'; }).join(' → ');
+    $('emFactorNote').innerHTML = '执行系数<b>每天由协议按市场状态动态结算</b>。最近 ' + Math.min(8, days.length) + ' 天：' + tail + '。数据来源：<b>' + em.source + '</b>';
+    drawSettleChartLive(days);
+    $('emLegend').innerHTML = '<span><i style="background:var(--gd)"></i>每日配额 ' + fmtInt(base) + '</span><span><i style="background:var(--pp)"></i>执行预算（配额 × 系数）</span><span><i style="background:var(--rd)"></i>实际排放</span>';
+    let budget = 0, dynB = 0, dynA = 0, winActual = 0;
+    days.forEach(function (d) { budget += d.budget; winActual += d.actual; dynB += d.budget * 0.5; dynA += d.dyn; });
+    const lastSettled = (em.community && em.community.lastSettledDay) || (last ? last.day : days.length);
+    const quotaAll = base * lastSettled;
+    const actualAll = (em.community && em.community.releasedCum != null) ? Number(em.community.releasedCum) : winActual;
+    const supAll = (em.community && em.community.suppressedCum != null) ? Number(em.community.suppressedCum) : days.reduce(function (s, d) { return s + Math.max(0, d.base - d.actual); }, 0);
+    const unallocAll = Math.max(0, quotaAll - actualAll - supAll);
+    const pct = function (v) { return quotaAll > 0 ? v / quotaAll * 100 : 0; };
+    const n = days.length;
+    let ch = '';
+    ch += emKv('全周期配额（D1–D' + lastSettled + '）', fmtInt(quotaAll) + ' 枚');
+    ch += emKv('全周期实际排放', fmt(actualAll, 1) + ' 枚（' + pct(actualAll).toFixed(1) + '%）', 'rd');
+    ch += emKv('全周期压制量', fmt(supAll, 1) + ' 枚（' + pct(supAll).toFixed(1) + '%）', 'gd');
+    ch += emKv('全周期动态未分配（倒推）', fmt(unallocAll, 1) + ' 枚（' + pct(unallocAll).toFixed(1) + '%）');
+    ch += emKv('最近 ' + n + ' 天执行预算累计', fmt(budget, 1) + ' 枚');
+    ch += emKv('最近 ' + n + ' 天实际排放累计', fmt(winActual, 1) + ' 枚');
+    $('emCum').innerHTML = ch;
+    $('emBar').innerHTML = '<div style="width:' + pct(actualAll).toFixed(2) + '%;background:#D9534F">' + pct(actualAll).toFixed(1) + '%</div>' +
+      '<div style="width:' + pct(unallocAll).toFixed(2) + '%;background:#A855F7">' + pct(unallocAll).toFixed(1) + '%</div>' +
+      '<div style="width:' + pct(supAll).toFixed(2) + '%;background:#C08A00">' + pct(supAll).toFixed(1) + '%</div>';
+    $('emBarLegend').innerHTML = '<span><i style="background:var(--rd)"></i>实际排放 ' + fmt(actualAll, 1) + '</span><span><i style="background:var(--pp)"></i>动态未分配 ' + fmt(unallocAll, 1) + '</span><span><i style="background:var(--gd)"></i>压制量 ' + fmt(supAll, 1) + '</span>';
+    $('emNoteW').innerHTML = '<b>动态三池</b>：最近 ' + n + ' 天动态预算约 ' + fmt(dynB, 0) + ' 枚' + (dynA > 0 ? '，真正批准分到地址的 <b>' + fmt(dynA, 0) + ' 枚（' + (dynA / dynB * 100).toFixed(2) + '%）</b>' : '') + '。未发放部分按白皮书 8.14：<b>50% 转 DAO 组织激励储备 + 50% 转保险储备池</b>。';
+  } catch (e) {
+    $('emTop').innerHTML = '<div class="note w">排放数据加载失败（官方接口与监测站备用源都不可达）</div>';
+  }
+}// ---------- TAB3 等级 ----------
 const LV_NAMES = ['P1','P2','P3','P4','P5','P6','P7'];
 function calcLevel() {
   const zones = [num('z1'), num('z2'), num('z3')].sort((a,b) => b - a);
@@ -1588,6 +1658,7 @@ async function loadPLevels(force) {
     const c = P_DATA.counts || {};
     $('pCounts').textContent = '链上扫描：P1 ' + (c.P1 || 0) + ' · P2 ' + (c.P2 || 0) + ' · P3 ' + (c.P3 || 0) + ' · P4 ' + (c.P4 || 0) + ' 人';
     st.textContent = '已加载 · 生成时间 ' + String(P_DATA.generatedAt || '').slice(0, 16).replace('T', ' ') + ' UTC';
+    buildPLevelTabs();
     renderPList();
   } catch (e) {
     st.textContent = '加载失败';
@@ -1671,17 +1742,45 @@ function renderPList() {
     };
   });
 }
-document.querySelectorAll('#pLevelTabs .chip').forEach(c => {
-  c.onclick = () => {
-    document.querySelectorAll('#pLevelTabs .chip').forEach(x => x.classList.remove('on'));
-    c.classList.add('on');
-    pCurLevel = c.dataset.lv;
-    renderPList();
-  };
-});
+function buildPLevelTabs() {
+  const box = $('pLevelTabs');
+  if (!box || !P_DATA || !P_DATA.levels) return;
+  const counts = P_DATA.counts || {};
+  const items = P_DATA.levels.map(function (lv) {
+    const name = lv.level;
+    let n = counts[name];
+    if (n == null) n = (lv.list ? lv.list.length : 0);
+    return { name: name, n: n };
+  });
+  if (!items.length) return;
+  if (!items.some(function (x) { return x.name === pCurLevel; })) pCurLevel = items[0].name;
+  box.innerHTML = items.map(function (x) {
+    return '<button class="chip' + (x.name === pCurLevel ? ' on' : '') + '" data-lv="' + x.name + '">' + x.name + ' · ' + x.n + ' 人</button>';
+  }).join('');
+  document.querySelectorAll('#pLevelTabs .chip').forEach(function (c) {
+    c.onclick = function () {
+      document.querySelectorAll('#pLevelTabs .chip').forEach(function (x) { x.classList.remove('on'); });
+      c.classList.add('on');
+      pCurLevel = c.dataset.lv;
+      renderPList();
+    };
+  });
+}
+async function loadOfficialLevelCounts() {
+  try {
+    const d = await fetch(API + 'level').then(function (r) { return r.json(); });
+    const c = {};
+    (d.distribution || []).forEach(function (x) { c[x.level] = x.members; });
+    const parts = [1, 2, 3, 4, 5, 6, 7].map(function (i) { return 'P' + i + ' ' + (c[i] != null ? c[i] : 0); }).join(' · ');
+    const txt = 'P1–P7：' + parts + '（评估 ' + fmtInt(d.evaluated || 0) + ' 地址 · D' + (d.day != null ? d.day : '?') + ' 评估）';
+    if ($('pOffCounts')) $('pOffCounts').textContent = txt;
+    if ($('lvOffCounts')) $('lvOffCounts').textContent = txt;
+  } catch (e) {}
+}
 if ($('pSearch')) $('pSearch').addEventListener('input', renderPList);
 if ($('btnPReload')) $('btnPReload').onclick = () => loadPLevels(true);
 if ($('pMemberBody')) loadPLevels(false);
+loadOfficialLevelCounts();
 
 // ---------- 官方 API 查询 ----------
 const API = 'https://awakehelix.io/api/v1/';
@@ -2053,10 +2152,10 @@ async function obsRefresh() {
       poolHtml =
         '<div class="card" style="box-shadow:none;margin-top:14px"><h3 style="margin-top:0">流动性池（官方 /liquidity · 5 个池子）</h3>' +
         '<div class="kv"><span class="k">总 TVL</span><span class="v cy">' + fmt(totalTvl, 0) + ' USD</span></div>' +
-        '<div style="overflow:auto"><table style="min-width:860px"><tr><th>池子</th><th class="num">TVL (USD)</th><th class="num">24h 成交量</th><th class="num">24h 手续费</th><th class="num">价格</th><th class="num">健康度</th><th class="num">权重</th></tr>' +
-        pools.map(p => '<tr><td>' + (POOL_NAME[p.key] || p.key) + '</td><td class="num">' + fmt(Number(p.tvlUsd), 0) + '</td><td class="num">' + fmt(Number(p.volume24hUsd), 0) + '</td><td class="num">' + fmt(Number(p.fees24hUsd), 2) + '</td><td class="num">' + (p.price ? fmt(Number(p.price), 2) : '—') + '</td><td class="num">' + fmtInt(p.healthScore) + '</td><td class="num">' + (p.weightBps ? (Number(p.weightBps) / 100).toFixed(1) + '%' : '—') + '</td></tr>').join('') +
+        '<div style="overflow:auto"><table style="min-width:860px"><tr><th>池子</th><th class="num">TVL (USD)</th><th class="num">24h 成交量</th><th class="num">24h 手续费</th><th class="num">价格</th><th class="num">健康度</th><th class="num">权重</th><th>状态</th></tr>' +
+        pools.map(p => '<tr><td>' + (POOL_NAME[p.key] || p.key) + '</td><td class="num">' + fmt(Number(p.tvlUsd), 0) + '</td><td class="num">' + fmt(Number(p.volume24hUsd), 0) + '</td><td class="num">' + fmt(Number(p.fees24hUsd), 2) + '</td><td class="num">' + (p.price ? fmt(Number(p.price), 2) : '—') + '</td><td class="num">' + fmtInt(p.healthScore) + '</td><td class="num">' + (p.weightBps ? (Number(p.weightBps) / 100).toFixed(1) + '%' : '—') + '</td><td class="' + (p.key === 'AILGNS_DAI_PAIR' || Number(p.status) === 1 ? 'gn' : 'dm') + '">' + (p.key === 'AILGNS_DAI_PAIR' ? '恒定开放' : (Number(p.status) === 1 ? '已开放' : '未开放')) + '</td></tr>').join('') +
         '</table></div>' +
-        '<div style="font-size:17px;color:var(--dm);margin-top:8px">数据来源：awakehelix.io/api/v1/pools（官方流动性页）· 健康度/权重为合约状态机字段<br/><b style="color:var(--rd)">注意：目前只有 2 个池开放交易（主池 AiLGNS/DAI + AiLGNS/LGNS），其余 3 池尚未开放</b></div></div>';
+        '<div style="font-size:17px;color:var(--dm);margin-top:8px">数据来源：awakehelix.io/api/v1/pools（官方流动性页）· 健康度/权重为合约状态机字段<br/><b style="color:var(--rd)">注意：主池 AiLGNS/DAI 恒定开放；另外已开放 LGNS 池 + gLGNS 池；USDT / A 池尚未开放</b></div></div>';
     }
     out.innerHTML =
       '<div class="grid">' +
@@ -2270,31 +2369,47 @@ async function loadP13Data() {
         else if (tok === P13_QTOK[p.quote].toLowerCase()) Q = raw / Math.pow(10, qdec);
       });
     } catch (e) { return null; }
-    return { key: p.key, A: A, Q: Q };
+    return { key: p.key, A: A, Q: Q, quote: p.quote };
   }));
-  P13POOL = {};
-  res.forEach(r => {
-    if (!r) return;
-    const qp = P13_QPRICE[P13_PAIRS.find(p => p.key === r.key).quote] || 0;
-    P13POOL[r.key] = { A: r.A, Q: r.Q, V: r.Q * qp };
-  });
   let pools = [];
   try { const pd = await fetch(API + 'pools').then(r => r.json()); pools = pd.pools || []; } catch (e) {}
+  const tvlByKey = {}, statusByKey = {};
+  pools.forEach(function (p) { tvlByKey[p.key] = Number(p.tvlUsd) || 0; statusByKey[p.key] = Number(p.status); });
+  P13POOL = {};
+  res.forEach(function (r) { if (!r) return; P13POOL[r.key] = { A: r.A, Q: r.Q, quote: r.quote, V: 0, tvl: tvlByKey[r.key] || 0, status: statusByKey[r.key] }; });
+  const mainRec = P13POOL['AILGNS_DAI_PAIR'];
+  const mainPrice = (mainRec && mainRec.A > 0 && mainRec.Q > 0) ? (mainRec.Q / mainRec.A) : 0;
+  Object.keys(P13POOL).forEach(function (k) {
+    const rec = P13POOL[k];
+    if (!rec || !(rec.Q > 0)) return;
+    let qp = 0;
+    if (rec.quote === 'DAI') qp = 1;
+    else if (rec.tvl > 0 && mainPrice > 0) qp = (rec.tvl - rec.A * mainPrice) / rec.Q;
+    if (!(qp > 0) || !isFinite(qp)) qp = P13_QPRICE[rec.quote] || 0;
+    rec.qp = qp;
+    rec.V = rec.Q * qp;
+  });
   const mainBase = P13POOL['AILGNS_DAI_PAIR'];
-  if (mainBase && mainBase.A > 0) {
+  if (mainBase && mainBase.A > 0 && mainBase.V > 0) {
     P13A = mainBase.A; P13D = mainBase.V;
     if ($('p13price')) $('p13price').value = (mainBase.V / mainBase.A).toFixed(2);
   } else {
-    const main = pools.find(p => p.key === 'AILGNS_DAI_PAIR');
+    const main = pools.find(function (p) { return p.key === 'AILGNS_DAI_PAIR'; });
     if (main && main.price && main.tvlUsd) {
       P13A = Number(main.tvlUsd) / 2 / Number(main.price);
       P13D = Number(main.tvlUsd) / 2;
       if ($('p13price')) $('p13price').value = Number(main.price).toFixed(2);
     }
-    P13POOL['AILGNS_DAI_PAIR'] = { A: P13A, Q: P13D, V: P13D };
+    P13POOL['AILGNS_DAI_PAIR'] = { A: P13A, Q: P13D, V: P13D, quote: 'DAI', qp: 1, tvl: P13D * 2, status: 0 };
   }
-}
-function p13init() {
+  P13_PAIRS.forEach(function (p) {
+    if (p.key === 'AILGNS_DAI_PAIR') return;
+    const cb = document.querySelector('#p13pools input[data-pool="' + p.key + '"]');
+    if (!cb) return;
+    const st = statusByKey[p.key];
+    if (st != null) cb.checked = (st === 1);
+  });
+}function p13init() {
   ['p13qty', 'p13price', 'p13fee', 'p13days', 'p13buy'].forEach(id => { const el = $(id); if (el) el.oninput = p13calc; });
   document.querySelectorAll('#p13pools input[data-pool]').forEach(cb => { cb.onchange = p13calc; });
   if ($('p13out') && !$('p13out').dataset.loaded) {
@@ -2375,7 +2490,8 @@ if ($('p3Addr')) $('p3Addr').addEventListener('keydown', e => { if (e.key === 'E
 calcMain();
 calcLevel();
 calcRoi();
-drawSettleChart();
+renderEmission();
+loadOfficialLevelCounts();
 })();
 </script>
 </body>
