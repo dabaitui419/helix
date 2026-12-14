@@ -173,7 +173,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 <header>
   <div>
     <h1>小盛 丨 一天算八次</h1>
-    <p class="sub">HELIX 双螺旋收益测算：左螺旋（个人算力）＋ 右螺旋（社区动态池：增长 30% · 网络 40% · 共识 30%）</p>
+    <p class="sub">HELIX 双螺旋收益测算：左螺旋（算力排放：个人算力 + 社区动态池）＋ 右螺旋（DAO 激励：LP 底池 + veAiLGNS 投票）</p>
     <div class="badge"><span class="dot"></span>现在是第 <b id="dayBadge">58</b> 天 · 第 <b id="epochBadge">9</b> 纪元<span id="epochBlocks" style="display:inline-flex;gap:3px;margin-left:9px;align-items:center"></span></div>
     <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <button class="btn" id="btnTopRefresh" style="padding:8px 18px;font-size:17px">⟳ 刷新实时数据</button>
@@ -195,13 +195,14 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     <button class="tab" data-p="p2">📈 全网排放全景</button>
 
     <div class="navg"><span>左螺旋</span><small>算力 · 排放</small></div>
-    <button class="tab on" data-p="p1">⚡ 收益测算</button>
+    <button class="tab on" data-p="p1">⚡ 个人算力</button>
     <button class="tab" data-p="p4">🔄 回本测算</button>
     <button class="tab" data-p="p3">🏅 P 等级测算</button>
-
-    <div class="navg"><span>右螺旋</span><small>社区动态</small></div>
-    <button class="tab" data-p="p6">🌀 右螺旋收益</button>
+    <button class="tab" data-p="p6">🌀 社区动态池</button>
     <button class="tab" data-p="p12">🧩 三个池是什么</button>
+
+    <div class="navg"><span>右螺旋</span><small>DAO · LP · 投票</small></div>
+    <button class="tab" data-p="p14">🌱 右螺旋收益</button>
 
     <div class="navg"><span>交易与流动性</span><small>MARKET</small></div>
     <button class="tab" data-p="p13">📉 卖出冲击</button>
@@ -212,6 +213,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     <button class="tab" data-p="p8">💼 钱包资产</button>
     <button class="tab" data-p="p9">🏦 资金监控</button>
     <button class="tab" data-p="p11">🧰 小工具</button>
+    <button class="tab" data-p="p15">🩺 健康度</button>
   </aside>
   <div class="main">
 
@@ -219,7 +221,14 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 <section class="panel on" id="p1">
   <div class="grid">
     <div class="card">
-      <h2><span class="bar"></span>输入</h2>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:14.5px">
+        <b style="color:var(--tx);font-size:15.5px">币价日涨幅</b>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--mt)"><input type="radio" name="rGrow1" class="rGrow1" value="0" checked style="width:15px;height:15px"/>不涨</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--mt)"><input type="radio" name="rGrow1" class="rGrow1" value="0.001" style="width:15px;height:15px"/>+0.1%</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--mt)"><input type="radio" name="rGrow1" class="rGrow1" value="0.003" style="width:15px;height:15px"/>+0.3%</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--mt)"><input type="radio" name="rGrow1" class="rGrow1" value="0.005" style="width:15px;height:15px"/>+0.5%</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--mt)"><input type="radio" name="rGrow1" class="rGrow1" value="0.007" style="width:15px;height:15px"/>+0.7%</label>
+      </div>
 
       <h3>投入</h3>
       <div class="field">
@@ -231,25 +240,14 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
         <div class="inp"><input id="inLgns" type="number" value="0" min="0" step="100"/><span class="unit">LGNS</span></div>
       </div>
 
-      <h3>结算参数</h3>
       <div class="row2">
         <div class="field">
-          <label>币价假设</label>
-          <div class="inp"><input id="inPrice" type="number" value="845" min="0" step="10"/><span class="unit">DAI</span></div>
+          <label>卖出币价</label>
+          <div class="inp"><input id="inPrice" type="number" value="918" min="0" step="10"/><span class="unit">DAI</span></div>
         </div>
         <div class="field">
-          <label>持有天数</label>
+          <label>卖出</label>
           <div class="inp"><input id="inDays" type="number" value="30" min="1" step="1"/><span class="unit">天</span></div>
-        </div>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label>激活费 + 卖出费</label>
-          <div class="inp"><input id="inFee" type="number" value="5.5" min="0" max="30" step="0.1"/><span class="unit">%（默认 2.5+3）</span></div>
-        </div>
-        <div class="field">
-          <label>全网活跃算力<span class="tip">仅展示参考，不参与计算</span></label>
-          <div class="inp" style="opacity:.7"><input id="inActive" type="number" value="305722454" min="1" step="1000" readonly/><span class="unit">Power</span></div>
         </div>
       </div>
 
@@ -261,12 +259,12 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
         本页只用这个模型，不使用全网算力、当日实际排放与稀释。
       </div>
 
-      <h3 style="margin-top:16px">复投设置</h3>
+      <h3 style="margin-top:16px"><span style="color:#D32F2F">复投</span>设置</h3>
       <div class="field" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
         <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:17.5px;color:var(--tx);cursor:pointer;font-weight:600">
-          <input type="checkbox" id="inReinvest" style="width:16px;height:16px;accent-color:#6D4AFF"/> 领的币卖了 DAI 后复投
+          <input type="checkbox" id="inReinvest" style="width:16px;height:16px;accent-color:#6D4AFF"/> 领的币卖了 DAI 后<span style="color:#D32F2F">复投</span>
         </label>
-        <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:16px;color:var(--mt);font-weight:600">复投天数
+        <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:16px;color:var(--mt);font-weight:600"><span style="color:#D32F2F">复投</span>天数
           <span class="inp" style="width:120px;padding:0 10px"><input id="inReDays" type="number" value="30" min="1" step="1" style="font-size:16px;padding:8px 0"/><span class="unit">天</span></span>
         </label>
       </div>
@@ -278,29 +276,23 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 
     <div class="card hl">
       <h2><span class="bar"></span>每日收益（0.7% / 0.28% 模型）</h2>
+      <div id="p1GrowTag" style="font-size:13px;color:#D32F2F;margin:-2px 0 4px"></div>
       <div style="font-size:17px;color:var(--mt);margin-bottom:2px">你的算力 Power</div>
       <div class="big cy" id="outPower">—</div>
 
-      <div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:14px 16px;margin:14px 0">
-        <div class="kv"><span class="k">每日收益率（首日 = 本金 × 0.7%）</span><span class="v gd" id="outRate">—</span></div>
-        <div class="kv"><span class="k">当日收益（DAI）= 算力 × 0.28%</span><span class="v gd" id="outDai">—</span></div>
-        <div class="kv"><span class="k">当日币数 = 收益 ÷ 币价</span><span class="v gd" id="outToday">—</span></div>
-        <div class="kv"><span class="k">算力日衰减 = 当天算力 × 0.2795%</span><span class="v" id="outDecay">—</span></div>
-      </div>
-
       <div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:14px 16px;margin-bottom:14px">
-        <div class="kv"><span class="k">持有 <b id="lblDays">30</b> 天累计（币数）</span><span class="v" id="outTokN">—</span></div>
-        <div class="kv"><span class="k">累计收益（未扣费）</span><span class="v" id="outValN">—</span></div>
-        <div class="kv"><span class="k" id="lblNet">扣除激活费 + 卖出费</span><span class="v rd" id="outNet">—</span></div>
+        <div class="kv"><span class="k"><b id="lblDays">30</b> 天累计（币数）</span><span class="v" id="outTokN">—</span></div>
+        <div class="kv"><span class="k">累计收益（未计算手续费）</span><span class="v" id="outValN">—</span></div>
+        <div class="kv"><span class="k" id="lblNet">实际卖出得到</span><span class="v rd" id="outNet">—</span></div>
         <div class="kv"><span class="k">相当于本金的</span><span class="v pp" id="outPct">—</span></div>
-        <div class="kv"><span class="k">算力剩余 / 生命周期总额度</span><span class="v" id="outLife">—</span></div>
+        <div class="kv"><span class="k" style="color:#00A896;font-weight:600">算力剩余</span><span class="v" id="outLife" style="color:#00A896">—</span></div>
       </div>
 
       <div id="reBox" style="display:none;background:#FFFFFF;border:1px solid #6D4AFF66;border-radius:12px;padding:14px 16px;margin-bottom:14px">
-        <div class="kv"><span class="k">复投后第 <b id="reLblN">30</b> 天算力</span><span class="v cy" id="rePowerN">—</span></div>
-        <div class="kv"><span class="k">复投注资累计（净 DAI）</span><span class="v" id="reInjected">—</span></div>
+        <div class="kv"><span class="k"><span style="color:#D32F2F">复投</span>后第 <b id="reLblN">30</b> 天算力</span><span class="v cy" id="rePowerN">—</span></div>
+        <div class="kv"><span class="k"><span style="color:#D32F2F">复投</span>注资累计（净 DAI）</span><span class="v" id="reInjected">—</span></div>
         <div class="kv"><span class="k"><b>到期卖出所得（现金 DAI）</b></span><span class="v gd big" style="font-size:23px" id="reCash">—</span></div>
-        <div class="kv"><span class="k">期末算力（参考，不计入收益）</span><span class="v" id="rePowerEnd">—</span></div>
+
       </div>
 
       <div class="formula" id="fml">—</div>
@@ -323,19 +315,19 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
   </div>
 </section>
 
-<!-- ============ TAB 6 右螺旋收益（地址查询） ============ -->
+<!-- ============ TAB 6 社区动态池（左螺旋内 · 地址查询） ============ -->
 <section class="panel" id="p6">
   <div class="card">
-    <h2><span class="bar"></span>右螺旋收益 · 按钱包地址查询</h2>
+    <h2><span class="bar"></span>社区动态池（左螺旋内）· 按钱包地址查询</h2>
     <div class="note i" style="margin-top:0">
-      右螺旋 = <b>社区动态排放池</b>（占 Community 日内分配的 50%），内部按 <b>增长 30% · 网络 40% · 共识 30%</b> 分配。
-      输入钱包地址即可查询：该地址当天的个人算力 / 网络算力 / 占比、三个池的权重与奖励，最后汇总<b>今日右螺旋收益</b>。
+      社区动态池 = <b>左螺旋（Community 引擎）日内执行预算的 50%</b>，内部按 <b>增长 30% · 网络 40% · 共识 30%</b> 分配。它和「个人算力」同属左螺旋，<b>不是右螺旋</b>。
+      输入钱包地址即可查询：该地址当天的个人算力 / 网络算力 / 占比、三个池的权重与奖励，最后汇总<b>今日社区动态池收益</b>。
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
       <div class="inp" style="flex:1;min-width:320px"><input id="r6Addr" placeholder="输入钱包地址 0x..." style="font-size:17.5px"/></div>
-      <button class="btn" id="btnRight">查询右螺旋数据</button>
+      <button class="btn" id="btnRight">查询社区动态池数据</button>
     </div>
-    <div id="r6Result" style="margin-top:16px;font-size:17.5px;color:var(--mt)">输入地址后点「查询右螺旋数据」：读取官方个人算力、网络算力、P 等级与动态奖励记录（需网络可达 awakehelix.io；跨域受限时请在官方 DApp 查询）。</div>
+    <div id="r6Result" style="margin-top:16px;font-size:17.5px;color:var(--mt)">输入地址后点「查询社区动态池数据」：读取官方个人算力、网络算力、P 等级与动态奖励记录（需网络可达 awakehelix.io；跨域受限时请在官方 DApp 查询）。</div>
   </div>
 
   <!-- P 级成员名单（链上扫描 · 每人数据） -->
@@ -375,6 +367,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       <h2><span class="bar"></span>三层口径：配额 → 执行预算 → 实际排放</h2>
       <div id="emTop"><div class="note i">加载中…</div></div>
       <div class="note i" id="emFactorNote" style="margin-top:14px"></div>
+      <div class="note w" id="emDao" style="margin-top:10px"></div>
       <div id="chartSettle"></div>
       <div class="legend" id="emLegend"></div>
     </div>
@@ -462,8 +455,8 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       </div>
       <div class="row2">
         <div class="field">
-          <label>币价假设</label>
-          <div class="inp"><input id="rPrice" type="number" value="845" min="0" step="10"/></div>
+          <label>币价（可手动改）<span class="tip">默认实时价；改价后折算与下方情景立刻重算</span></label>
+          <div class="inp"><input id="rPrice" type="number" value="918" min="0" step="10"/><span class="unit">DAI</span></div>
         </div>
         <div class="field">
           <label>扣费合计（2.5%+3%）</label>
@@ -477,6 +470,21 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       </div>
       <div class="note o">
         例：10,000 DAI → 25,000 Power；首日 70 DAI（本金 0.7%），之后每天按算力衰减递减（约 0.7%/天 → 0.699%/天 → …）。
+      </div>
+
+      <div style="margin-top:18px">
+        <h3 style="margin:0 0 8px">币价上涨情景（单选，整页联动）</h3>
+        <div class="field" style="margin-bottom:8px">
+          <label>假设币价每天涨多少<span class="tip">选中后整页按这个涨幅重算：回本天数、累计收益、复投对比全部联动。口径：每天净收益仍按 DAI 计价；领到的 AiLGNS 按当日币价折算、累计持有，按当日币价计市值；市值 ≥ 本金即算回本（未扣卖出费）。</span></label>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:15.5px;padding:4px 0">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="rGrow" class="rGrow" value="0" checked style="width:15px;height:15px"/>不涨（基准）</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="rGrow" class="rGrow" value="0.001" style="width:15px;height:15px"/>每天 +0.1%</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="rGrow" class="rGrow" value="0.003" style="width:15px;height:15px"/>每天 +0.3%</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="rGrow" class="rGrow" value="0.005" style="width:15px;height:15px"/>每天 +0.5%</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="rGrow" class="rGrow" value="0.007" style="width:15px;height:15px"/>每天 +0.7%</label>
+          </div>
+        </div>
+        <div id="rGrowMode" style="font-size:13px;color:var(--dm)"></div>
       </div>
     </div>
     <div class="card hl">
@@ -494,15 +502,24 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
         <table>
           <tr><th>策略</th><th class="num">复投天数</th><th class="num">回本总天数</th><th class="num">回本时算力</th></tr>
           <tbody id="rBeTable"></tbody>
+          <tbody id="rBeCustom">
+            <tr>
+              <td>自定义复投</td>
+              <td class="num"><input id="rReDays" type="number" value="120" min="1" max="3650" step="10" style="width:80px;text-align:right;font-size:15px"/> 天</td>
+              <td class="num gd" id="rReBe">—</td>
+              <td class="num" id="rRePower">—</td>
+            </tr>
+          </tbody>
         </table>
         <div style="font-size:17px;color:var(--dm);margin-top:6px">
-          复投期间收益全部换成算力（无现金）；复投结束后开始累计现金，现金累计达到本金即算回本。「回本总天数」= 复投天数 + 之后收现金天数。
+          复投期间收益全部换成算力（无现金）；复投结束后领到的币累计持有，按当日币价计市值，市值达到本金即算回本。「回本总天数」= 复投天数 + 之后持有回本天数。复投期内每天卖币换 DAI 再买算力，卖价高低不影响复投期的算力增长；币价涨幅越高，复投结束后回本越快。
         </div>
       </div>
       <div class="note w" style="margin-top:16px">
-        <b>务必理解：</b>累计收益收敛于 250% 本金（算力发完即止），且算力逐日衰减，
+        <b>务必理解：</b>上面「币价上涨情景」选中某个日涨幅后，整页的回本天数 / 累计收益 / 复投对比都会按该涨幅重算（不涨 = 原口径：累计净收益 ≥ 本金即回本）。累计收益收敛于 250% 本金（算力发完即止），且算力逐日衰减，
         所以越往后日收益越低；币价按假设固定，实际会变。
       </div>
+
     </div>
   </div>
 </section>
@@ -580,7 +597,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 ⑤ 净到手     net        = Σ earn(n) × (1 − 激活费 − 卖出费) = × 94.5%
 ⑥ 生命周期上限 = 初始算力（DAI 计价）= 250% 本金，发完即止
 
-＜右螺旋 · 社区动态池＞
+＜社区动态池 · 左螺旋内部分配＞
 ⑦ 动态池     dynamic = 执行预算 × 50%
 ⑧ 三池拆分   growth 30% / network 40% / consensus 30%
 ⑨ 增长池可分配 = min(增长池, 增长池 × 增长系数, 新增业绩 × 30% ÷ 结算价)
@@ -588,7 +605,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 ⑪ 共识池份额   = 共识池 × 等级比例(P1 5% … P7 22%) × (你的小区算力 ÷ 同等级总和)</div>
     <div class="note w">
       <b>本计算器不做的事：</b>不预测币价、不预测实际排放、不预测未来算力。
-      实际排放与执行系数以官方 emission 页当日数据为准；右螺旋为按海报规则的<b>上限口径推演</b>，
+      实际排放与执行系数以官方 emission 页当日数据为准；社区动态池为按海报规则的<b>上限口径推演</b>，
       官方评分算法未公布，所有无法验证的变量都按官方已公开口径处理，宁可低估。
     </div>
   </div>
@@ -689,23 +706,23 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 <!-- ============ TAB 12 三个池是什么 ============ -->
 <section class="panel" id="p12">
   <div class="card">
-    <h2><span class="bar"></span>三个池是什么 · 右螺旋（社区动态池）拆解</h2>
+    <h2><span class="bar"></span>三个池是什么 · 社区动态池（左螺旋内）拆解</h2>
     <div class="note i" style="margin-top:0">
-      右螺旋 = <b>社区动态池</b> = 每日执行预算的 <b>50%</b>。这 50% 内部再拆成三个池：
+      社区动态池 = <b>左螺旋（Community 引擎）每日执行预算的 50%</b>。这 50% 内部再拆成三个池：
       <b>增长 30% · 网络 40% · 共识 30%</b>。本页只讲结构和规则，不参与任何计算；
       实际每天发多少、你拿了多少，见下方「实际发放」与「去哪里查」。
     </div>
 
-    <div class="formula">每日执行预算 = 31,500 × 执行系数（D58 = 50% → 15,750 枚）
+    <div class="formula">每日执行预算 = 31,500 × 执行系数（如 50% → 15,750 枚；系数每天变化）
 ├─ 50% 个人算力池（左螺旋）    ← 按个人算力占比分
-└─ 50% 社区动态池（右螺旋）    ← 本页三池
+└─ 50% 社区动态池（仍属左螺旋）  ← 本页三池
      ├─ 增长池 30%   ← 新业绩
      ├─ 网络池 40%   ← 网络传导
      └─ 共识池 30%   ← 等级 / 长期共识</div>
 
     <div class="note w">
       <b>关键：预算 ≠ 实际发放。</b>三池预算只是纸面上限，真正发多少由协议每日审批（DynamicRootSubmitted）决定。
-      D56 实测：动态池预算 6,300 枚，实际只批了 <b>101.97 枚（1.62%）</b>。
+      <span id="p12Key">加载中…</span>
     </div>
 
     <h3 style="color:var(--rd)">① 增长池（30%）—— 奖励「新业绩」</h3>
@@ -750,16 +767,8 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       结构（三个区）越健康，同级里拿得越多。
     </div>
 
-    <h3>实际发放（D56 实测，链上 DynamicRootSubmitted 事件）</h3>
-    <table>
-      <tr><th>项目</th><th class="num">数值</th><th>说明</th></tr>
-      <tr><td>动态池预算（执行预算 12,600 × 50%）</td><td class="num">6,300 枚</td><td>纸面上限</td></tr>
-      <tr><td><b>实际批准发放</b></td><td class="num rd"><b>101.97 枚</b></td><td>只占预算 <b>1.62%</b></td></tr>
-      <tr><td>其中：增长池</td><td class="num">16.43 枚</td><td>16.1%</td></tr>
-      <tr><td>其中：网络池</td><td class="num">29.81 枚</td><td>29.2%</td></tr>
-      <tr><td>其中：共识池</td><td class="num">55.74 枚</td><td>54.7%</td></tr>
-      <tr><td>56 天累计（动态池）</td><td class="num rd">3,337 枚</td><td>预算约 408,495 枚，实际 0.82%</td></tr>
-    </table>
+    <h3 id="p12RealityH">实际发放（每日更新）</h3>
+    <div id="p12Reality"><div class="note i">加载中…</div></div>
 
     <h3>去哪里查实际数据（三处，可互相复核）</h3>
     <div class="note i">
@@ -782,7 +791,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       总量 / 增长 / 网络 / 共识 / 无接收人 / 根哈希 —— 每日三池真实分配的原始数据。
     </div>
     <div class="note o">
-      <b>本计算器里：</b>「② 右螺旋收益」输入地址可查该地址的增长/网络/共识实际奖励；
+      <b>本计算器里：</b>「社区动态池」输入地址可查该地址的增长/网络/共识实际奖励；
       「P 级成员名单」的「增长算力 / 网络算力」两列即官方 <code>latest.growthPower / teamActivePower</code>；
       「⑩ AiLGNS 观测台」看今日结算与算力参与总览。
     </div>
@@ -823,7 +832,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       </table>
     </div>
     <div style="font-size:17px;color:var(--dm);margin-top:8px">
-      配色与「② 右螺旋收益」页一致：增长池 · 金 ｜ 网络池 · 青 ｜ 共识池 · 紫。
+      配色与「社区动态池」页一致：增长池 · 金 ｜ 网络池 · 青 ｜ 共识池 · 紫。
     </div>
   </div>
 </section>
@@ -870,7 +879,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       </div>
       <div style="overflow:auto;margin-top:8px"><table id="p13pooltbl" style="min-width:700px;font-size:17.5px"></table></div>
       <div style="font-size:16px;color:var(--dm);margin-top:6px">
-        深度 = min(报价侧储备 × 报价币 DAI 价, AiLGNS 储备 × 主池价)；报价侧折算不足 AiLGNS 价值 50% 的池视为"无法承接卖出"，自动不计入。
+        深度 = min(报价侧储备 × 报价币 DAI 价, AiLGNS 储备 × 主池价)；报价侧折算不足 AiLGNS 价值 50% 的池视为"无法承接卖出"，自动不计入。<br/>报价币价来源：<b>gLGNS = 链上 gLGNS/DAI 交易对（0x8c4E…9C58D）库存比实时折算</b>；LGNS 等用浏览器兑换率；其余用官方 TVL 反推。
         卫星池卖出拿到的是对应代币（LGNS/gLGNS/USDT/A），换回 DAI 还需再跳一次（成本未计入，结果偏乐观）。
       </div>
     </div>
@@ -907,7 +916,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
         <b>多池动态路由</b><br/>
         不集中在主池卖，按流动性/深度/成交量/滑点/风险分配：<br/>
         AiLGNS/DAI 主池 · /LGNS · /gLGNS · /USDT · /A<br/>
-        <span style="color:var(--rd)"><b>注意：主池 AiLGNS/DAI 恒定开放；LGNS 池 + gLGNS 池已开放；USDT / A 池尚未开放</b></span>
+        <span style="color:var(--rd)"><b>注意：主池 AiLGNS/DAI 只开放交易，LP 搭池尚未开放（无 DAO 激励）；已开放 LP 的是 LGNS 池 + gLGNS 池；USDT / A 池尚未开放</b></span>
       </div>
       <div class="note o" style="margin:0">
         <b>滑点控制</b><br/>
@@ -945,6 +954,128 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     <div class="note w">
       但要说清楚：保护机制控制的是<b>速度和路径</b>，不是"价格不会跌"。
       若市场自然买盘长期不足，LSP 库存持续堆积，释放速度会变慢、周期拉长——<b>能卖，但可能卖得慢、卖得便宜</b>。
+    </div>
+  </div>
+</section>
+<!-- ============ TAB 14 右螺旋收益（DAO 激励 · LP 底池 · veAiLGNS 投票） ============ -->
+<section class="panel" id="p14">
+  <div style="font-size:26px;font-weight:800;color:#E53935;text-align:center;margin:2px 0 16px;letter-spacing:2px">右螺旋收益请向下滑动 ↓</div>
+  <div class="card" style="margin-bottom:18px">
+    <h2><span class="bar"></span>右螺旋 = DAO 激励（LP 底池 + veAiLGNS 投票）</h2>
+    <div class="note i" style="margin-top:0">
+      右螺旋是 <b>DAO 引擎</b>：每日固定预算（现在约 <b id="rsBaseInline">4,038</b> 枚 AiLGNS），按 <b>Gauge 投票权重</b> 分给各流动性池的 <b>LP 提供者</b>；
+      持有 <b>veAiLGNS</b> 每周投票决定权重，并按票数分 <b>投票手续费</b>（来自交易手续费的一部分）。
+      左螺旋（个人算力 + 社区动态池）来自 Community 引擎（31,500/天），<b>两者完全独立</b>。
+    </div>
+    <div id="rsTop" style="margin-top:14px">加载中…</div>
+    <div style="font-size:13px;color:var(--dm);margin-top:10px">数据来源：官方 /api/v1/gauge · /api/v1/ve · /api/v1/overview（实时拉取）。</div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2><span class="bar"></span>当前纪元：各池 Gauge 权重与已执行</h2>
+    <div id="rsEpoch" class="note i" style="margin-top:0">加载中…</div>
+    <div id="rsGaugeTable"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 style="color:#E53935"><span class="bar"></span>① 搭 LP 底池 · 收益估算</h2>
+      <div class="note i" style="margin-top:0">只列出<b>已开放 LP 搭建</b>的池子（目前：LGNS 池、gLGNS 池）。主池 AiLGNS/DAI 只开放交易、LP 搭建尚未开放，所以不在可选范围。</div>
+      <div class="row2">
+        <div class="field">
+          <label>选择池子</label>
+          <div class="inp"><select id="rsPool" style="width:100%;background:transparent;border:0;color:inherit;font-size:17px;outline:none"></select></div>
+        </div>
+        <div class="field">
+          <label>投入 AiLGNS</label>
+          <div class="inp"><input id="rsLpAi" type="number" value="1000" min="0" step="100"/><span class="unit">AiLGNS</span></div>
+        </div>
+      </div>
+      <div id="rsLpOut" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2 style="color:#E53935"><span class="bar"></span>② veAiLGNS 投票 · 收益估算</h2>
+      <div class="row2">
+        <div class="field">
+          <label>你的 veAiLGNS 票数</label>
+          <div class="inp"><input id="rsVe" type="number" value="100" min="0" step="10"/><span class="unit">ve</span></div>
+        </div>
+        <div class="field">
+          <label>参考：本纪元总票数</label>
+          <div class="inp"><input id="rsVeTotal" type="text" value="—" readonly/></div>
+        </div>
+      </div>
+      <div class="note i" style="margin-top:0">
+        票数请在官方 dApp「我的 veAiLGNS」查看（ve 权重与锁仓时长有关）。投票激励来自 Turbine 激活费和卖出手续费的一部分，按票数占比分。
+      </div>
+      <div id="rsVeOut" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="note w" style="margin-top:14px">
+    <b>右螺旋和左螺旋互不重叠</b>：左螺旋 = Community 引擎（配额 31,500/天，个人算力 + 社区动态池，实际发放见「全网排放全景」）；
+    右螺旋 = DAO 引擎（预算 4,038.46/天起，按 Gauge 权重分给 LP + 投票手续费分给 ve 投票者）。两边各自按官方数据独立核算。
+  </div>
+</section>
+<!-- ============ TAB 15 健康度（Gauge HealthScore） ============ -->
+<section class="panel" id="p15">
+  <div class="card" style="margin-bottom:18px">
+    <h2><span class="bar"></span>健康度 · Gauge HealthScore（白皮书 13.9）</h2>
+    <div class="note i" style="margin-top:0">
+      Gauge 投票决定排放<b>方向</b>，但最终能不能发还要过 <b>HealthScore（池子健康值）</b> 门控：<br/>
+      <b>HealthScore = 0.30L + 0.20V + 0.20F + 0.20P + 0.10S</b>，五项各按 0–100 分计：<br/>
+      L 真实流动性健康 · V 真实交易活跃度 · F 手续费效率 · P 价格稳定性 · S 资本稳定性。<br/>
+      治理激励、veAiLGNS 票数、项目方自投票<b>不计入</b> HealthScore。
+    </div>
+    <table style="margin-top:10px">
+      <tr><th>HealthScore（H）</th><th>最高排放执行比例（HealthCap）</th><th>说明</th></tr>
+      <tr><td>80 ≤ H ≤ 100</td><td class="gn">100%</td><td>正常执行</td></tr>
+      <tr><td>60 ≤ H &lt; 80</td><td class="gd">80%</td><td>打 8 折</td></tr>
+      <tr><td>40 ≤ H &lt; 60</td><td class="gd">50%</td><td>打 5 折</td></tr>
+      <tr><td>H &lt; 40</td><td class="rd">0%</td><td>暂停新增排放</td></tr>
+    </table>
+    <div class="note w">
+      <b>可执行预算 = Gauge 预算 × HealthCap</b>；因健康度门控被削减的部分记为 <b>Health-Withheld Budget</b>，转入保险储备（不再分给其他池）。
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2><span class="bar"></span>当前各池健康度（官方 /api/v1/pools 实时）</h2>
+    <div id="p15res">加载中…</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="bar"></span>健康度计算器（按白皮书公式）</h2>
+      <div class="row2">
+        <div class="field"><label>L 真实流动性健康（0–100）</label><div class="inp"><input id="hL" type="number" value="60" min="0" max="100" step="1"/></div></div>
+        <div class="field"><label>V 真实交易活跃度</label><div class="inp"><input id="hV" type="number" value="60" min="0" max="100" step="1"/></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>F 手续费效率</label><div class="inp"><input id="hF" type="number" value="60" min="0" max="100" step="1"/></div></div>
+        <div class="field"><label>P 价格稳定性</label><div class="inp"><input id="hP" type="number" value="60" min="0" max="100" step="1"/></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>S 资本稳定性</label><div class="inp"><input id="hS" type="number" value="60" min="0" max="100" step="1"/></div></div>
+        <div class="field"><label>Gauge 预算（枚 AiLGNS，可选）</label><div class="inp"><input id="hBudget" type="number" value="1000" min="0" step="100"/><span class="unit">枚</span></div></div>
+      </div>
+      <div id="hOut" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2><span class="bar"></span>字段口径</h2>
+      <div class="note i">
+        <b>L</b> 真实流动性健康：达到协议标准的真实 LP 深度（不是只看 TVL 数字）<br/>
+        <b>V</b> 真实交易活跃度：存在真实市场交易<br/>
+        <b>F</b> 手续费效率：真实手续费反映市场使用程度<br/>
+        <b>P</b> 价格稳定性：价格是否被操纵 / 异常波动<br/>
+        <b>S</b> 资本稳定性：流动性是否快速撤离、资本是否稳定
+      </div>
+      <div class="note o">
+        <b>为什么有这个门控：</b>如果只按票数分排放，一个流动性很小、交易量很低的池子也可能靠大量治理票拿到远超真实贡献的激励。所以协议把 <b>Vote（方向）</b> 和 <b>Health（边界）</b> 分开：投票决定去哪，健康值决定能不能发。
+      </div>
+      <div class="note w">
+        官方 pools 接口里 <code>healthScore</code> 是 ×100 的整数（如 5896 → H = 58.96），<code>healthCapBps</code> 是 0–10000 的执行比例（5000 → 50%）。
+      </div>
     </div>
   </div>
 </section>
@@ -1100,10 +1231,11 @@ async function refreshTop(silent) {
       const el = $('inActive'); if (el) el.value = Math.round(ap);
       parts.push('全网算力 ' + fmt(ap, 0) + (e2 ? '' : '（备用）'));
     }
-    const pr = (e3 && e3.price != null) ? Number(e3.price) : (mon && mon.protocol ? Number(mon.protocol.priceDAI) : null);
+    const pr = (e3 && e3.latest && e3.latest.price != null) ? Number(e3.latest.price) : ((e3 && e3.price != null) ? Number(e3.price) : (mon && mon.protocol ? Number(mon.protocol.priceDAI) : null));
     if (pr != null && isFinite(pr) && pr > 0) {
       S.official.priceLive = pr;
       const ip = $('inPrice'); if (ip) ip.value = Math.round(pr);
+      const rp = $('rPrice'); if (rp) rp.value = Math.round(pr);
       parts.push('参考价 ' + fmt(pr, 2) + (e3 ? '' : '（备用）'));
     }
     const cd = (e1 && e1.clock && e1.clock.currentDay != null) ? Number(e1.clock.currentDay) : (mon && mon.protocol ? Number(mon.protocol.day) : null);
@@ -1122,7 +1254,10 @@ async function refreshTop(silent) {
     $('hActual').textContent = fmt(S.official.lastSettled.actual, 2);
     $('hPrice').textContent = fmt(S.official.priceLive, 0);
     calcMain();
+    calcRoi();
     renderEmission();
+    if ($('rsTop')) loadRightSpiral();
+    if ($('p12Reality')) loadPoolReality();
     st.textContent = (fails.length ? '⚠ ' + fails.join('/') + ' 接口失败，已用备用源 · ' : '✓ 已刷新：') + parts.join(' · ') + '（' + new Date().toLocaleTimeString('zh-CN') + '）';
   } catch (e) {
     st.textContent = '刷新失败：' + ((e && e.message) ? e.message : '网络/跨域限制');
@@ -1161,13 +1296,16 @@ document.querySelectorAll('.tab').forEach(t => {
     $(t.dataset.p).classList.add('on');
     if (t.dataset.p === 'p2') renderEmission();
     if (t.dataset.p === 'p3') calcLevel();
-    if (t.dataset.p === 'p5') calcRoi();
+    if (t.dataset.p === 'p4') calcRoi();
     if (t.dataset.p === 'p6' && $('r6Addr') && $('r6Addr').value.trim()) queryRight();
     if (t.dataset.p === 'p7') c7build();
     if (t.dataset.p === 'p9') c9build();
     if (t.dataset.p === 'p10') obsRefresh();
     if (t.dataset.p === 'p11') c11init();
+    if (t.dataset.p === 'p12') loadPoolReality();
     if (t.dataset.p === 'p13') p13init();
+    if (t.dataset.p === 'p14') loadRightSpiral();
+    if (t.dataset.p === 'p15') loadHealth();
   };
 });
 
@@ -1176,95 +1314,105 @@ document.querySelectorAll('.tab').forEach(t => {
 // 规则：每日收益 = 当日算力 × 0.28%；算力每天扣当天值的 0.2795%（×0.997205，D57–D59 实盘验证）
 const YIELD = 0.0028;          // 每日收益系数（实测 0.28%）
 const DECAY = 0.002795;        // 算力日衰减（实测 0.2795%，3 天实盘验证）
+function p1Grow() {
+  const el = document.querySelector('.rGrow1:checked');
+  return el ? Number(el.value) : 0;
+}
 function calcMain() {
   const dai = Math.max(0, num('inDai'));
   const lgns = Math.max(0, num('inLgns'));
   const price = Math.max(1e-9, num('inPrice'));
   const days = Math.max(1, num('inDays'));
-  const feePct = Math.min(30, Math.max(0, num('inFee'))) / 100;
+  const feePct = 0.055;   // 固定：2.5% 激活费 + 3% 卖出费
   const reinvest = $('inReinvest') && $('inReinvest').checked;
   const reDays = Math.max(1, Math.round(num('inReDays')) || 30);
-  // 复投模式下：先复投 N 天，再从复投结束那天起算「持有天数」→ 总周期 = N + D
   const totalDays = reinvest ? reDays + days : days;
+  const g = p1Grow();
+  const priceAt = function (d) { return price * Math.pow(1 + g, d - 1); };
 
   const power = dai * S.power.daiMultiplier + lgns * S.power.lgnsMultiplier;
   const day1Dai = power * YIELD;
   const day1Tok = day1Dai / price;
 
-  // 逐日模拟：不复投基线（按持有天数）
+  // 逐日模拟：不复投基线（按卖出天数）
   let curPower = power, cumDai = 0, cumTok = 0;
   for (let d = 1; d <= days; d++) {
     const e = curPower * YIELD;
-    cumDai += e; cumTok += e / price;
+    cumDai += e; cumTok += e / priceAt(d);
     curPower = curPower * (1 - DECAY);
   }
-  // 复投线：前 reDays 天复投，之后 days 天持有（现金）
-  let pRe = power, cumDaiRe = 0, cumTokRe = 0, injected = 0, cash = 0, pAtN = 0;
+  const pEnd = priceAt(days);
+  const cumVal = cumTok * pEnd;              // 领到的币持有到第 days 天的市值
+  // 复投线：前 reDays 天卖币换 DAI 复投；之后每天领到的币持有，最后一天按当时币价卖出
+  let pRe = power, cumDaiRe = 0, cumTokRe = 0, injected = 0, pAtN = 0, heldTok = 0;
   for (let d = 1; d <= totalDays; d++) {
     const e2 = pRe * YIELD;
-    cumDaiRe += e2; cumTokRe += e2 / price;
+    const p = priceAt(d);
+    cumDaiRe += e2; cumTokRe += e2 / p;
     const net = e2 * (1 - feePct);
     if (d <= reDays) {
       injected += net;
       pRe = pRe * (1 - DECAY) + net * S.power.daiMultiplier;
     } else {
-      cash += net;
+      heldTok += e2 / p;
       pRe = pRe * (1 - DECAY);
     }
     if (d === reDays) pAtN = pRe;
   }
-  const netN = cumDai * (1 - feePct);
+  const pEndRe = priceAt(totalDays);
+  const cumValRe = cumTokRe * pEndRe;
+  const cash = heldTok * pEndRe * (1 - feePct);
+  const netN = cumVal * (1 - feePct);
   const remain = power * Math.pow(1 - DECAY, days);
 
-  // 固定行（两种模式共用）
+  // 固定行
   $('outPower').textContent = fmt(power, 2);
-  $('outRate').textContent = dai > 0 ? (day1Dai / dai * 100).toFixed(4) + '% / 天' : '—';
-  $('outDai').textContent = fmt(day1Dai, 2) + ' DAI';
-  $('outToday').textContent = fmt(day1Tok, 6) + ' 枚';
-  $('outDecay').textContent = '−' + fmt(day1Dai, 2) + ' Power（当天算力 × 0.28%）';
+  if ($('outRate')) $('outRate').textContent = dai > 0 ? (day1Dai / dai * 100).toFixed(4) + '% / 天' : '—';
+  if ($('outDai')) $('outDai').textContent = fmt(day1Dai, 2) + ' DAI';
+  if ($('outToday')) $('outToday').textContent = fmt(day1Tok, 6) + ' 枚';
   $('lblDays').textContent = reinvest ? totalDays : days;
+  if ($('p1GrowTag')) $('p1GrowTag').textContent = g > 0 ? ('当前情景：币价每天 +' + (g * 100).toFixed(1) + '%（累计为持有币按当日币价折算的市值）') : '';
 
   $('reBox').style.display = reinvest ? '' : 'none';
 
   if (!reinvest) {
-    $('lblNet').textContent = '扣除激活费 + 卖出费';
+    $('lblNet').textContent = '实际卖出得到';
     $('outTokN').textContent = fmt(cumTok, 4) + ' 枚';
-    $('outValN').textContent = fmt(cumDai, 2) + ' DAI';
+    $('outValN').textContent = fmt(cumVal, 2) + ' DAI';
     $('outNet').textContent = fmt(netN, 2) + ' DAI';
     $('outPct').textContent = dai > 0 ? (netN / dai * 100).toFixed(2) + '%' : '—';
-    $('outLife').textContent = fmt(remain, 2) + ' / ' + fmt(power, 2) + '（上限 = 初始算力 = 250% 本金）';
-    $('fml').textContent =
+    if ($('outLife')) $('outLife').textContent = fmt(remain, 2);
+    if ($('fml')) $('fml').textContent =
       'Power     = ' + fmt(dai, 0) + ' × 2.5' + (lgns > 0 ? ' + ' + fmt(lgns, 0) + ' × 2.0' : '') + ' = ' + fmt(power, 2) + '\n' +
       '每日收益  = 当日算力 × 0.28% = ' + fmt(day1Dai, 2) + ' DAI（首日 = 本金 × 0.7%）\n' +
       '算力衰减  = 每天扣当天值 × 0.2795%：' + fmt(power, 2) + ' → ' + fmt(power * (1 - DECAY), 2) + ' → …\n' +
       '当日币数  = ' + fmt(day1Dai, 2) + ' ÷ ' + fmt(price, 0) + ' = ' + fmt(day1Tok, 6) + ' 枚\n' +
-      '持有 ' + days + ' 天累计 = ' + fmt(cumDai, 2) + ' DAI（' + fmt(cumTok, 4) + ' 枚）\n' +
-      '净到手    = ' + fmt(cumDai, 2) + ' × (1 − ' + (feePct * 100).toFixed(1) + '%) = ' + fmt(netN, 2) + ' DAI';
+      '持有 ' + days + ' 天累计 = ' + fmt(cumVal, 2) + ' DAI（' + fmt(cumTok, 4) + ' 枚）' + (g > 0 ? '（币价每天 +' + (g * 100).toFixed(1) + '%）' : '') + '\n' +
+      '净到手    = ' + fmt(cumVal, 2) + ' × (1 − ' + (feePct * 100).toFixed(1) + '%) = ' + fmt(netN, 2) + ' DAI';
   } else {
-    // 复投模式：只算到期卖出所得现金，不折算期末算力
-    $('lblNet').textContent = '到期卖出所得（净现金）';
-    $('outTokN').textContent = fmt(cumTokRe, 4) + ' 枚（累计卖出）';
-    $('outValN').textContent = fmt(cumDaiRe, 2) + ' DAI（累计产出，未扣费）';
+    // 复投模式：到期卖出所得现金
+    $('lblNet').textContent = '实际卖出得到';
+    $('outTokN').textContent = fmt(cumTokRe, 4) + ' 枚';
+    $('outValN').textContent = fmt(cumValRe, 2) + ' DAI';
     $('outNet').textContent = fmt(cash, 2) + ' DAI';
     $('outPct').textContent = dai > 0 ? (cash / dai * 100).toFixed(2) + '%' : '—';
-    $('outLife').textContent = '期末算力 ' + fmt(pRe, 0) + '（参考，不计入收益）';
+    if ($('outLife')) $('outLife').textContent = fmt(pRe, 0);
     $('reLblN').textContent = reDays;
     $('rePowerN').textContent = fmt(pAtN, 2);
     $('reInjected').textContent = fmt(injected, 2) + ' DAI';
     $('reCash').textContent = fmt(cash, 2) + ' DAI';
-    $('rePowerEnd').textContent = fmt(pRe, 2);
-    $('fml').textContent =
+    if ($('fml')) $('fml').textContent =
       '复投模式：先复投 ' + reDays + ' 天，再从复投结束那天起算持有 ' + days + ' 天（总周期 ' + totalDays + ' 天）\n' +
       '前 ' + reDays + ' 天：每天收益卖出（扣 ' + (feePct * 100).toFixed(1) + '%）后按 1 DAI → 2.5 算力复投（无现金）\n' +
-      '之后 ' + days + ' 天：每天领到的币全部卖出，累计现金\n' +
-      '到期卖出所得 = Σ(当日算力 × 0.28% × ' + ((1 - feePct) * 100).toFixed(1) + '%) = ' + fmt(cash, 2) + ' DAI（' + fmt(cash / price, 4) + ' 枚等值）\n' +
-      '复投注资累计 = ' + fmt(injected, 2) + ' DAI　｜　期末算力 = ' + fmt(pRe, 2) + '（参考，不计入收益）';
+      '之后 ' + days + ' 天：每天领到的币持有到期末卖出，累计现金\n' +
+      '到期卖出所得 = ' + fmt(cash, 2) + ' DAI' + (g > 0 ? '（币价每天 +' + (g * 100).toFixed(1) + '%）' : '') + '\n' +
+      '复投注资累计 = ' + fmt(injected, 2) + ' DAI';
   }
-}
-['inDai','inLgns','inPrice','inDays','inFee','inReDays'].forEach(id => {
+}['inDai','inLgns','inPrice','inDays','inReDays'].forEach(id => {
   $(id).addEventListener('input', calcMain);
 });
 if ($('inReinvest')) $('inReinvest').addEventListener('change', calcMain);
+document.querySelectorAll('.rGrow1').forEach(function (cb) { cb.addEventListener('change', calcMain); });
 
 // ---------- TAB2 图表 ----------
 // ---------- ③ 全网排放全景（实时） ----------
@@ -1394,6 +1542,13 @@ async function renderEmission() {
       '<div style="width:' + pct(supAll).toFixed(2) + '%;background:#C08A00">' + pct(supAll).toFixed(1) + '%</div>';
     $('emBarLegend').innerHTML = '<span><i style="background:var(--rd)"></i>实际排放 ' + fmt(actualAll, 1) + '</span><span><i style="background:var(--pp)"></i>动态未分配 ' + fmt(unallocAll, 1) + '</span><span><i style="background:var(--gd)"></i>压制量 ' + fmt(supAll, 1) + '</span>';
     $('emNoteW').innerHTML = '<b>动态三池</b>：最近 ' + n + ' 天动态预算约 ' + fmt(dynB, 0) + ' 枚' + (dynA > 0 ? '，真正批准分到地址的 <b>' + fmt(dynA, 0) + ' 枚（' + (dynA / dynB * 100).toFixed(2) + '%）</b>' : '') + '。未发放部分按白皮书 8.14：<b>50% 转 DAO 组织激励储备 + 50% 转保险储备池</b>。';
+    try {
+      const ovs = await fetchJson(API + 'overview', 9000);
+      const lo = (ovs && ovs.latest) || {};
+      if ($('emDao') && lo.dao_budget != null) {
+        $('emDao').innerHTML = '<b>右螺旋（DAO 引擎）是另一套预算</b>：每日 ' + fmt(Number(lo.dao_budget), 2) + ' 枚 · 今日已执行 ' + fmt(Number(lo.dao_actual), 2) + ' 枚 · 累计已执行 ' + fmt(Number(lo.dao_released_cum), 2) + ' 枚（不占本页 31,500 社区配额）→ 见「右螺旋收益」页。';
+      }
+    } catch (e) {}
   } catch (e) {
     $('emTop').innerHTML = '<div class="note w">排放数据加载失败（官方接口与监测站备用源都不可达）</div>';
   }
@@ -1477,39 +1632,70 @@ document.querySelectorAll('.chip[data-lock]').forEach(c => {
 });
 
 // ---------- TAB4 回本（0.7% / 0.28% 模型）----------
+function roiScenario() {
+  const el = document.querySelector('.rGrow:checked');
+  return el ? Number(el.value) : 0;
+}
+function roiPriceAt(price0, g, d) { return price0 * Math.pow(1 + g, d - 1); }
+function roiSimReinvest(inDai, fee, reDays, g, price0) {
+  let p = inDai * S.power.daiMultiplier, tokens = 0, be = Infinity, pAtBe = 0;
+  for (let d = 1; d <= 3650 + reDays; d++) {
+    const price = roiPriceAt(price0, g, d);
+    const net = p * YIELD * (1 - fee);
+    if (d <= reDays) {
+      p = p * (1 - DECAY) + net * S.power.daiMultiplier;
+    } else {
+      tokens += net / price;
+      p = p * (1 - DECAY);
+      if (be === Infinity && tokens * price >= inDai) { be = d; pAtBe = p; break; }
+    }
+  }
+  return { be: be, pAtBe: pAtBe };
+}
+function calcRoiCustom() {
+  if (!$('rReDays')) return;
+  const inDai = Math.max(1, num('rIn'));
+  const fee = Math.min(30, Math.max(0, num('rFee'))) / 100;
+  const price0 = Math.max(1e-9, num('rPrice'));
+  const g = roiScenario();
+  const n = Math.max(1, Math.min(3650, Math.round(num('rReDays') || 120)));
+  const r = roiSimReinvest(inDai, fee, n, g, price0);
+  if ($('rReBe')) $('rReBe').textContent = isFinite(r.be) ? fmtInt(r.be) + ' 天' : '无法回本';
+  if ($('rRePower')) $('rRePower').textContent = isFinite(r.be) ? fmt(r.pAtBe, 0) : '—';
+}
 function calcRoi() {
   const inDai = Math.max(1, num('rIn'));
-  const price = Math.max(1e-9, num('rPrice'));
+  const price0 = Math.max(1e-9, num('rPrice'));
   const fee = Math.min(30, Math.max(0, num('rFee'))) / 100;
-
+  const g = roiScenario();
   const power = inDai * S.power.daiMultiplier;
-  const day1 = power * YIELD;                       // 首日毛收益（DAI）
+  const day1 = power * YIELD;
   const day1Net = day1 * (1 - fee);
 
-  let curPower = power, cum = 0, be = Infinity, day30 = 0, day90 = 0, day180 = 0, day365 = 0;
-  for (let d = 1; d <= 3650; d++) {
-    cum += curPower * YIELD * (1 - fee);
-    if (be === Infinity && cum >= inDai) be = d;
-    if (d === 30) day30 = cum;
-    if (d === 90) day90 = cum;
-    if (d === 180) day180 = cum;
-    if (d === 365) day365 = cum;
-    curPower = curPower * (1 - DECAY);
-  }
-
-  $('rBe').textContent = isFinite(be) ? fmtInt(be) + ' 天' : '无法回本';
-  $('rDay1').textContent = fmt(day1Net, 2) + ' DAI（毛 ' + fmt(day1, 2) + '）';
-  $('rM1').textContent = fmt(day30, 0) + ' DAI';
-  $('rM3').textContent = fmt(day90, 0) + ' DAI';
-  $('rM6').textContent = fmt(day180, 0) + ' DAI';
-  $('rM12').textContent = fmt(day365, 0) + ' DAI';
-
+  // 逐日：币价 P_d = P0×(1+g)^(d-1)；当日净收益按 DAI 计价；领到的币累计持有，按当日币价计市值
+  let curPower = power, tokens = 0, val = 0, be = Infinity;
+  const snap = {};
   const pts = [];
-  let c = 0, p = power;
-  for (let d = 1; d <= 365; d += 5) {
-    for (let k = 0; k < 5; k++) { c += p * YIELD * (1 - fee); p = p * (1 - DECAY); }
-    pts.push(c);
+  for (let d = 1; d <= 3650; d++) {
+    const price = roiPriceAt(price0, g, d);
+    const net = curPower * YIELD * (1 - fee);
+    tokens += net / price;
+    curPower = curPower * (1 - DECAY);
+    val = tokens * price;
+    if (d === 30 || d === 90 || d === 180 || d === 365) snap[d] = { val: val, tok: tokens, price: price };
+    if (d <= 365 && d % 5 === 0) pts.push(val);
+    if (be === Infinity && val >= inDai) be = d;
   }
+
+  const modeName = g > 0 ? ('币价每天 +' + (g * 100).toFixed(1) + '%') : '币价不涨（固定 ' + fmt(price0, 0) + ' DAI）';
+  $('rBe').textContent = isFinite(be) ? fmtInt(be) + ' 天' : '无法回本';
+  $('rDay1').textContent = fmt(day1Net, 2) + ' DAI（毛 ' + fmt(day1, 2) + '） ≈ ' + fmt(day1Net / price0, 4) + ' 枚';
+  $('rM1').textContent = fmt(snap[30].val, 0) + ' DAI ≈ ' + fmt(snap[30].tok, 3) + ' 枚';
+  $('rM3').textContent = fmt(snap[90].val, 0) + ' DAI ≈ ' + fmt(snap[90].tok, 3) + ' 枚';
+  $('rM6').textContent = fmt(snap[180].val, 0) + ' DAI ≈ ' + fmt(snap[180].tok, 3) + ' 枚';
+  $('rM12').textContent = fmt(snap[365].val, 0) + ' DAI ≈ ' + fmt(snap[365].tok, 3) + ' 枚';
+  if ($('rGrowMode')) $('rGrowMode').innerHTML = '当前口径：<b>' + modeName + '</b> · 每日净收益按 DAI 计价（算力×0.28%）；领到的 AiLGNS 按当日币价折算、累计持有，按当日币价计市值；市值 ≥ 本金即回本（未扣卖出费）。' + (g > 0 ? ' <b>整页数据已按此涨幅联动。</b>' : '');
+
   const W = 460, HT = 130, PL = 4, PT = 6, PB = 16;
   const iw = W - PL - 4, ih = HT - PT - PB;
   const maxV = Math.max(inDai, ...pts);
@@ -1525,21 +1711,7 @@ function calcRoi() {
     <text x="${W-4}" y="${HT-4}" text-anchor="end" fill="#A79BC4" font-size="9">365 天</text>
   </svg>`;
 
-  // ---- 复投回本对比：不复投 / 先复投 30 天 / 先复投 60 天 ----
-  function simReinvest(reDays) {
-    let p = inDai * S.power.daiMultiplier, cash = 0, be = Infinity, pAtBe = 0;
-    for (let d = 1; d <= 3650 + reDays; d++) {
-      const net = p * YIELD * (1 - fee);
-      if (d <= reDays) {
-        p = p * (1 - DECAY) + net * S.power.daiMultiplier;
-      } else {
-        cash += net;
-        p = p * (1 - DECAY);
-        if (be === Infinity && cash >= inDai) { be = d; pAtBe = p; break; }
-      }
-    }
-    return { be, pAtBe };
-  }
+  // ---- 复投回本对比（复投期卖币换 DAI 复投；结束后持有币按市值算回本）----
   $('rBeIn').textContent = fmtInt(inDai);
   const rows = [
     ['不复投', 0],
@@ -1551,12 +1723,13 @@ function calcRoi() {
     ['先复投 360 天', 360]
   ].map(([label, n]) => {
     if (n === 0) {
-      return `<tr><td>${label}</td><td class="num">—</td><td class="num gd">${isFinite(be) ? fmtInt(be) + ' 天' : '无法回本'}</td><td class="num">${fmt(power * Math.pow(1 - DECAY, Math.max(0, Math.min(be, 3650) - 1)), 0)}</td></tr>`;
+      return `<tr><td>${label}</td><td class="num">—</td><td class="num gd">${isFinite(be) ? fmtInt(be) + ' 天' : '无法回本'}</td><td class="num">${isFinite(be) ? fmt(power * Math.pow(1 - DECAY, Math.max(0, Math.min(be, 3650) - 1)), 0) : '—'}</td></tr>`;
     }
-    const r = simReinvest(n);
+    const r = roiSimReinvest(inDai, fee, n, g, price0);
     return `<tr><td>${label}</td><td class="num">${n} 天</td><td class="num gd">${isFinite(r.be) ? fmtInt(r.be) + ' 天' : '无法回本'}</td><td class="num">${isFinite(r.be) ? fmt(r.pAtBe, 0) : '—'}</td></tr>`;
   }).join('');
   $('rBeTable').innerHTML = rows;
+  calcRoiCustom();
 }
 ['rIn','rPrice','rFee'].forEach(id => $(id).addEventListener('input', calcRoi));
 
@@ -1565,7 +1738,7 @@ $('phaseTbl').innerHTML = S.emissionPhases.map(p => `
   <tr><td>${p.name}</td><td class="num">${p.epochs}</td>
   <td class="num">${fmtInt(p.perEpochCap)}</td><td class="num">${fmtInt(p.perEpochCap/7)}</td><td class="num">${(p.pct*100).toFixed(0)}%</td></tr>`).join('');
 
-// ---------- TAB6 右螺旋（按地址查询）----------
+// ---------- TAB6 社区动态池（左螺旋内 · 按地址查询）----------
 const TIER_PCT = [0.05, 0.08, 0.12, 0.15, 0.18, 0.20, 0.22];      // 共识池等级比例（仅供参考）
 const LEVEL_COEF = [1, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625]; // 网络权重等级系数（仅供参考）
 async function queryRight() {
@@ -1583,7 +1756,7 @@ async function queryRight() {
       fetch(API + 'emission').then(r => r.json()),
       fetch(API + 'overview').then(r => r.json()).catch(() => null)
     ]);
-    const price = ov && ov.price ? Number(ov.price) : S.official.priceLive;
+    const price = (ov && ov.latest && ov.latest.price != null) ? Number(ov.latest.price) : (ov && ov.price ? Number(ov.price) : S.official.priceLive);
     const curDay = em.clock ? Number(em.clock.currentDay) : S.meta.day;
     const factorBps = em.factor ? Number(em.factor.factorBps) : S.official.factorToday.factorBps;
     const totalActive = Number(pw.totalActivePower || S.official.totalActivePowerOfficial);
@@ -1635,7 +1808,7 @@ async function queryRight() {
         <div class="card" style="background:#FFFFFF">
           <h3 style="margin-top:0">该钱包</h3>
           <div class="kv"><span class="k">个人算力 selfPower（左螺旋）</span><span class="v cy">${fmt(selfPower, 2)} · 占 ${pct(selfPower)}</span></div>
-          <div class="kv"><span class="k">网络算力 teamActivePower（右螺旋）</span><span class="v pp">${fmt(teamPower, 2)} · 占 ${pct(teamPower)}</span></div>
+          <div class="kv"><span class="k">网络算力 teamActivePower（动态池权重）</span><span class="v pp">${fmt(teamPower, 2)} · 占 ${pct(teamPower)}</span></div>
           <div class="kv"><span class="k">个人 + 网络合计</span><span class="v">${fmt(selfPower + teamPower, 2)}</span></div>
           <div class="kv"><span class="k">P 等级（D${lv && lv.day != null ? lv.day : '—'} 评估）</span><span class="v">${lv && lv.level != null ? 'P' + lv.level : '—'}</span></div>
           <div class="kv"><span class="k">直推 / 团队</span><span class="v">${cm ? (cm.direct || 0) : '—'} 人 / ${cm ? (cm.team || 0) : '—'} 人</span></div>
@@ -1649,22 +1822,22 @@ async function queryRight() {
           <div class="kv"><span class="k">增长池 · 权重算力 / 奖励</span><span class="v">${fmt(Number(last.growthPower), 2)} / <b class="gd">${fmt(rg, 8)}</b> 枚</span></div>
           <div class="kv"><span class="k">网络池 · 权重算力 / 奖励</span><span class="v">${fmt(Number(last.networkPower), 2)} / <b class="cy">${fmt(rn, 8)}</b> 枚</span></div>
           <div class="kv"><span class="k">共识池 · 权重算力 / 奖励</span><span class="v">${fmt(Number(last.consensusPower), 2)} / <b class="pp">${fmt(rc, 8)}</b> 枚</span></div>
-          <div class="kv"><span class="k">该记录日右螺旋合计</span><span class="v">${fmt(rg + rn + rc, 8)} 枚</span></div>
+          <div class="kv"><span class="k">该记录日社区动态池合计</span><span class="v">${fmt(rg + rn + rc, 8)} 枚</span></div>
           ${scaleNote}
         ` : '<div style="color:var(--dm);padding:6px 0">该地址暂无动态奖励记录（未参与增长/网络/共识池，或尚无结算记录）。</div>'}
         <div class="kv"><span class="k">累计动态奖励（增长 / 网络 / 共识）</span><span class="v">${cm && cm.rewardsCum ? fmt(Number(cm.rewardsCum.growth), 6) + ' / ' + fmt(Number(cm.rewardsCum.network), 6) + ' / ' + fmt(Number(cm.rewardsCum.consensus), 6) : '—'} 枚</span></div>
       </div>
       <div class="card hl" style="margin-top:14px">
-        <div class="kv"><span class="k" style="font-size:16px">今日右螺旋收益 · D${curDay}</span><span class="v pp big" style="font-size:30px">${isToday ? fmt(todayRight, 8) + ' 枚' : '0 枚'}</span></div>
+        <div class="kv"><span class="k" style="font-size:16px">今日社区动态池收益 · D${curDay}</span><span class="v pp big" style="font-size:30px">${isToday ? fmt(todayRight, 8) + ' 枚' : '0 枚'}</span></div>
         <div style="font-size:17px;color:var(--dm);margin-top:4px">
           官方动态奖励按日结算并 T+1 公示${lastDay != null ? '（最近记录：第 ' + lastDay + ' 天）' : ''}。今日 D${curDay} 的奖励通常次日才出；
           ${last && !isToday ? '最新记录不是今日，因此今日记为 0，上表为该地址最近一次实测数据。' : ''}
-          ${!last ? '该地址目前没有动态奖励记录，今日右螺旋收益为 0。' : ''}
+          ${!last ? '该地址目前没有动态奖励记录，今日社区动态池收益为 0。' : ''}
         </div>
       </div>
       <div class="note w" style="margin-top:10px">
         数据来源：官方 /api/v1/level（个人算力）、/api/v1/community（网络算力、动态奖励记录）、/api/v1/power（全网算力）、/api/v1/emission（当日系数与执行预算）。
-        三池比例为预算上限（增长 30%/网络 40%/共识 30%），实际批准量以官方根为准；右螺旋收益不构成固定收益承诺。
+        三池比例为预算上限（增长 30%/网络 40%/共识 30%），实际批准量以官方根为准；社区动态池收益不构成固定收益承诺。
       </div>`;
   } catch (e) {
     $('r6Result').innerHTML = '<span class="rd">查询失败（浏览器跨域限制或网络不可达）。请直接在官方 DApp 查，或稍后重试。</span>';
@@ -1810,6 +1983,17 @@ if ($('pSearch')) $('pSearch').addEventListener('input', renderPList);
 if ($('btnPReload')) $('btnPReload').onclick = () => loadPLevels(true);
 if ($('pMemberBody')) loadPLevels(false);
 loadOfficialLevelCounts();
+if ($('rReDays')) $('rReDays').addEventListener('input', calcRoiCustom);
+['hL','hV','hF','hP','hS','hBudget'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', calcHealth); });
+if ($('hOut')) calcHealth();
+document.querySelectorAll('.rGrow').forEach(function (cb) { cb.addEventListener('change', calcRoi); });
+if ($('p12Reality')) loadPoolReality();
+if ($('rsPool')) {
+  $('rsPool').addEventListener('change', rsCalcLP);
+  if ($('rsLpAi')) $('rsLpAi').addEventListener('input', rsCalcLP);
+  if ($('rsVe')) $('rsVe').addEventListener('input', rsCalcVe);
+  loadRightSpiral();
+}
 
 // ---------- 官方 API 查询 ----------
 const API = 'https://awakehelix.io/api/v1/';
@@ -1836,11 +2020,11 @@ async function queryAddress() {
       <div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:12px 16px;margin-top:10px">
         <div class="kv"><span class="k">地址</span><span class="v" style="font-size:16px">${addr}</span></div>
         <div class="kv"><span class="k">个人算力 selfPower（左螺旋）</span><span class="v cy">${selfPower != null ? fmt(selfPower, 2) : '—'} · 占全网 ${pct(selfPower)}</span></div>
-        <div class="kv"><span class="k">网络算力 teamActivePower（右螺旋）</span><span class="v pp">${teamPower != null ? fmt(teamPower, 2) : '—'} · 占全网 ${pct(teamPower)}</span></div>
+        <div class="kv"><span class="k">网络算力 teamActivePower（动态池权重）</span><span class="v pp">${teamPower != null ? fmt(teamPower, 2) : '—'} · 占全网 ${pct(teamPower)}</span></div>
         <div class="kv"><span class="k">个人 + 网络合计</span><span class="v">${(selfPower != null || teamPower != null) ? fmt((selfPower || 0) + (teamPower || 0), 2) : '—'}</span></div>
         <div class="kv"><span class="k">全网活跃算力（官方）</span><span class="v">${fmt(totalActive, 0)}</span></div>
         <div class="kv"><span class="k">官方 P 等级评估（D${lv && lv.day != null ? lv.day : '—'}）</span><span class="v pp">${lv && lv.level != null ? 'P' + lv.level : '—'}${lv && lv.reason ? '（' + lv.reason + '）' : ''}</span></div>
-        <div class="kv"><span class="k">ve 锁仓价值</span><span class="v">${lv && lv.veUsd ? fmt(Number(lv.veUsd), 0) : '0'} DAI</span></div>
+        <div class="kv"><span class="k">ve 锁仓价值</span><span class="v">${lv && lv.veUsd ? fmt(Number(lv.veUsd), 0) : '0' + ' DAI' + (S.official.priceLive > 0 ? ' ≈ ' + fmt(Number(lv.veUsd) / S.official.priceLive, 1) + ' 枚 AiLGNS' : '')} DAI</span></div>
         <div class="kv"><span class="k">推荐绑定</span><span class="v">${cm && cm.bound ? '是（' + (cm.boundAt || '').slice(0, 10) + '）' : '否'}</span></div>
         <div class="kv"><span class="k">直推人数 / 团队业绩</span><span class="v">${cm ? (cm.direct || 0) : '—'} / ${cm ? fmt(Number(cm.team || 0), 0) : '—'} DAI</span></div>
         <div class="kv"><span class="k">累计动态奖励（增长/网络/共识）</span><span class="v">${cm && cm.rewardsCum ? fmt(Number(cm.rewardsCum.growth), 2) + ' / ' + fmt(Number(cm.rewardsCum.network), 2) + ' / ' + fmt(Number(cm.rewardsCum.consensus), 2) : '—'}</span></div>
@@ -1849,7 +2033,7 @@ async function queryAddress() {
       <div style="font-size:17px;color:var(--dm);margin-top:6px">
         注：①「个人算力」取官方 level API 的 selfPower（含算力生命周期结算，可能与你按「买入 DAI × 2.5」口算的值不同）；
         ②「网络算力」取 community API 的 teamActivePower（团队生效算力）；
-        ③ 左螺旋用个人算力占比，右螺旋（社区动态池）用网络算力/等级/小区算力权重计算，见「② 右螺旋收益」页。
+        ③ 左螺旋用个人算力占比；社区动态池（同属左螺旋）用网络算力/等级/小区算力权重计算，见「社区动态池」页。
       </div>`;
   } catch (e) {
     $('qResult').innerHTML = '<span class="rd">查询失败（浏览器跨域限制或网络不可达）。请直接在官方 DApp 查，或保持内置快照数据。</span>';
@@ -1887,9 +2071,9 @@ async function refreshOfficial() {
       S.official.todayNewPower = pw.today ? Number(pw.today.newPower) : S.official.todayNewPower;
       notes.push(`官方全网活跃算力 ${fmt(S.official.totalActivePowerOfficial, 0)}`);
     }
-    if (ov && ov.price) {
-      S.official.priceLive = Number(ov.price);
-      notes.push(`官方实时价 ${fmt(S.official.priceLive, 2)} DAI`);
+    if (ov && (ov.latest && ov.latest.price != null || ov.price != null)) {
+      S.official.priceLive = Number((ov.latest && ov.latest.price != null) ? ov.latest.price : ov.price);
+      notes.push(`官方参考价 ${fmt(S.official.priceLive, 2)} DAI`);
     }
     $('qResult').innerHTML = '<span class="gn">✓ 官方数据已刷新：</span>' + notes.join(' · ') +
       '<div style="font-size:17px;color:var(--dm);margin-top:6px">提示：①页输入框里手动填最新「当日实际排放」与「全网活跃算力」即可按最新数据重算。</div>';
@@ -2180,11 +2364,11 @@ async function obsRefresh() {
     if (pools.length) {
       poolHtml =
         '<div class="card" style="box-shadow:none;margin-top:14px"><h3 style="margin-top:0">流动性池（官方 /liquidity · 5 个池子）</h3>' +
-        '<div class="kv"><span class="k">总 TVL</span><span class="v cy">' + fmt(totalTvl, 0) + ' USD</span></div>' +
-        '<div style="overflow:auto"><table style="min-width:860px"><tr><th>池子</th><th class="num">TVL (USD)</th><th class="num">24h 成交量</th><th class="num">24h 手续费</th><th class="num">价格</th><th class="num">健康度</th><th class="num">权重</th><th>状态</th></tr>' +
-        pools.map(p => '<tr><td>' + (POOL_NAME[p.key] || p.key) + '</td><td class="num">' + fmt(Number(p.tvlUsd), 0) + '</td><td class="num">' + fmt(Number(p.volume24hUsd), 0) + '</td><td class="num">' + fmt(Number(p.fees24hUsd), 2) + '</td><td class="num">' + (p.price ? fmt(Number(p.price), 2) : '—') + '</td><td class="num">' + fmtInt(p.healthScore) + '</td><td class="num">' + (p.weightBps ? (Number(p.weightBps) / 100).toFixed(1) + '%' : '—') + '</td><td class="' + (p.key === 'AILGNS_DAI_PAIR' || Number(p.status) === 1 ? 'gn' : 'dm') + '">' + (p.key === 'AILGNS_DAI_PAIR' ? '恒定开放' : (Number(p.status) === 1 ? '已开放' : '未开放')) + '</td></tr>').join('') +
+        '<div class="kv"><span class="k">5 个池 TVL 合计</span><span class="v cy">' + fmt(totalTvl, 0) + ' USD</span></div>' +
+        '<div style="overflow:auto"><table style="min-width:1000px"><tr><th>池子</th><th class="num">TVL (USD)</th><th class="num">24h 成交量</th><th class="num">24h 手续费</th><th class="num">价格</th><th class="num">年化报酬率</th><th class="num">健康度上限</th><th class="num">现行权重</th><th>状态</th></tr>' +
+        pools.map(p => '<tr><td>' + (POOL_NAME[p.key] || p.key) + '</td><td class="num">' + fmt(Number(p.tvlUsd), 0) + '</td><td class="num">' + fmt(Number(p.volume24hUsd), 0) + '</td><td class="num">' + fmt(Number(p.fees24hUsd), 2) + '</td><td class="num">' + (p.price ? fmt(Number(p.price), 2) : '—') + '</td><td class="num">' + (p.apr != null ? (Number(p.apr) * 100).toFixed(2) + '%' : '—') + '</td><td class="num">' + (Number(p.healthCapBps) / 100).toFixed(2) + '%</td><td class="num">' + (Number(p.weightBps) / 100).toFixed(1) + '%</td><td class="' + (p.key === 'AILGNS_DAI_PAIR' || Number(p.status) === 1 ? 'gn' : 'dm') + '">' + (p.key === 'AILGNS_DAI_PAIR' ? '可交易 · LP 未开放' : (Number(p.status) === 1 ? '已开放' : '未开放')) + '</td></tr>').join('') +
         '</table></div>' +
-        '<div style="font-size:17px;color:var(--dm);margin-top:8px">数据来源：awakehelix.io/api/v1/pools（官方流动性页）· 健康度/权重为合约状态机字段<br/><b style="color:var(--rd)">注意：主池 AiLGNS/DAI 恒定开放；另外已开放 LGNS 池 + gLGNS 池；USDT / A 池尚未开放</b></div></div>';
+        '<div style="font-size:17px;color:var(--dm);margin-top:8px">数据来源：awakehelix.io/api/v1/pools（官方流动性页）· 年化报酬率 / 健康度上限 / 现行权重 均取官方字段（apr、healthCapBps、weightBps）<br/><b style="color:var(--rd)">注意：主池 AiLGNS/DAI 只开放交易，LP 搭池尚未开放（无 DAO 激励）；已开放 LP 的是 LGNS 池 + gLGNS 池；USDT / A 池尚未开放</b></div></div>';
     }
     out.innerHTML =
       '<div class="grid">' +
@@ -2203,10 +2387,15 @@ async function obsRefresh() {
       '<div class="card" style="box-shadow:none;margin-top:14px"><h3 style="margin-top:0">P 等级分布（今日评估）</h3>' +
       '<div class="kv"><span class="k">评估地址</span><span class="v">' + fmtInt(lv.evaluated) + '</span></div>' +
       '<div class="kv"><span class="k">分布</span><span class="v">' + (dist || '—') + '</span></div></div>' +
-      '<div class="card" style="box-shadow:none;margin-top:14px"><h3 style="margin-top:0">资金位置 / 协议参数</h3>' +
-      '<div class="kv"><span class="k">协议储备 DAI</span><span class="v">' + fmt(Number(ov.latest.reserve_dai_balance), 0) + '</span></div>' +
-      '<div class="kv"><span class="k">主池 DAI</span><span class="v">' + fmt(Number(ov.latest.pol_usd), 0) + '（POL 计价）</span></div>' +
-      '<div class="kv"><span class="k">参考价</span><span class="v">' + fmt(Number(ov.price), 2) + ' DAI/枚</span></div></div>' + poolHtml;
+      '<div class="card" style="box-shadow:none;margin-top:14px"><h3 style="margin-top:0">资金位置 / 协议参数（官方 overview · D' + (ov.latest.day != null ? ov.latest.day : '—') + '）</h3>' +
+      '<div class="kv"><span class="k">协议储备 DAI</span><span class="v">' + fmt(Number(ov.latest.reserve_dai_balance), 0) + ' DAI</span></div>' +
+      '<div class="kv"><span class="k">协议自有流动性 POL</span><span class="v">' + fmt(Number(ov.latest.pol_usd), 0) + ' DAI</span></div>' +
+      '<div class="kv"><span class="k">协议总 TVL</span><span class="v">' + fmt(Number(ov.latest.tvl_usd), 0) + ' USD</span></div>' +
+      '<div class="kv"><span class="k">保险余额</span><span class="v">' + fmt(Number(ov.latest.insurance_balance), 0) + ' DAI</span></div>' +
+      '<div class="kv"><span class="k">24h 成交量</span><span class="v">' + fmt(Number(ov.latest.volume_24h_usd), 0) + ' USD</span></div>' +
+      '<div class="kv"><span class="k">累计协议收入</span><span class="v">' + fmt(Number(ov.protocol_income_dai_live != null ? ov.protocol_income_dai_live : ov.latest.protocol_income_dai_cum), 0) + ' DAI</span></div>' +
+      '<div class="kv"><span class="k">参考价（官方结算价）</span><span class="v">' + fmt(Number(ov.latest.price), 2) + ' DAI/枚</span></div>' +
+      '<div class="kv"><span class="k">今日新增用户</span><span class="v">' + fmtInt(ov.latest.new_users_24h) + '</span></div></div>' + poolHtml;
     if (st) st.textContent = '已刷新 ' + new Date().toLocaleTimeString('zh-CN');
   } catch (e) {
     out.innerHTML = '<span class="rd">刷新失败（网络/跨域限制）</span>';
@@ -2304,7 +2493,7 @@ function p13poolState() {
     else if (V < A * mainP * 0.5) { st = '报价侧不足 · 不计入'; }
     else if (!cb.checked) { st = '未勾选'; }
     else { ok = true; depth = Math.min(V, A * mainP); st = '计入'; }
-    rows.push({ key: key, label: P13_POOL_LABELS[key] || key, A: A, V: V, P: rec.Q || 0, implied: implied, st: st, ok: ok, depth: depth });
+    rows.push({ key: key, label: P13_POOL_LABELS[key] || key, A: A, V: V, P: rec.Q || 0, qp: rec.qp || 0, qpSrc: rec.qpSrc || '', implied: implied, st: st, ok: ok, depth: depth });
   });
   const mainOn = rows.find(r => r.key === 'AILGNS_DAI_PAIR');
   const mainDepth = mainOn && mainOn.V > 0 ? mainOn.V : (mainP * P13A);
@@ -2315,9 +2504,9 @@ function p13poolState() {
 function p13poolTable(st) {
   const t = $('p13pooltbl');
   if (!t) return;
-  t.innerHTML = '<tr><th>池子</th><th class="num">AiLGNS 储备</th><th class="num">报价侧(DAI 折算)</th><th class="num">反推价</th><th>状态</th></tr>' +
-    st.rows.map(r => '<tr><td>' + r.label + '</td><td class="num">' + (r.A ? fmt(r.A, 0) : '—') + '</td><td class="num">' + (r.V ? fmt(r.V, 0) : '—') + '</td><td class="num">' + (r.implied ? r.implied.toFixed(2) : '—') + '</td><td class="' + (r.ok ? 'gn' : 'dm') + '">' + r.st + '</td></tr>').join('') +
-    '<tr><td><b>有效深度合计</b></td><td></td><td class="num"><b>' + fmt(st.rows.filter(r => r.ok).reduce((s, r) => s + r.depth, 0), 0) + '</b></td><td></td><td class="gn"><b>×' + st.scale.toFixed(2) + ' 主池</b></td></tr>';
+  t.innerHTML = '<tr><th>池子</th><th class="num">AiLGNS 储备</th><th class="num">报价币价(DAI)</th><th class="num">报价侧(DAI 折算)</th><th class="num">反推价</th><th>状态</th></tr>' +
+    st.rows.map(r => '<tr><td>' + r.label + '</td><td class="num">' + (r.A ? fmt(r.A, 0) : '—') + '</td><td class="num">' + (r.qp ? (r.qp >= 10 ? fmt(r.qp, 2) : fmt(r.qp, 4)) : '—') + '</td><td class="num">' + (r.V ? fmt(r.V, 0) : '—') + '</td><td class="num">' + (r.implied ? r.implied.toFixed(2) : '—') + '</td><td class="' + (r.ok ? 'gn' : 'dm') + '">' + r.st + '</td></tr>').join('') +
+    '<tr><td><b>有效深度合计</b></td><td></td><td></td><td class="num"><b>' + fmt(st.rows.filter(r => r.ok).reduce((s, r) => s + r.depth, 0), 0) + '</b></td><td></td><td class="gn"><b>×' + st.scale.toFixed(2) + ' 主池</b></td></tr>';
 }
 function p13calc() {
   const qty = Math.max(0, num('p13qty'));
@@ -2382,9 +2571,10 @@ function p13calc() {
     '</div>' +
     '<div style="margin-top:8px;font-size:17.5px">结论：卖 <b>' + fmt(qty, 0) + '</b> 枚，一次性砸主池是 <b>' + chg1.toFixed(2) + '%</b>；分批后单日只有 <b>' + (dayImp * 100).toFixed(2) + '%</b>，累计 ' + n + ' 天后总冲击 <b>' + (chg2 >= 0 ? '+' : '') + chg2.toFixed(2) + '%</b>。</div>';
 }
+const GLGNS_DAI_PAIR = '0x8c4Ea5dAC01E2E8Fb67F50201Aa2e10A6949C58D';
 async function loadP13Data() {
-  const res = await Promise.all(P13_PAIRS.map(async p => {
-    let A = 0, Q = 0;
+  const tasks = P13_PAIRS.map(async p => {
+    let A = 0, Q = 0, exRate = 0;
     try {
       const r = await fetch('https://browser.anubispace.org/api/v2/addresses/' + p.pair + '/token-balances');
       if (!r.ok) return null;
@@ -2395,27 +2585,47 @@ async function loadP13Data() {
         const raw = Number(x.value);
         if (!isFinite(raw) || raw <= 0) return;
         if (tok === P13_AILGNS.toLowerCase()) A = raw / 1e18;
-        else if (tok === P13_QTOK[p.quote].toLowerCase()) Q = raw / Math.pow(10, qdec);
+        else if (tok === P13_QTOK[p.quote].toLowerCase()) {
+          Q = raw / Math.pow(10, qdec);
+          exRate = Number(x.token && x.token.exchange_rate) || 0;
+        }
       });
     } catch (e) { return null; }
-    return { key: p.key, A: A, Q: Q, quote: p.quote };
-  }));
+    return { key: p.key, A: A, Q: Q, quote: p.quote, exRate: exRate };
+  });
+  const pairTask = fetch('https://browser.anubispace.org/api/v2/addresses/' + GLGNS_DAI_PAIR + '/token-balances')
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (arr) {
+      let dai = 0, gl = 0;
+      (arr || []).forEach(function (x) {
+        const tok = ((x.token && x.token.address_hash) || '').toLowerCase();
+        const raw = Number(x.value);
+        if (!isFinite(raw) || raw <= 0) return;
+        if (tok === P13_QTOK.DAI.toLowerCase()) dai = raw / 1e18;
+        else if (tok === P13_QTOK.GLGNS.toLowerCase()) gl = raw / 1e18;
+      });
+      return (gl > 0 && dai > 0) ? dai / gl : 0;
+    }).catch(function () { return 0; });
+  const all = await Promise.all(tasks.concat([pairTask]));
+  const glgnsPairPrice = all.pop() || 0;
   let pools = [];
   try { const pd = await fetch(API + 'pools').then(r => r.json()); pools = pd.pools || []; } catch (e) {}
   const tvlByKey = {}, statusByKey = {};
   pools.forEach(function (p) { tvlByKey[p.key] = Number(p.tvlUsd) || 0; statusByKey[p.key] = Number(p.status); });
   P13POOL = {};
-  res.forEach(function (r) { if (!r) return; P13POOL[r.key] = { A: r.A, Q: r.Q, quote: r.quote, V: 0, tvl: tvlByKey[r.key] || 0, status: statusByKey[r.key] }; });
+  all.forEach(function (r) { if (!r) return; P13POOL[r.key] = { A: r.A, Q: r.Q, quote: r.quote, exRate: r.exRate, V: 0, qp: 0, qpSrc: '', tvl: tvlByKey[r.key] || 0, status: statusByKey[r.key] }; });
   const mainRec = P13POOL['AILGNS_DAI_PAIR'];
   const mainPrice = (mainRec && mainRec.A > 0 && mainRec.Q > 0) ? (mainRec.Q / mainRec.A) : 0;
   Object.keys(P13POOL).forEach(function (k) {
     const rec = P13POOL[k];
     if (!rec || !(rec.Q > 0)) return;
-    let qp = 0;
-    if (rec.quote === 'DAI') qp = 1;
-    else if (rec.tvl > 0 && mainPrice > 0) qp = (rec.tvl - rec.A * mainPrice) / rec.Q;
-    if (!(qp > 0) || !isFinite(qp)) qp = P13_QPRICE[rec.quote] || 0;
-    rec.qp = qp;
+    let qp = 0, src = '';
+    if (rec.quote === 'DAI') { qp = 1; src = 'DAI'; }
+    else if (rec.quote === 'GLGNS' && glgnsPairPrice > 0) { qp = glgnsPairPrice; src = '链上 gLGNS/DAI 对'; }
+    else if (rec.exRate > 0) { qp = rec.exRate; src = '浏览器兑换率'; }
+    else if (rec.tvl > 0 && mainPrice > 0) { qp = (rec.tvl - rec.A * mainPrice) / rec.Q; src = '官方TVL反推'; }
+    if (!(qp > 0) || !isFinite(qp)) { qp = P13_QPRICE[rec.quote] || 0; src = '内置价'; }
+    rec.qp = qp; rec.qpSrc = src;
     rec.V = rec.Q * qp;
   });
   const mainBase = P13POOL['AILGNS_DAI_PAIR'];
@@ -2429,7 +2639,7 @@ async function loadP13Data() {
       P13D = Number(main.tvlUsd) / 2;
       if ($('p13price')) $('p13price').value = Number(main.price).toFixed(2);
     }
-    P13POOL['AILGNS_DAI_PAIR'] = { A: P13A, Q: P13D, V: P13D, quote: 'DAI', qp: 1, tvl: P13D * 2, status: 0 };
+    P13POOL['AILGNS_DAI_PAIR'] = { A: P13A, Q: P13D, V: P13D, quote: 'DAI', qp: 1, qpSrc: 'DAI', tvl: P13D * 2, status: 0 };
   }
   P13_PAIRS.forEach(function (p) {
     if (p.key === 'AILGNS_DAI_PAIR') return;
@@ -2438,89 +2648,461 @@ async function loadP13Data() {
     const st = statusByKey[p.key];
     if (st != null) cb.checked = (st === 1);
   });
-}function p13init() {
-  ['p13qty', 'p13price', 'p13fee', 'p13days', 'p13buy'].forEach(id => { const el = $(id); if (el) el.oninput = p13calc; });
-  document.querySelectorAll('#p13pools input[data-pool]').forEach(cb => { cb.onchange = p13calc; });
-  if ($('p13out') && !$('p13out').dataset.loaded) {
-    $('p13out').dataset.loaded = '1';
-    loadP13Data().then(p13calc).catch(p13calc);
-  } else { p13calc(); }
+}// ---------- ④ P 等级页：按地址查区线 ----------
+// ---------- ④ P 等级页：按地址查区线（尾号 / 进一级 / 退一级） ----------
+let P3_STACK = [];
+function p3Short(a) { return a ? (a.slice(0, 6) + '…' + a.slice(-4)) : ''; }
+function p3Suffix(a) { return a ? a.slice(-4).toUpperCase() : ''; }
+async function p3MapLimit(arr, limit, fn) {
+  const out = new Array(arr.length); let i = 0;
+  async function worker() { while (i < arr.length) { const idx = i++; out[idx] = await fn(arr[idx], idx); } }
+  const n = Math.min(limit, arr.length || 0);
+  const ws = [];
+  for (let k = 0; k < n; k++) ws.push(worker());
+  await Promise.all(ws);
+  return out;
 }
-// 表格防溢出：自动包一层横向滚动容器
-document.querySelectorAll('.main table').forEach(function (tb) {
-  if (tb.parentElement && tb.parentElement.classList.contains('tablewrap')) return;
-  var w = document.createElement('div'); w.className = 'tablewrap';
-  tb.parentNode.insertBefore(w, tb); w.appendChild(tb);
-});
-// ---------- ④ P 等级页：按地址查区线 ----------
+const P3_CACHE = {};   // addr -> 节点数据（避免重复请求）
+const P3_CM = {};      // addr -> community 接口缓存
+const P3_LV = {};      // addr -> level 接口缓存
+async function p3FetchNode(addr) {
+  const a = addr.toLowerCase();
+  if (P3_CACHE[a]) return P3_CACHE[a];
+  let lvErr = null, cmErr = null;
+  const [lv, cm, ov] = await Promise.all([
+    P3_LV[a] !== undefined ? Promise.resolve(P3_LV[a]) : fetchJson(API + 'level/' + a, 9000).catch(function (e) { lvErr = e; return null; }),
+    P3_CM[a] !== undefined ? Promise.resolve(P3_CM[a]) : fetchJson(API + 'community/' + a, 9000).catch(function (e) { cmErr = e; return null; }),
+    fetchJson(API + 'overview', 9000).catch(function () { return null; })
+  ]);
+  if (lv) P3_LV[a] = lv;
+  if (cm) P3_CM[a] = cm;
+  if (!lv && !cm) {
+    const em = (lvErr && lvErr.message) || (cmErr && cmErr.message) || '接口不可达';
+    throw new Error(em);
+  }
+  const price = Number((ov && (ov.latest && ov.latest.price != null ? ov.latest.price : ov.price)) || 0);
+  const directs = (cm && cm.directs) || [];
+  // 所有直推线团队算力一次性并发（已缓存的直接复用）
+  const lines = await Promise.all(directs.map(async function (d) {
+    const ca = String(d.address).toLowerCase();
+    let teamPower = null, team = null;
+    try {
+      let c = P3_CM[ca];
+      if (!c) { c = await fetchJson(API + 'community/' + ca, 8000); if (c) P3_CM[ca] = c; }
+      if (c) { teamPower = c.teamActivePower != null ? Number(c.teamActivePower) : null; team = c.team != null ? c.team : null; }
+    } catch (e) {}
+    return { addr: d.address, own: Number(d.activePower) || 0, teamPower: teamPower, team: team };
+  }));
+  lines.sort(function (x, y) {
+    const xv = x.teamPower != null ? x.teamPower : x.own;
+    const yv = y.teamPower != null ? y.teamPower : y.own;
+    return yv - xv;
+  });
+  const res = { addr: addr, lv: lv, cm: cm, lines: lines, price: price, warn: (!cm ? ('社区接口失败' + (cmErr ? '（' + cmErr.message + '）' : '')) : (!lv ? ('等级接口失败' + (lvErr ? '（' + lvErr.message + '）' : '')) : '')) };
+  P3_CACHE[a] = res;
+  return res;
+}
+function p3Render() {
+  const resEl = $('p3Res'); if (!resEl) return;
+  const top = P3_STACK[P3_STACK.length - 1]; if (!top) return;
+  const d = top.data, lv = d.lv || {}, cm = d.cm || {}, lines = d.lines || [];
+  const p3Price = Number(d.price) || 0;
+  const zones = (lv && lv.zones ? lv.zones.map(Number) : []).filter(function (v) { return isFinite(v) && v > 0; }).sort(function (a, b) { return b - a; });
+  const hasZones = zones.length > 0;
+  const directCount = (cm && cm.direct != null) ? cm.direct : lines.length;
+  const topLines = lines.slice(0, 3);
+  // 球上数字 = 官方 level 三区；没有官方数据时退回团队算力
+  const ballVals = topLines.map(function (l, i) {
+    const lineVal = l.teamPower != null ? l.teamPower : l.own;
+    return hasZones ? (zones[i] != null ? zones[i] : lineVal) : lineVal;
+  });
+  const sizeList = [272, 240, 208];
+  const grad = ['linear-gradient(135deg,#6D4AFF,#A78BFA)', 'linear-gradient(135deg,#8B5CF6,#C084FC)', 'linear-gradient(135deg,#A855F7,#D8B4FE)'];
+  let html = '';
+  html += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">';
+  if (P3_STACK.length > 1) {
+    html += '<button class="btn" id="p3Back" style="padding:6px 14px">⬅ 退一级</button>';
+    html += '<span style="font-size:13px;color:var(--dm)">路径：' + P3_STACK.map(function (x) { return p3Short(x.addr); }).join(' → ') + '</span>';
+  } else {
+    html += '<span style="font-size:13px;color:var(--dm)">当前：' + p3Short(top.addr) + '</span>';
+  }
+  html += '</div>';
+  html += '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:15.5px">' +
+    '<span>直推线：<b class="pp">' + directCount + '</b> 条</span>' +
+    '<span>团队人数：<b>' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + '</b></span>' +
+    '<span>团队算力：<b class="cy">' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' DAI' : '—') + '</b></span>' +
+    '<span>P 等级：<b class="gd">' + (lv && lv.level != null ? 'P' + lv.level : '未评估') + '</b></span>' +
+    (lv && lv.veUsd ? '<span>ve 锁仓：<b>' + fmt(Number(lv.veUsd), 0) + ' DAI</b> ≈ <b>' + (p3Price > 0 ? fmt(Number(lv.veUsd) / p3Price, 1) : '—') + ' 枚 AiLGNS</b></span>' : '') +
+    '</div>';
+  if (d.warn) html += '<div class="note w" style="margin:0 0 12px">提示：' + d.warn + '，部分数据可能缺失（官方接口临时异常，稍后重试即可）。</div>';
+  if (topLines.length) {
+    html += '<div style="display:flex;gap:36px;flex-wrap:wrap;align-items:center;margin-bottom:16px">';
+    topLines.forEach(function (l, i) {
+      const sz = sizeList[i] || 208;
+      html += '<div class="p3ball" data-addr="' + l.addr + '" title="点击进入 ' + p3Short(l.addr) + ' 的区线" style="cursor:pointer;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:' + grad[i] + ';box-shadow:0 12px 32px rgba(109,74,255,.30)">' +
+        '<div style="font-size:14.5px;opacity:.95">第 ' + (i + 1) + ' 大区 · 尾号 <b>' + p3Suffix(l.addr) + '</b></div>' +
+        '<div style="font-size:' + (i === 0 ? 31 : 26) + 'px;font-weight:800;font-family:ui-monospace,monospace;line-height:1.25">' + fmt(ballVals[i] || 0, 0) + '</div>' +
+        '<div style="font-size:12px;opacity:.9">' + (hasZones ? 'DAI（官方区业绩）' : 'DAI 团队算力') + '</div>' +
+        '<div style="font-size:12.5px;opacity:.95;margin-top:4px">进一级 →</div>' +
+        '</div>';
+    });
+    html += '</div>';
+    html += '<div style="font-size:13.5px;color:var(--mt);margin-bottom:8px">前 3 大区合计：<b>' + fmt(ballVals.reduce(function (s, v) { return s + (Number(v) || 0); }, 0), 0) + ' DAI</b>' + (hasZones ? '（官方 level 三区）' : '') + '</div>';
+    html += '<div style="font-size:12.5px;color:var(--dm);margin-bottom:10px">尾号对应的直推线（按团队算力取前 3 条）：' +
+      topLines.map(function (l, i) { return '第 ' + (i + 1) + ' 条 ' + p3Short(l.addr); }).join(' · ') + '</div>';
+    if (lines.length > 3) {
+      html += '<details style="margin-bottom:6px"><summary style="cursor:pointer;font-size:13.5px;color:var(--mt)">其余 ' + (lines.length - 3) + ' 条直推线（点开看，也可以点击进入）</summary><div style="margin-top:6px">' +
+        lines.slice(3).map(function (l, i) {
+          const vv = l.teamPower != null ? l.teamPower : l.own;
+          return '<span class="p3line" data-addr="' + l.addr + '" style="display:inline-block;cursor:pointer;margin:3px 10px 3px 0;font-size:13px;color:var(--dm)">' +
+            (i + 4) + '. ' + p3Short(l.addr) + '（<b style="color:' + (vv > 0 ? 'var(--cy)' : 'var(--dm)') + '">' + fmt(vv, 0) + '</b>）</span>';
+        }).join('') + '</div></details>';
+    }
+  } else {
+    html += '<div class="note w" style="margin:0 0 12px">这个地址下面没有直推线（没有下级）——可以点「⬅ 退一级」回去。</div>';
+  }
+  html += '<div style="font-size:12.5px;color:var(--dm);margin-top:10px">' +
+    '说明：球上数字 = 官方 level 接口的「前三大区业绩」（DAI）；官方不公开区对应的地址，球上的「尾号」按<b>团队算力最大的 3 条直推线</b>对应。' +
+    '点球或下面的线可以<b>进一级</b>查看那个地址的三区，顶部有「⬅ 退一级」。官方接口每条最多返回 20 条直推明细。</div>';
+  resEl.innerHTML = html;
+  resEl.querySelectorAll('.p3ball, .p3line').forEach(function (el) {
+    el.addEventListener('click', function () { p3Enter(el.dataset.addr); });
+  });
+  const back = $('p3Back');
+  if (back) back.onclick = function () { P3_STACK.pop(); p3Render(); };
+}async function p3Enter(addr) {
+  const resEl = $('p3Res');
+  if (resEl) resEl.innerHTML = '正在进入 ' + p3Short(addr) + '：读取它的三区与直推线…（最多 20 条，稍等几秒）';
+  try {
+    const data = await p3FetchNode(addr);
+    P3_STACK.push({ addr: addr, data: data });
+    p3Render();
+  } catch (e) {
+    if (resEl) resEl.innerHTML = '<span class="rd">进入失败：官方接口暂无响应（' + ((e && e.message) ? e.message : '网络/跨域') + '）。可能是官方按地址接口临时 500，请稍后重试。</span>';
+  }
+}
 async function p3QueryZones() {
   const addrEl = $('p3Addr'), resEl = $('p3Res');
   const addr = (addrEl && addrEl.value || '').trim();
   if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { resEl.innerHTML = '<span class="rd">地址格式不对（0x + 40 位十六进制）</span>'; return; }
-  resEl.innerHTML = '查询中…';
+  resEl.innerHTML = '查询中：读取三区与直推线团队算力…（最多 20 条，稍等几秒）';
   try {
-    const [lv, cm] = await Promise.all([
-      fetch(API + 'level/' + addr).then(r => r.json()),
-      fetch(API + 'community/' + addr).then(r => r.json())
-    ]);
-    const zones = (lv && lv.zones ? lv.zones.map(Number) : []).filter(v => isFinite(v) && v > 0).sort((a, b) => b - a);
-    const directs = (cm && cm.directs) || [];
-    const lines = directs.map(d => ({ addr: d.address, p: Number(d.activePower) || 0 })).sort((a, b) => b.p - a.p);
-    const top3 = zones.slice(0, 3);
-    const restZoneVal = zones.slice(3);
-    const sizeList = [160, 132, 112];
-    const grad = ['linear-gradient(135deg,#6D4AFF,#A78BFA)', 'linear-gradient(135deg,#8B5CF6,#C084FC)', 'linear-gradient(135deg,#A855F7,#D8B4FE)'];
-    let html = '';
-    // 概览
-    html += '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:15.5px">' +
-      '<span>直推线：<b class="pp">' + (cm && cm.direct != null ? cm.direct : directs.length) + '</b> 条</span>' +
-      '<span>团队人数：<b>' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + '</b></span>' +
-      '<span>团队算力：<b class="cy">' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' DAI' : '—') + '</b></span>' +
-      '<span>P 等级：<b class="gd">' + (lv && lv.level != null ? 'P' + lv.level : '未评估') + '</b></span>' +
-      (lv && lv.veUsd ? '<span>ve 锁仓：<b>' + fmt(Number(lv.veUsd), 0) + ' DAI</b></span>' : '') +
-      '</div>';
-    // 3 大气泡
-    if (top3.length) {
-      html += '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">';
-      top3.forEach(function (v, i) {
-        const sz = sizeList[i] || 112;
-        html += '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:' + grad[i] + ';box-shadow:0 8px 24px rgba(109,74,255,.28)">' +
-          '<div style="font-size:12.5px;opacity:.9">第 ' + (i + 1) + ' 大区</div>' +
-          '<div style="font-size:' + (sz > 140 ? 22 : 19) + 'px;font-weight:800;font-family:ui-monospace,monospace;line-height:1.2">' + fmt(v, 0) + '</div>' +
-          '<div style="font-size:11.5px;opacity:.9">DAI</div>' +
-          '</div>';
-      });
-      html += '</div>';
-      html += '<div style="font-size:13px;color:var(--mt);margin-bottom:10px">前 3 大区合计：<b>' + fmt(top3.reduce((s, v) => s + v, 0), 0) + ' DAI</b>' +
-        (restZoneVal.length ? '（另有 ' + restZoneVal.length + ' 个大区：' + restZoneVal.map(v => fmt(v, 0)).join(' · ') + ' DAI）' : '') + '</div>';
-    } else {
-      html += '<div class="note w" style="margin:0 0 12px">官方 level 接口没有返回这个地址的区业绩（可能未评估 / 不是 P 级账号）——下面用直推线列表展示。</div>';
-    }
-    // 其余直推线（小号）
-    if (lines.length) {
-      html += '<div style="font-size:13.5px;color:var(--mt)">其余直推线（' + lines.length + ' 条，括号内为个人算力 DAI）：<br/>' +
-        lines.map(function (l, i) {
-          return '<span style="display:inline-block;margin:3px 10px 3px 0;font-size:13px;color:var(--dm)">' +
-            (i + 1) + '. ' + l.addr.slice(0, 6) + '…' + l.addr.slice(-4) + '（<b style="color:' + (l.p > 0 ? 'var(--cy)' : 'var(--dm)') + '">' + fmt(l.p, 0) + '</b>）</span>';
-        }).join('') + '</div>';
-    } else {
-      html += '<div style="font-size:13.5px;color:var(--dm)">没有直推线（这个地址下面没有人绑定）。</div>';
-    }
-    html += '<div style="font-size:12.5px;color:var(--dm);margin-top:10px">说明：官方只公开「前三大区业绩」；其余直推线展示的是其个人算力（团队深层业绩需扫描链上事件，本页不展开）。</div>';
-    resEl.innerHTML = html;
+    const data = await p3FetchNode(addr);
+    P3_STACK = [{ addr: addr, data: data }];
+    p3Render();
   } catch (e) {
-    resEl.innerHTML = '<span class="rd">查询失败（浏览器跨域或网络限制）</span>';
+    resEl.innerHTML = '<span class="rd">查询失败：官方接口暂无响应（' + ((e && e.message) ? e.message : '网络/跨域') + '）。可能是官方按地址接口临时 500，请稍后重试。</span>';
   }
 }
 if ($('p3Query')) $('p3Query').onclick = p3QueryZones;
 if ($('p3Addr')) $('p3Addr').addEventListener('keydown', e => { if (e.key === 'Enter') p3QueryZones(); });
-
+// ---------- TAB14 右螺旋收益（DAO 激励 · LP 底池 · veAiLGNS 投票） ----------
+let RS = null;
+const RS_AILGNS = '0x256EdB652db43E721EC6A12B6b51b6967D3bb8cB';
+async function rsLoadReserves(gauges) {
+  const out = {};
+  await Promise.all(gauges.map(async function (g) {
+    try {
+      const r = await fetch('https://browser.anubispace.org/api/v2/addresses/' + g.pair + '/token-balances');
+      if (!r.ok) return;
+      const arr = await r.json();
+      let A = 0, Q = 0, qSym = '', qDec = 18;
+      (arr || []).forEach(function (x) {
+        const tk = x.token || {};
+        const addr = (tk.address_hash || '').toLowerCase();
+        const raw = Number(x.value) || 0;
+        if (raw <= 0) return;
+        if (addr === RS_AILGNS.toLowerCase()) { A = raw / 1e18; return; }
+        const dec = Number(tk.decimals) || 18;
+        const qv = raw / Math.pow(10, dec);
+        if (qv > Q) { Q = qv; qDec = dec; qSym = tk.symbol || '?'; }
+      });
+      out[g.key] = { A: A, Q: Q, qSym: qSym, qDec: qDec };
+    } catch (e) {}
+  }));
+  return out;
+}async function loadRightSpiral() {
+  if (!$('rsTop')) return;
+  $('rsTop').innerHTML = '<div class="note i">加载中…</div>';
+  try {
+    const res = await Promise.all([
+      fetchJson(API + 'gauge', 9000).catch(function () { return null; }),
+      fetchJson(API + 've', 9000).catch(function () { return null; }),
+      fetchJson(API + 'overview', 9000).catch(function () { return null; }),
+      fetchJson(API + 'pools', 9000).catch(function () { return null; })
+    ]);
+    RS = { g: res[0], v: res[1], ov: res[2], pm: res[3], res: null, updatedAt: new Date() };
+    if (!RS.g && !RS.v && !RS.ov) { $('rsTop').innerHTML = '<div class="note w">右螺旋数据加载失败（官方接口不可达，请稍后重试）</div>'; return; }
+    try { RS.res = await rsLoadReserves((RS.g && RS.g.gauges) || []); } catch (e) { RS.res = {}; }
+    renderRightSpiral();
+  } catch (e) {
+    $('rsTop').innerHTML = '<div class="note w">右螺旋数据加载失败（官方接口不可达，请稍后重试）</div>';
+  }
+}
+function rsPct(x) { return (isFinite(x) ? x.toFixed(1) : '0.0') + '%'; }
+function renderRightSpiral() {
+  if (!RS) return;
+  const g = RS.g || {}, v = RS.v || {}, ov = RS.ov || {}, pl = (RS.pm && RS.pm.pools) || [];
+  const meta = {}; pl.forEach(function (p) { meta[p.key] = p; });
+  const latest = ov.latest || {};
+  const gauges = g.gauges || [];
+  const epoch = g.epoch || {};
+  const voter = v.voterFees || {};
+  const veT = v.totals || {};
+  const price = Number(latest.price) || Number(voter.price) || 0;
+  const daoBase = Number(latest.dao_budget) || 0;
+  const daoToday = Number(latest.dao_actual) || 0;
+  const daoCum = Number(latest.dao_released_cum) || 0;
+  const totalVotes = Number(g.totalVotes) || 0;
+  const activeN = latest.active_gauges != null ? latest.active_gauges : gauges.filter(function (x) { return Number(x.status) === 1; }).length;
+  const vc = epoch.voteClose ? new Date(epoch.voteClose * 1000) : null;
+  const vcTxt = vc ? ((vc.getMonth() + 1) + '月' + vc.getDate() + '日 ' + String(vc.getHours()).padStart(2, '0') + ':' + String(vc.getMinutes()).padStart(2, '0')) : '—';
+  if ($('rsBaseInline') && daoBase > 0) $('rsBaseInline').textContent = fmtInt(Math.round(daoBase));
+  const cards = [
+    ['DAO 每日预算（右螺旋）', fmt(daoBase, 2) + ' 枚', '≈ ' + fmt(daoBase * 7, 0) + ' 枚/纪元（7 天）'],
+    ['最新日已执行', fmt(daoToday, 2) + ' 枚', 'D' + (latest.day != null ? latest.day : '—') + ' · 累计已执行 ' + fmt(daoCum, 2) + ' 枚'],
+    ['生效 Gauge', activeN + ' 个', '当前纪元 #' + (epoch.current != null ? epoch.current : '—') + ' · 权重纪元 #' + (epoch.weightEpoch != null ? epoch.weightEpoch : '—')],
+    ['本纪元总票数', fmt(totalVotes, 2) + ' ve', 've 锁仓 ' + fmt(Number(veT.lockedPrincipal) || 0, 2) + ' 枚 + 永久 ' + fmt(Number(veT.permanent) || 0, 2) + ' 枚'],
+    ['投票手续费池（上纪元）', fmt(Number(voter.sharedUsd) || 0, 0) + ' USD', '有效票 ' + fmt(Number(voter.validVotes) || 0, 2) + ' · 官方 apr 字段 ' + (v.apr != null ? Number(v.apr).toFixed(2) + '%' : '—')],
+    ['AiLGNS 参考价', fmt(price, 2) + ' DAI', '官方 overview（D' + (latest.day != null ? latest.day : '—') + '）']
+  ];
+  $('rsTop').innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 26px">' + cards.map(function (c) {
+    return '<div class="kv"><span class="k">' + c[0] + '</span><span class="v"><b>' + c[1] + '</b><br/><span style="font-size:13px;color:var(--dm)">' + c[2] + '</span></span></div>';
+  }).join('') + '</div>';
+  $('rsEpoch').innerHTML = '投票截止：<b>' + vcTxt + '（UTC+8）</b> · 票数按上一纪元权重生效 · 「日发」按最新日 DAO 执行 × 当前权重 · 纪元 #' + (epoch.current != null ? epoch.current : '—') + ' · 更新于 ' + (RS.updatedAt ? RS.updatedAt.toLocaleTimeString('zh-CN') : '—') + '（重新进入本页或手动刷新时更新）';
+  let rows = '', totalExec = 0, totalTvl = 0, totalDaily = 0;
+  gauges.forEach(function (x) {
+    const tvl = Number(x.tvlUsd) || 0;
+    const exec7 = Number(x.executed7d) || 0;
+    const wbps = Number(x.weightBps) || 0;
+    const w = wbps / 10000;
+    const poolDaily = daoToday * w;
+    const pmx = meta[x.key] || {};
+    const fee24 = Number(pmx.fees24hUsd) || 0;
+    const vol24 = Number(pmx.volume24hUsd) || 0;
+    const daoApr = tvl > 0 && price > 0 ? poolDaily * 365 * price / tvl * 100 : 0;
+    const feeApr = tvl > 0 ? fee24 * 365 / tvl * 100 : 0;
+    const st = (Number(x.status) === 1 || wbps > 0) ? '生效中' : '待处理';
+    totalExec += exec7; totalTvl += tvl; totalDaily += poolDaily;
+    rows += '<tr><td><b>' + (P13_POOL_LABELS[x.key] || x.key) + '</b></td>' +
+      '<td class="' + (st === '生效中' ? 'gn' : 'dm') + '">' + st + '</td>' +
+      '<td class="num">' + (w > 0 ? (w * 100).toFixed(2) + '%' : '0%') + '</td>' +
+      '<td class="num">' + fmt(Number(x.votes) || 0, 2) + '</td>' +
+      '<td class="num">' + fmt(poolDaily, 2) + '</td>' +
+      '<td class="num">' + fmt(exec7, 1) + '</td>' +
+      '<td class="num">' + fmt(tvl, 0) + '</td>' +
+      '<td class="num">' + fmt(vol24, 0) + '</td>' +
+      '<td class="num">' + (daoApr > 0 ? rsPct(daoApr) : '—') + '</td>' +
+      '<td class="num">' + (feeApr > 0 ? rsPct(feeApr) : '—') + '</td></tr>';
+  });
+  $('rsGaugeTable').innerHTML = '<div class="tablewrap"><table style="min-width:1000px"><tr><th>池子</th><th>状态</th><th class="num">Gauge 权重</th><th class="num">本纪元票数 (ve)</th><th class="num">日发（按当前权重）</th><th class="num">已执行 7 天 (AiLGNS)</th><th class="num">TVL (DAI)</th><th class="num">24h 成交量</th><th class="num">DAO 年化</th><th class="num">手续费年化</th></tr>' + rows +
+    '<tr><td><b>合计</b></td><td></td><td class="num"><b>100%</b></td><td class="num"><b>' + fmt(totalVotes, 2) + '</b></td><td class="num"><b>' + fmt(totalDaily, 2) + '</b></td><td class="num"><b>' + fmt(totalExec, 1) + '</b></td><td class="num"><b>' + fmt(totalTvl, 0) + '</b></td><td></td><td></td><td></td></tr></table></div>' +
+    '<div style="font-size:13px;color:var(--dm);margin-top:8px">日发 = 最新日 DAO 实际执行（D' + (latest.day != null ? latest.day : '—') + '：' + fmt(daoToday, 2) + ' 枚）× 该池当前 Gauge 权重；DAO 年化 = 日发 × 365 × 参考价 ÷ 池 TVL；手续费年化 = 24h 手续费 × 365 ÷ 池 TVL。「已执行 7 天」是最近 7 天实际发放（含此前不同权重），仅供参考。</div>';
+  const sel = $('rsPool');
+  if (sel) {
+    const cur = sel.value;
+    const openG = gauges.filter(function (x) { return Number(x.status) === 1; });
+    sel.innerHTML = openG.map(function (x) { return '<option value="' + x.key + '">' + (P13_POOL_LABELS[x.key] || x.key) + '</option>'; }).join('');
+    if (cur && openG.some(function (x) { return x.key === cur; })) sel.value = cur;
+  }
+  if ($('rsVeTotal')) $('rsVeTotal').value = fmt(totalVotes, 2) + ' ve';
+  rsCalcLP(); rsCalcVe();
+}
+function rsCalcLP() {
+  if (!RS || !$('rsPool')) return;
+  const g = (RS.g && RS.g.gauges) || [];
+  const key = $('rsPool').value;
+  const x = g.find(function (q) { return q.key === key; });
+  const out = $('rsLpOut'); if (!out) return;
+  if (!x) { out.innerHTML = '<div class="note i">先把数据加载出来</div>'; return; }
+  const latest = (RS.ov && RS.ov.latest) || {};
+  const price = Number(latest.price) || 0;
+  const daoToday = Number(latest.dao_actual) || 0;
+  const amount = num('rsLpAi');
+  const tvl = Number(x.tvlUsd) || 0;
+  const wbps = Number(x.weightBps) || 0;
+  const w = wbps / 10000;
+  const poolDaily = daoToday * w;
+  const pm = ((RS.pm && RS.pm.pools) || []).find(function (p) { return p.key === key; }) || {};
+  const fee24 = Number(pm.fees24hUsd) || 0;
+  const rr = (RS.res && RS.res[key]) || { A: 0, Q: 0, qSym: '—' };
+  const A = Number(rr.A) || 0, Q = Number(rr.Q) || 0;
+  const qSym = rr.qSym || '—';
+  const ratio = (A > 0 && Q > 0) ? Q / A : 0;
+  const share = A > 0 ? Math.min(1, amount / A) : 0;
+  const needQ = ratio * amount;
+  const dailyTok = poolDaily * share;
+  const epochTok = dailyTok * 7;
+  const yearTok = dailyTok * 365;
+  const feeYearDai = fee24 * 365 * share;
+  const feeYearTok = price > 0 ? feeYearDai / price : 0;
+  const totalTok = yearTok + feeYearTok;
+  const apr = amount > 0 ? totalTok / amount * 100 : 0;
+  out.innerHTML =
+    '<div class="kv"><span class="k">配比（1 AiLGNS 搭配）</span><span class="v">' + (ratio > 0 ? fmt(ratio, ratio >= 100 ? 2 : 4) + ' ' + qSym : '—') + '</span></div>' +
+    '<div class="kv"><span class="k">需要搭配的 ' + qSym + '</span><span class="v pp">' + (ratio > 0 ? fmt(needQ, 2) + ' ' + qSym : '—') + '</span></div>' +
+    '<div class="kv"><span class="k">池内储备</span><span class="v">' + fmt(A, 0) + ' AiLGNS · ' + fmt(Q, 0) + ' ' + qSym + '</span></div>' +
+    '<div class="kv"><span class="k">占池比例</span><span class="v cy">' + (share * 100).toFixed(4) + '%</span></div>' +
+    '<div class="kv"><span class="k">池日发（当前权重 ' + (w * 100).toFixed(2) + '%）</span><span class="v">' + fmt(poolDaily, 2) + ' 枚/天</span></div>' +
+    '<div class="kv" style="background:rgba(109,74,255,.07);border-radius:10px;padding:10px 12px;margin:6px 0"><span class="k" style="font-size:16px;color:#4B2FBF;font-weight:700">你设置 ' + fmt(amount, 0) + ' AiLGNS + ' + fmt(needQ, 2) + ' ' + qSym + ' → 每天收益</span><span class="v pp" style="font-size:26px;font-weight:800">' + fmt(dailyTok, 4) + ' 枚 AiLGNS</span></div>' +
+    '<div class="kv"><span class="k">年化 DAO 激励</span><span class="v pp">' + fmt(yearTok, 1) + ' 枚 AiLGNS ≈ ' + fmt(yearTok * price, 0) + ' DAI</span></div>' +
+    '<div class="kv"><span class="k">交易手续费</span><span class="v">' + fmt(feeYearDai, 0) + ' DAI / 年 ≈ ' + fmt(feeYearTok, 1) + ' 枚 AiLGNS</span></div>' +
+    '<div class="kv"><span class="k">合计年化（AiLGNS 本位）</span><span class="v gd">' + fmt(totalTok, 1) + ' 枚 AiLGNS / 年 · 年化 ' + apr.toFixed(1) + '%</span></div>' +
+    '<div style="font-size:13px;color:var(--dm);margin-top:8px">算法：<b>池日发 = 最新日 DAO 实发（D' + (latest.day != null ? latest.day : '—') + '：' + fmt(daoToday, 2) + ' 枚）× 当前 Gauge 权重 ' + (w * 100).toFixed(2) + '%</b>；你的每天 = 池日发 × 占池比例（投入 AiLGNS ÷ 池内 AiLGNS）。配比按链上池子储备实时算。<br/><b>实测校准</b>：一个 LP ≈ 15.4 AiLGNS（约 2.84 万 DAI）的账号，在 LGNS 池权重 98.77% 时每天领 0.159 枚，与本公式一致；现在权重降到 79.64%，同仓位约 0.128 枚/天。权重越高每天越多（每周投票后变化）；不构成收益承诺。</div>';
+}function rsCalcVe() {
+  if (!RS) return;
+  const out = $('rsVeOut'); if (!out) return;
+  const voter = (RS.v && RS.v.voterFees) || {};
+  const g = RS.g || {};
+  const shared = Number(voter.sharedUsd) || 0;
+  const validVotes = Number(voter.validVotes) || Number(g.totalVotes) || 0;
+  const totalVotes = Number(g.totalVotes) || 0;
+  const price = Number(voter.price) || Number((RS.ov && RS.ov.latest && RS.ov.latest.price)) || 0;
+  const ve = num('rsVe');
+  const share = validVotes > 0 ? Math.min(1, ve / validVotes) : 0;
+  const perEpoch = shared * share;
+  const perYear = perEpoch * 52;
+  const veVal = ve * price;
+  const apr = veVal > 0 ? perYear / veVal * 100 : 0;
+  out.innerHTML =
+    '<div class="kv"><span class="k">上纪元投票手续费池</span><span class="v">' + fmt(shared, 0) + ' USD</span></div>' +
+    '<div class="kv"><span class="k">有效票数 / 总票数</span><span class="v">' + fmt(validVotes, 2) + ' / ' + fmt(totalVotes, 2) + ' ve</span></div>' +
+    '<div class="kv"><span class="k">你的票数占比</span><span class="v cy">' + (share * 100).toFixed(4) + '%</span></div>' +
+    '<div class="kv"><span class="k">每纪元可分</span><span class="v pp">' + fmt(perEpoch, 2) + ' USD</span></div>' +
+    '<div class="kv"><span class="k">折年</span><span class="v gd">' + fmt(perYear, 0) + ' USD · 年化 ' + apr.toFixed(1) + '%</span></div>' +
+    '<div class="kv"><span class="k">你的 ve 价值</span><span class="v">' + fmt(veVal, 0) + ' DAI</span></div>' +
+    '<div style="font-size:13px;color:var(--dm);margin-top:8px">按「上纪元手续费池 × 你的票数 ÷ 有效票数」估算；投票激励来自 Turbine 激活费与卖出手续费的一部分。ve 权重与锁仓时长有关，票数请在官方 dApp「我的 veAiLGNS」查看。不构成收益承诺。</div>';
+}
+// ---------- TAB12 三个池：实际发放（实时） ----------
+async function loadPoolReality() {
+  const box = $('p12Reality'); if (!box) return;
+  try {
+    const em = await fetchJson(API + 'emission', 9000);
+    const days = (em.recentDays || []).map(function (d) {
+      const base = Number(d.communityBase) || 0;
+      const fac = Number(d.factorBps) / 10000;
+      return {
+        day: Number(d.day), base: base, factor: fac,
+        budget: base * fac * 0.5,
+        dyn: Number(d.dynamicApproved) || 0,
+        g: Number(d.growthApproved) || 0,
+        n: Number(d.networkApproved) || 0,
+        c: Number(d.consensusApproved) || 0
+      };
+    });
+    if (!days.length) { box.innerHTML = '<div class="note w">暂无数据</div>'; return; }
+    const last = days[days.length - 1];
+    const cur = (em.clock && em.clock.currentDay != null) ? em.clock.currentDay : null;
+    const facToday = em.factor ? Number(em.factor.factorBps) / 100 : null;
+    const pct = function (v, tt) { return tt > 0 ? (v / tt * 100).toFixed(2) + '%' : '—'; };
+    let cum = 0, cumBudget = 0;
+    days.forEach(function (d) { cum += d.dyn; cumBudget += d.budget; });
+    const n = days.length;
+    let html = '<table><tr><th>项目</th><th class="num">数值</th><th>说明</th></tr>';
+    html += '<tr><td>动态池预算（D' + last.day + '：执行预算 ' + fmt(last.base * last.factor, 0) + ' × 50%）</td><td class="num">' + fmt(last.budget, 0) + ' 枚</td><td>纸面上限（系数 ' + (last.factor * 100).toFixed(0) + '%）</td></tr>';
+    html += '<tr><td><b>实际批准发放</b></td><td class="num rd"><b>' + fmt(last.dyn, 2) + ' 枚</b></td><td>只占预算 <b>' + pct(last.dyn, last.budget) + '</b></td></tr>';
+    html += '<tr><td>其中：增长池</td><td class="num">' + fmt(last.g, 2) + ' 枚</td><td>' + pct(last.g, last.dyn) + '</td></tr>';
+    html += '<tr><td>其中：网络池</td><td class="num">' + fmt(last.n, 2) + ' 枚</td><td>' + pct(last.n, last.dyn) + '</td></tr>';
+    html += '<tr><td>其中：共识池</td><td class="num">' + fmt(last.c, 2) + ' 枚</td><td>' + pct(last.c, last.dyn) + '</td></tr>';
+    html += '<tr><td>最近 ' + n + ' 天累计（动态池）</td><td class="num rd">' + fmt(cum, 1) + ' 枚</td><td>预算约 ' + fmt(cumBudget, 0) + ' 枚，实际 ' + pct(cum, cumBudget) + '</td></tr>';
+    html += '</table>';
+    html += '<div style="font-size:13px;color:var(--dm);margin-top:8px">数据：官方 /api/v1/emission 最近 ' + n + ' 天（D' + days[0].day + '–D' + last.day + '）；每次进入本页或点刷新时更新。' +
+      (facToday != null && cur != null ? ' 今日 D' + cur + ' 执行系数 ' + (facToday * 100).toFixed(0) + '%。' : '') + '</div>';
+    box.innerHTML = html;
+    if ($('p12RealityH')) $('p12RealityH').textContent = '实际发放（D' + last.day + ' 实测，链上 DynamicRootSubmitted 事件）';
+    if ($('p12Key')) $('p12Key').innerHTML = 'D' + last.day + ' 实测：动态池预算 ' + fmt(last.budget, 0) + ' 枚，实际只批了 <b>' + fmt(last.dyn, 2) + ' 枚（' + pct(last.dyn, last.budget) + '）</b>。';
+  } catch (e) {
+    // 官方接口不可达 → 用监测站 data.json 最近一天兜底
+    try {
+      const mon = await loadMonitor();
+      const lt = (mon && mon.rewards && mon.rewards.latest) || null;
+      if (!lt) throw e;
+      const base = Number(lt.base) || 31500;
+      const fac = Number(lt.factorBps) / 10000;
+      const budget = base * fac * 0.5;
+      const dyn = Number(lt.total) || 0;
+      const g = Number(lt.growth) || 0, nn = Number(lt.network) || 0, c = Number(lt.consensus) || 0;
+      const pc = function (v, tt) { return tt > 0 ? (v / tt * 100).toFixed(2) + '%' : '—'; };
+      let h2 = '<table><tr><th>项目</th><th class="num">数值</th><th>说明</th></tr>';
+      h2 += '<tr><td>动态池预算（D' + lt.day + '：执行预算 ' + fmt(base * fac, 0) + ' × 50%）</td><td class="num">' + fmt(budget, 0) + ' 枚</td><td>纸面上限（系数 ' + (fac * 100).toFixed(0) + '%）</td></tr>';
+      h2 += '<tr><td><b>实际批准发放</b></td><td class="num rd"><b>' + fmt(dyn, 2) + ' 枚</b></td><td>只占预算 <b>' + pc(dyn, budget) + '</b></td></tr>';
+      h2 += '<tr><td>其中：增长池</td><td class="num">' + fmt(g, 2) + ' 枚</td><td>' + pc(g, dyn) + '</td></tr>';
+      h2 += '<tr><td>其中：网络池</td><td class="num">' + fmt(nn, 2) + ' 枚</td><td>' + pc(nn, dyn) + '</td></tr>';
+      h2 += '<tr><td>其中：共识池</td><td class="num">' + fmt(c, 2) + ' 枚</td><td>' + pc(c, dyn) + '</td></tr>';
+      h2 += '</table><div style="font-size:13px;color:var(--dm);margin-top:8px">⚠ 官方 emission 接口暂不可达，上表为监测站（jsDelivr）最近一天 D' + lt.day + ' 数据；累计暂缺，接口恢复后自动显示。</div>';
+      box.innerHTML = h2;
+      if ($('p12RealityH')) $('p12RealityH').textContent = '实际发放（D' + lt.day + '，监测站备用数据）';
+      if ($('p12Key')) $('p12Key').innerHTML = 'D' + lt.day + ' 实测：动态池预算 ' + fmt(budget, 0) + ' 枚，实际只批了 <b>' + fmt(dyn, 2) + ' 枚（' + pc(dyn, budget) + '）</b>。';
+    } catch (e2) {
+      box.innerHTML = '<div class="note w">实际发放数据加载失败（官方接口与备用源都不可达，稍后重试）</div>';
+      if ($('p12Key')) $('p12Key').textContent = '数据加载失败';
+    }
+  }
+}
+// ---------- TAB15 健康度（Gauge HealthScore） ----------
+async function loadHealth() {
+  const box = $('p15res'); if (!box) return;
+  box.innerHTML = '加载中…';
+  try {
+    const pd = await fetchJson(API + 'pools', 9000);
+    const pools = (pd && pd.pools) || [];
+    const NAMES = { AILGNS_DAI_PAIR: 'AiLGNS / DAI 主池', AILGNS_LGNS_PAIR: 'AiLGNS / LGNS', AILGNS_GLGNS_PAIR: 'AiLGNS / gLGNS', AILGNS_USDT_PAIR: 'AiLGNS / USDT', AILGNS_A_PAIR: 'AiLGNS / A' };
+    let rows = '', totalCap = 0, n = 0;
+    pools.forEach(function (p) {
+      const H = Number(p.healthScore) / 100;
+      const cap = Number(p.healthCapBps) / 100;
+      const opened = Number(p.status) === 1;
+      const isMain = p.key === 'AILGNS_DAI_PAIR';
+      const st = isMain ? '只可交易 · LP 未开' : (opened ? '已开放' : '未开放');
+      if (opened) { totalCap += cap; n++; }
+      rows += '<tr><td><b>' + (NAMES[p.key] || p.key) + '</b></td>' +
+        '<td class="num"><b>' + H.toFixed(2) + '</b></td>' +
+        '<td class="num">' + cap.toFixed(2) + '%</td>' +
+        '<td class="num">' + (Number(p.weightBps) ? (Number(p.weightBps) / 100).toFixed(1) + '%' : '—') + '</td>' +
+        '<td class="' + (isMain || opened ? 'gn' : 'dm') + '">' + st + '</td></tr>';
+    });
+    box.innerHTML = '<div class="tablewrap"><table style="min-width:760px"><tr><th>池子</th><th class="num">HealthScore（H）</th><th class="num">健康度上限（HealthCap）</th><th class="num">现行权重</th><th>状态</th></tr>' + rows + '</table></div>' +
+      '<div style="font-size:13px;color:var(--dm);margin-top:8px">官方 <code>/api/v1/pools</code>：healthScore ÷ 100 = H（0–100），healthCapBps ÷ 100 = HealthCap。' +
+      (n ? ' 已开放 LP 的池子平均健康度上限 ' + (totalCap / n).toFixed(2) + '%。' : '') +
+      ' 主池目前只开放交易、LP 搭池未开放，所以没有 Gauge 排放。</div>';
+  } catch (e) {
+    box.innerHTML = '<div class="note w">健康度数据加载失败（官方接口不可达，稍后重试）</div>';
+  }
+}
+function calcHealth() {
+  if (!$('hOut')) return;
+  const f = function (id) { return Math.max(0, Math.min(100, num(id))); };
+  const L = f('hL'), V = f('hV'), F = f('hF'), P = f('hP'), S = f('hS');
+  const H = 0.30 * L + 0.20 * V + 0.20 * F + 0.20 * P + 0.10 * S;
+  const cap = H >= 80 ? 100 : (H >= 60 ? 80 : (H >= 40 ? 50 : 0));
+  const budget = Math.max(0, num('hBudget'));
+  const exec = budget * cap / 100;
+  const withheld = budget - exec;
+  $('hOut').innerHTML =
+    '<div class="kv"><span class="k">HealthScore（H）</span><span class="v ' + (cap === 100 ? 'gn' : (cap === 0 ? 'rd' : 'gd')) + '"><b>' + H.toFixed(2) + '</b> / 100</span></div>' +
+    '<div class="kv"><span class="k">健康度上限（HealthCap）</span><span class="v ' + (cap === 100 ? 'gn' : (cap === 0 ? 'rd' : 'gd')) + '"><b>' + cap + '%</b></span></div>' +
+    '<div class="kv"><span class="k">Gauge 预算</span><span class="v">' + fmt(budget, 0) + ' 枚</span></div>' +
+    '<div class="kv"><span class="k">可执行预算 = 预算 × HealthCap</span><span class="v cy"><b>' + fmt(exec, 1) + ' 枚</b></span></div>' +
+    '<div class="kv"><span class="k">被削减（Health-Withheld → 保险储备）</span><span class="v rd"><b>' + fmt(withheld, 1) + ' 枚</b></span></div>' +
+    '<div style="font-size:13px;color:var(--dm);margin-top:8px">分项权重：L 30% · V 20% · F 20% · P 20% · S 10%；≥80 → 100%，60–79 → 80%，40–59 → 50%，&lt;40 → 0%。</div>';
+}
 // ---------- 初始化 ----------
 calcMain();
 calcLevel();
 calcRoi();
 renderEmission();
 loadOfficialLevelCounts();
+if ($('rReDays')) $('rReDays').addEventListener('input', calcRoiCustom);
+['hL','hV','hF','hP','hS','hBudget'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', calcHealth); });
+if ($('hOut')) calcHealth();
+document.querySelectorAll('.rGrow').forEach(function (cb) { cb.addEventListener('change', calcRoi); });
+if ($('p12Reality')) loadPoolReality();
+if ($('rsPool')) {
+  $('rsPool').addEventListener('change', rsCalcLP);
+  if ($('rsLpAi')) $('rsLpAi').addEventListener('input', rsCalcLP);
+  if ($('rsVe')) $('rsVe').addEventListener('input', rsCalcVe);
+  loadRightSpiral();
+}
 })();
 </script>
 </body>
