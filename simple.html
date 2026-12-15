@@ -2696,9 +2696,9 @@ function p3Render() {
   html += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">';
   if (P3_STACK.length > 1) {
     html += '<button class="btn" id="p3Back" style="padding:6px 14px">⬅ 退一级</button>';
-    html += '<span style="font-size:13px;color:var(--dm)">路径：' + P3_STACK.map(function (x) { return p3Short(x.addr); }).join(' → ') + '</span>';
+    html += '<span style="font-size:17px;font-weight:700;color:#E53935">' + P3_STACK.map(function (x) { return p3Suffix(x.addr); }).join(' → ') + '</span>';
   } else {
-    html += '<span style="font-size:13px;color:var(--dm)">当前：' + p3Short(top.addr) + '</span>';
+    html += '<span style="font-size:20px;font-weight:700;color:#E53935">当前：' + p3Short(top.addr) + ' ⬅这是主号</span>';
   }
   html += '</div>';
   html += '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:15.5px">' +
@@ -2714,7 +2714,8 @@ function p3Render() {
     topLines.forEach(function (l, i) {
       const sz = sizeList[i] || 208;
       html += '<div class="p3ball" data-addr="' + l.addr + '" title="点击进入 ' + p3Short(l.addr) + ' 的区线" style="cursor:pointer;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:' + grad[i] + ';box-shadow:0 12px 32px rgba(109,74,255,.30)">' +
-        '<div style="font-size:14.5px;opacity:.95">第 ' + (i + 1) + ' 大区 · 尾号 <b>' + p3Suffix(l.addr) + '</b></div>' +
+        '<div style="font-size:15px;font-weight:700;color:#4ADE80;margin-bottom:2px">尾号 ' + p3Suffix(l.addr) + '</div>' +
+        '<div style="font-size:13.5px;opacity:.95">第 ' + (i + 1) + ' 大区</div>' +
         '<div style="font-size:' + (i === 0 ? 31 : 26) + 'px;font-weight:800;font-family:ui-monospace,monospace;line-height:1.25">' + fmt(ballVals[i] || 0, 0) + '</div>' +
         '<div style="font-size:12px;opacity:.9">' + (hasZones ? 'DAI（官方区业绩）' : 'DAI 团队算力') + '</div>' +
         '<div style="font-size:12.5px;opacity:.95;margin-top:4px">进一级 →</div>' +
