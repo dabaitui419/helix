@@ -191,29 +191,29 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 <div class="layout">
   <aside class="sidenav">
     <div class="navg"><span>基础导航</span><small>OVERVIEW</small></div>
-    <button class="tab" data-p="p5">📊 参数与来源</button>
-    <button class="tab" data-p="p2">📈 全网排放全景</button>
+    <button class="tab" data-p="p5">参数与来源</button>
+    <button class="tab" data-p="p2">全网排放全景</button>
 
     <div class="navg"><span>左螺旋</span><small>算力 · 排放</small></div>
-    <button class="tab on" data-p="p1">⚡ 个人算力</button>
-    <button class="tab" data-p="p4">🔄 回本测算</button>
-    <button class="tab" data-p="p3">🏅 P 等级测算</button>
-    <button class="tab" data-p="p6">🌀 社区动态池</button>
-    <button class="tab" data-p="p12">🧩 三个池是什么</button>
+    <button class="tab on" data-p="p1">个人算力</button>
+    <button class="tab" data-p="p4">回本测算</button>
+    <button class="tab" data-p="p3">P 等级测算</button>
+    <button class="tab" data-p="p6">社区动态收益</button>
+    <button class="tab" data-p="p12">三个池是什么</button>
 
     <div class="navg"><span>右螺旋</span><small>DAO · LP · 投票</small></div>
-    <button class="tab" data-p="p14">🌱 右螺旋收益</button>
+    <button class="tab" data-p="p14">右螺旋收益</button>
 
     <div class="navg"><span>交易与流动性</span><small>MARKET</small></div>
-    <button class="tab" data-p="p13">📉 卖出冲击</button>
-    <button class="tab" data-p="p10">🔭 AiLGNS 观测台</button>
+    <button class="tab" data-p="p13">卖出冲击</button>
+    <button class="tab" data-p="p10">AiLGNS 观测台</button>
 
     <div class="navg"><span>工具与查询</span><small>TOOLS</small></div>
-    <button class="tab" data-p="p7">🔍 合约查询</button>
-    <button class="tab" data-p="p8">💼 钱包资产</button>
-    <button class="tab" data-p="p9">🏦 资金监控</button>
-    <button class="tab" data-p="p11">🧰 小工具</button>
-    <button class="tab" data-p="p15">🩺 健康度</button>
+    <button class="tab" data-p="p7">合约查询</button>
+    <button class="tab" data-p="p8">钱包资产</button>
+    <button class="tab" data-p="p9">资金监控</button>
+    <button class="tab" data-p="p11">小工具</button>
+    <button class="tab" data-p="p15">健康度</button>
   </aside>
   <div class="main">
 
@@ -315,29 +315,30 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
   </div>
 </section>
 
-<!-- ============ TAB 6 社区动态池（左螺旋内 · 地址查询） ============ -->
+<!-- ============ TAB 6 社区动态收益（左螺旋内 · 地址查询） ============ -->
 <section class="panel" id="p6">
   <div class="card">
-    <h2><span class="bar"></span>社区动态池（左螺旋内）· 按钱包地址查询</h2>
+    <h2><span class="bar"></span>社区动态收益（左螺旋内）· 按钱包地址查询</h2>
     <div class="note i" style="margin-top:0">
-      社区动态池 = <b>左螺旋（Community 引擎）日内执行预算的 50%</b>，内部按 <b>增长 30% · 网络 40% · 共识 30%</b> 分配。它和「个人算力」同属左螺旋，<b>不是右螺旋</b>。
-      输入钱包地址即可查询：该地址当天的个人算力 / 网络算力 / 占比、三个池的权重与奖励，最后汇总<b>今日社区动态池收益</b>。
+      社区动态收益（社区动态池）= <b>左螺旋（Community 引擎）日内执行预算的 50%</b>，内部按 <b>增长 30% · 网络 40% · 共识 30%</b> 分档上限。它和「个人算力」同属左螺旋，<b>不是右螺旋</b>。
+      <b>注意：预算上限 ≠ 实际发放。</b>7,875 枚只是纸面上限，实际每天按官方审批发放（最近一天约 150 枚），下面分开标注「预算上限」和「实际批准」。
+      输入钱包地址即可查询：个人算力（静态池权重）/ 团队算力 / 三个池的权重算力（growthPower · networkPower · consensusPower）与奖励，最后汇总<b>最近结算日与今日预计的社区动态收益</b>。
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
       <div class="inp" style="flex:1;min-width:320px"><input id="r6Addr" placeholder="输入钱包地址 0x..." style="font-size:17.5px"/></div>
-      <button class="btn" id="btnRight">查询社区动态池数据</button>
+      <button class="btn" id="btnRight">查询社区动态收益数据</button>
     </div>
-    <div id="r6Result" style="margin-top:16px;font-size:17.5px;color:var(--mt)">输入地址后点「查询社区动态池数据」：读取官方个人算力、网络算力、P 等级与动态奖励记录（需网络可达 awakehelix.io；跨域受限时请在官方 DApp 查询）。</div>
+    <div id="r6Result" style="margin-top:16px;font-size:17.5px;color:var(--mt)">输入地址后点「查询社区动态收益数据」：读取官方个人算力、团队算力、三个池的权重算力（growthPower / networkPower / consensusPower）、P 等级与动态奖励记录（需网络可达 awakehelix.io；跨域受限时请在官方 DApp 查询）。</div>
   </div>
 
   <!-- P 级成员名单（链上扫描 · 每人数据） -->
   <div class="card" style="margin-top:18px">
     <h2><span class="bar"></span>P 级成员名单（链上扫描 · 每人数据）</h2>
     <div class="note i" style="margin-top:0">
-      名单由链上事件扫描生成（PowerRecorded 真实 DAI 累计 + 推荐树三线业绩 + 当前锁仓价值），按官方门槛推算 P 级：
+      名单来自第三方链上扫描（dixonwei/ailgns-monitor 的 p-levels.json，生成时间见下方状态），按官方门槛推算 P 级：
       <b id="pCounts">加载中…</b>。官方口径（实时）：<span id="pOffCounts">加载中…</span>。
       <br/>列说明：ve = 锁仓价值（DAI）· 大区/二区/三区 = 三条最大直推线业绩 · 直推 = 一级下级数 · 团队算力 = 团队 DAI 业绩；
-      点<b>地址</b>可查该地址的官方动态数据（增长/网络算力、奖励累计）。
+      点<b>地址</b>加载官方最新结算日数据：增长权重/网络权重 = growthPower / networkPower（动态池权重算力，不是团队算力）；动态奖励累计 = 增长+网络+共识累计。
     </div>
     <div class="chips" id="pLevelTabs" style="margin-top:10px">
       <span style="font-size:14px;color:var(--dm)">名单加载中…</span>
@@ -349,13 +350,12 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     </div>
     <div style="overflow:auto;margin-top:10px;max-height:520px">
       <table id="pMemberTbl" style="min-width:1060px">
-        <tr><th>#</th><th>地址</th><th class="num">ve(DAI)</th><th class="num">大区</th><th class="num">二区</th><th class="num">三区</th><th class="num">直推</th><th class="num">团队算力</th><th class="num">增长算力</th><th class="num">网络算力</th><th class="num">动态奖励累计</th></tr>
+        <tr><th>#</th><th>地址</th><th class="num">ve(DAI)</th><th class="num">大区</th><th class="num">二区</th><th class="num">三区</th><th class="num">直推</th><th class="num">团队算力</th><th class="num">增长权重</th><th class="num">网络权重</th><th class="num">动态奖励累计</th></tr>
         <tbody id="pMemberBody"><tr><td colspan="11" style="color:var(--dm)">名单加载中…</td></tr></tbody>
       </table>
     </div>
     <div class="note w" style="margin-top:10px">
-      名单为链上估算（官方三区划分未公开，按最大 3 条直推线估算），与官方 DApp 认定可能略有差异；官方没有全量名单接口。
-      数据更新：观测站每天自动扫描一次，本表每次打开页面自动拉取最新版本。
+      名单为第三方链上扫描估算（dixonwei/ailgns-monitor 的 p-levels.json，是否更新看其生成时间；本表每次打开自动拉取最新版本）；官方三区划分未公开，按最大 3 条直推线估算，与官方 DApp 认定可能略有差异；官方没有全量名单接口。P6/P7 需三线各培养出 P5/P6，估算可能显示 0 人。
     </div>
   </div>
 </section>
@@ -810,8 +810,8 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       总量 / 增长 / 网络 / 共识 / 无接收人 / 根哈希 —— 每日三池真实分配的原始数据。
     </div>
     <div class="note o">
-      <b>本计算器里：</b>「社区动态池」输入地址可查该地址的增长/网络/共识实际奖励；
-      「P 级成员名单」的「增长算力 / 网络算力」两列即官方 <code>latest.growthPower / teamActivePower</code>；
+      <b>本计算器里：</b>「社区动态收益」输入地址可查该地址的增长/网络/共识<b>权重算力</b>（growthPower / networkPower / consensusPower）与实际奖励；
+      「P 级成员名单」点地址后加载的「增长权重 / 网络权重」取官方 <code>latest.growthPower / latest.networkPower</code>（注意：<code>teamActivePower</code> 是团队算力，不是动态池权重）；
       「⑩ AiLGNS 观测台」看今日结算与算力参与总览。
     </div>
 
@@ -851,7 +851,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       </table>
     </div>
     <div style="font-size:17px;color:var(--dm);margin-top:8px">
-      配色与「社区动态池」页一致：增长池 · 金 ｜ 网络池 · 青 ｜ 共识池 · 紫。
+      配色与「社区动态收益」页一致：增长池 · 金 ｜ 网络池 · 青 ｜ 共识池 · 紫。
     </div>
   </div>
 </section>
@@ -1269,6 +1269,7 @@ async function refreshTop(silent) {
     }
     if (la == null && mon && mon.rewards && mon.rewards.latest) { ld = Number(mon.rewards.latest.day); la = Number(mon.rewards.latest.total); }
     if (la != null) { S.official.lastSettled.actual = la; S.official.lastSettled.day = ld; parts.push('D' + ld + ' 实际排放 ' + fmt(la, 2) + (e1 ? '' : '（备用）')); }
+    if (e1 && e1.community && e1.community.lastSettledDay != null) { const _lr = (e1.recentDays || []).find(function (x) { return Number(x.day) === Number(e1.community.lastSettledDay); }); if (_lr && _lr.communityStatic != null) S.official.lastSettled.staticActual = Number(_lr.communityStatic); }
     $('hActive').textContent = fmt(S.official.totalActivePowerOfficial, 0);
     $('hActual').textContent = fmt(S.official.lastSettled.actual, 2);
     $('hPrice').textContent = fmt(S.official.priceLive, 0);
@@ -1767,10 +1768,11 @@ async function queryRight() {
     return;
   }
   $('r6Result').innerHTML = '查询中…';
+  const addrL = addr.toLowerCase();
   try {
     const [lv, cm, pw, em, ov] = await Promise.all([
-      fetch(API + 'level/' + addr).then(r => r.json()),
-      fetch(API + 'community/' + addr).then(r => r.json()),
+      fetch(API + 'level/' + addrL).then(r => r.json()),
+      fetch(API + 'community/' + addrL).then(r => r.json()),
       fetch(API + 'power').then(r => r.json()),
       fetch(API + 'emission').then(r => r.json()),
       fetch(API + 'overview').then(r => r.json()).catch(() => null)
@@ -1781,87 +1783,98 @@ async function queryRight() {
     const totalActive = Number(pw.totalActivePower || S.official.totalActivePowerOfficial);
     const budget = 31500 * factorBps / 10000;
     const dynamic = budget * 0.5;
-    const pools = { g: dynamic * 0.30, n: dynamic * 0.40, c: dynamic * 0.30 };
-    const selfPower = lv && lv.selfPower != null ? Number(lv.selfPower) : 0;
-    const teamPower = cm && cm.teamActivePower != null ? Number(cm.teamActivePower) : 0;
-    const pct = v => totalActive > 0 ? (v / totalActive * 100).toFixed(6) + '%' : '—';
-    const last = cm && cm.latest ? cm.latest : null;
-    const lastDay = last ? Number(last.day) : null;
-    const rg = last ? Number(last.rewardGrowth) : 0;
-    const rn = last ? Number(last.rewardNetwork) : 0;
-    const rc = last ? Number(last.rewardConsensus) : 0;
-    const isToday = lastDay != null && (lastDay === curDay || lastDay === curDay - 1);
-    const todayRight = isToday ? (rg + rn + rc) : 0;
-
-    // 若最新记录不是今天：按「该日池预算 → 今日池预算」等比推算（仅当有记录时）
-    let scaleNote = '';
-    if (last && lastDay && em.recentDays) {
-      const dayRow = em.recentDays.find(x => Number(x.day) === lastDay);
-      if (dayRow && Number(dayRow.communityBase) > 0) {
-        const dayDyn = Number(dayRow.communityBase) * Number(dayRow.factorBps) / 10000 * 0.5;
-        if (dayDyn > 0) {
-          const est = rg * (pools.g / (dayDyn * 0.30)) + rn * (pools.n / (dayDyn * 0.40)) + rc * (pools.c / (dayDyn * 0.30));
-          if (est > 0) scaleNote = `<div class="kv"><span class="k">若权重不变、按今日池预算等比推算</span><span class="v gd">${fmt(est, 6)} 枚</span></div>`;
-        }
-      }
+    const caps = { g: dynamic * 0.30, n: dynamic * 0.40, c: dynamic * 0.30 };
+    // 最近一个有「各池批准额度」的结算日（emission.recentDays.*Approved）
+    const rd = (em.recentDays || []).slice().reverse();
+    let row = null;
+    for (const x of rd) {
+      if (x && x.growthApproved != null && x.networkApproved != null && x.consensusApproved != null) { row = x; break; }
     }
+    const app = row ? { d: Number(row.day), g: Number(row.growthApproved), n: Number(row.networkApproved), c: Number(row.consensusApproved) } : null;
+    if (app) app.t = app.g + app.n + app.c;
+    const selfPower = (lv && lv.selfPower != null) ? Number(lv.selfPower) : null;
+    const teamPower = (cm && cm.teamActivePower != null) ? Number(cm.teamActivePower) : null;
+    const last = (cm && cm.latest) ? cm.latest : null;
+    const lastDay = last ? Number(last.day) : null;
+    const gW = last ? Number(last.growthPower) || 0 : 0;
+    const nW = last ? Number(last.networkPower) || 0 : 0;
+    const cW = last ? Number(last.consensusPower) || 0 : 0;
+    const gR = last ? Number(last.rewardGrowth) || 0 : 0;
+    const nR = last ? Number(last.rewardNetwork) || 0 : 0;
+    const cR = last ? Number(last.rewardConsensus) || 0 : 0;
+    const totalR = gR + nR + cR;
+    const pctOf = (v) => (totalActive > 0 && v != null) ? (v / totalActive * 100).toFixed(6) + '%' : '—';
+    const shareOf = (r, pool) => (pool > 0) ? '占该池批准 ' + (r / pool * 100).toFixed(4) + '%' : '';
+    const hasLv = lv && lv.level != null;
+    const fmtN = (v, d) => v == null ? '—' : fmt(v, d);
+    // 与钱包记录同一天的池批准额度（若有）；否则退回最近一日
+    const rowW = (lastDay != null) ? rd.find(function (x) { return x && Number(x.day) === lastDay && x.growthApproved != null && x.networkApproved != null && x.consensusApproved != null; }) : null;
+    const appW = rowW ? { d: Number(rowW.day), g: Number(rowW.growthApproved), n: Number(rowW.networkApproved), c: Number(rowW.consensusApproved) } : app;
+    if (appW) appW.t = appW.g + appW.n + appW.c;
+    const isToday = lastDay != null && lastDay === curDay;
 
     $('r6Result').innerHTML = `
       <div class="grid">
         <div class="card" style="background:#FFFFFF">
           <h3 style="margin-top:0">今日盘面 · D${curDay}</h3>
-          <div class="kv"><span class="k">全网活跃算力（官方）</span><span class="v cy">${fmt(totalActive, 0)}</span></div>
           <div class="kv"><span class="k">当日执行系数</span><span class="v">${(factorBps / 100).toFixed(1)}%（${em.factor ? em.factor.method : ''}）</span></div>
           <div class="kv"><span class="k">执行预算 = 31,500 × 系数</span><span class="v">${fmt(budget, 2)} 枚</span></div>
-          <div class="kv"><span class="k">动态池 = 执行预算 × 50%</span><span class="v pp">${fmt(dynamic, 2)} 枚</span></div>
+          <div class="kv"><span class="k">动态池预算上限 = 执行预算 × 50%</span><span class="v pp">${fmt(dynamic, 2)} 枚</span></div>
           <div class="bar3">
-            <div style="width:30%;background:#C08A00">增长 30%</div>
-            <div style="width:40%;background:#6D4AFF">网络 40%</div>
-            <div style="width:30%;background:#A855F7">共识 30%</div>
+            <div style="width:30%;background:#C08A00">增长上限 30%</div>
+            <div style="width:40%;background:#6D4AFF">网络上限 40%</div>
+            <div style="width:30%;background:#A855F7">共识上限 30%</div>
           </div>
-          <div style="font-size:17px;color:var(--mt);margin-top:6px">
-            增长池 ${fmt(pools.g, 2)} 枚 ｜ 网络池 ${fmt(pools.n, 2)} 枚 ｜ 共识池 ${fmt(pools.c, 2)} 枚（预算上限）
-          </div>
-          <div style="font-size:17px;color:var(--dm);margin-top:6px">参考价 ${fmt(price, 2)} DAI/枚</div>
+          <div style="font-size:16.5px;color:var(--mt);margin-top:6px">增长池上限 ${fmt(caps.g, 2)} ｜ 网络池上限 ${fmt(caps.n, 2)} ｜ 共识池上限 ${fmt(caps.c, 2)} 枚（纸面上限）</div>
+          ${app ? `<div class="kv" style="margin-top:8px"><span class="k">实际批准 · D${app.d}（官方 recentDays）</span><span class="v gd">增长 ${fmt(app.g, 2)} ｜ 网络 ${fmt(app.n, 2)} ｜ 共识 ${fmt(app.c, 2)} 枚</span></div>
+          <div class="kv"><span class="k">实际批准合计</span><span class="v cy"><b>${fmt(app.t, 2)} 枚</b>（约为动态池预算上限的 ${(app.t / dynamic * 100).toFixed(2)}%）</span></div>` : ''}
+          <div class="kv"><span class="k">全网活跃算力（个人算力池分母）</span><span class="v">${fmt(totalActive, 0)}</span></div>
+          <div class="kv"><span class="k">参考价</span><span class="v">${fmt(price, 2)} DAI/枚</span></div>
+          <div style="font-size:12.5px;color:var(--dm);margin-top:6px">预算上限只是纸面额度，真正发多少看官方每日审批（增长按新业绩、网络按网络传导、共识按等级/长期共识各自计算，再由各池上限封顶）；动态池不看全网活跃算力。</div>
         </div>
         <div class="card" style="background:#FFFFFF">
           <h3 style="margin-top:0">该钱包</h3>
-          <div class="kv"><span class="k">个人算力 selfPower（左螺旋）</span><span class="v cy">${fmt(selfPower, 2)} · 占 ${pct(selfPower)}</span></div>
-          <div class="kv"><span class="k">网络算力 teamActivePower（动态池权重）</span><span class="v pp">${fmt(teamPower, 2)} · 占 ${pct(teamPower)}</span></div>
-          <div class="kv"><span class="k">个人 + 网络合计</span><span class="v">${fmt(selfPower + teamPower, 2)}</span></div>
-          <div class="kv"><span class="k">P 等级（D${lv && lv.day != null ? lv.day : '—'} 评估）</span><span class="v">${lv && lv.level != null ? 'P' + lv.level : '—'}</span></div>
+          <div class="kv"><span class="k">个人算力 selfPower（个人算力池权重）</span><span class="v cy">${fmtN(selfPower, 2)}${selfPower != null ? ' · 占全网 ' + pctOf(selfPower) : ''}</span></div>
+          <div class="kv"><span class="k">团队算力 teamActivePower（团队口径，Power）</span><span class="v">${teamPower != null ? fmt(teamPower, 0) + ' Power（≈ ' + fmt(teamPower / 2.5, 0) + ' DAI 业绩）' : '—'}</span></div>
+          <div class="kv"><span class="k">增长池权重算力 growthPower</span><span class="v gd">${last ? fmt(gW, 2) : '—'}</span></div>
+          <div class="kv"><span class="k">网络池权重算力 networkPower</span><span class="v pp">${last ? fmt(nW, 2) : '—'}</span></div>
+          <div class="kv"><span class="k">共识池权重算力 consensusPower</span><span class="v">${last ? fmt(cW, 2) : '—'}</span></div>
+          <div class="kv"><span class="k">P 等级（D${lv && lv.day != null ? lv.day : '—'} 评估）</span><span class="v">${hasLv ? 'P' + lv.level : '未评估'}</span></div>
           <div class="kv"><span class="k">直推 / 团队</span><span class="v">${cm ? (cm.direct || 0) : '—'} 人 / ${cm ? (cm.team || 0) : '—'} 人</span></div>
           <div class="kv"><span class="k">推荐绑定</span><span class="v" style="font-size:16px">${cm && cm.bound ? '已绑定（' + (cm.boundAt || '').slice(0, 10) + '）' : '未绑定'}</span></div>
         </div>
       </div>
       <div class="card" style="background:#FFFFFF;margin-top:14px">
-        <h3 style="margin-top:0">动态奖励记录（官方，增长 / 网络 / 共识）</h3>
+        <h3 style="margin-top:0">动态奖励记录（官方，最新结算日）</h3>
         ${last ? `
           <div class="kv"><span class="k">最新结算日</span><span class="v">第 ${lastDay} 天（${last.status}）</span></div>
-          <div class="kv"><span class="k">增长池 · 权重算力 / 奖励</span><span class="v">${fmt(Number(last.growthPower), 2)} / <b class="gd">${fmt(rg, 8)}</b> 枚</span></div>
-          <div class="kv"><span class="k">网络池 · 权重算力 / 奖励</span><span class="v">${fmt(Number(last.networkPower), 2)} / <b class="cy">${fmt(rn, 8)}</b> 枚</span></div>
-          <div class="kv"><span class="k">共识池 · 权重算力 / 奖励</span><span class="v">${fmt(Number(last.consensusPower), 2)} / <b class="pp">${fmt(rc, 8)}</b> 枚</span></div>
-          <div class="kv"><span class="k">该记录日社区动态池合计</span><span class="v">${fmt(rg + rn + rc, 8)} 枚</span></div>
-          ${scaleNote}
+          <div class="kv"><span class="k">增长池 · 权重算力 / 奖励</span><span class="v">${fmt(gW, 2)} / <b class="gd">${fmt(gR, 8)}</b> 枚 ${appW ? '<span style="font-size:13px;color:var(--dm)">' + shareOf(gR, appW.g) + '</span>' : ''}</span></div>
+          <div class="kv"><span class="k">网络池 · 权重算力 / 奖励</span><span class="v">${fmt(nW, 2)} / <b class="cy">${fmt(nR, 8)}</b> 枚 ${appW ? '<span style="font-size:13px;color:var(--dm)">' + shareOf(nR, appW.n) + '</span>' : ''}</span></div>
+          <div class="kv"><span class="k">共识池 · 权重算力 / 奖励</span><span class="v">${fmt(cW, 2)} / <b class="pp">${fmt(cR, 8)}</b> 枚 ${appW ? '<span style="font-size:13px;color:var(--dm)">' + shareOf(cR, appW.c) + '</span>' : ''}</span></div>
+          <div class="kv"><span class="k">该记录日合计</span><span class="v"><b>${fmt(totalR, 8)}</b> 枚</span></div>
+          ${appW && appW.d !== lastDay ? `<div style="font-size:13px;color:var(--dm);padding:4px 0">注：钱包记录日为 D${lastDay}，该日的各池批准额度未在 recentDays 单列，上面「占该池批准」按最近一日 D${appW.d} 的批准额估算。</div>` : ''}
         ` : '<div style="color:var(--dm);padding:6px 0">该地址暂无动态奖励记录（未参与增长/网络/共识池，或尚无结算记录）。</div>'}
-        <div class="kv"><span class="k">累计动态奖励（增长 / 网络 / 共识）</span><span class="v">${cm && cm.rewardsCum ? fmt(Number(cm.rewardsCum.growth), 6) + ' / ' + fmt(Number(cm.rewardsCum.network), 6) + ' / ' + fmt(Number(cm.rewardsCum.consensus), 6) : '—'} 枚</span></div>
+        <div class="kv" style="color:#E53935"><span class="k" style="font-size:17px;color:#E53935;font-weight:700">累计动态奖励（增长 / 网络 / 共识）</span><span class="v" style="font-size:17.5px;color:#E53935">${cm && cm.rewardsCum ? fmt(Number(cm.rewardsCum.growth), 6) + ' / ' + fmt(Number(cm.rewardsCum.network), 6) + ' / ' + fmt(Number(cm.rewardsCum.consensus), 6) : '—'} 枚</span></div>
       </div>
       <div class="card hl" style="margin-top:14px">
-        <div class="kv"><span class="k" style="font-size:16px">今日社区动态池收益 · D${curDay}</span><span class="v pp big" style="font-size:30px">${isToday ? fmt(todayRight, 8) + ' 枚' : '0 枚'}</span></div>
-        <div style="font-size:17px;color:var(--dm);margin-top:4px">
-          官方动态奖励按日结算并 T+1 公示${lastDay != null ? '（最近记录：第 ' + lastDay + ' 天）' : ''}。今日 D${curDay} 的奖励通常次日才出；
-          ${last && !isToday ? '最新记录不是今日，因此今日记为 0，上表为该地址最近一次实测数据。' : ''}
-          ${!last ? '该地址目前没有动态奖励记录，今日社区动态池收益为 0。' : ''}
-        </div>
+        ${last ? `
+        <div class="kv"><span class="k" style="font-size:16px">最近结算日（D${lastDay}）社区动态收益</span><span class="v pp big" style="font-size:30px">${fmt(totalR, 8)} 枚</span></div>
+        <div class="kv"><span class="k" style="font-size:15.5px">今日（D${curDay}）预计</span><span class="v" style="font-size:17px">${isToday ? fmt(totalR, 8) + ' 枚（官方已出）' : '≈ ' + fmt(totalR, 8) + ' 枚（假设权重与各池批准规模不变）'}</span></div>
+        <div style="font-size:16px;color:var(--dm);margin-top:4px">官方动态奖励按日结算并 T+1 公示：最近钱包记录为 D${lastDay}${lastDay != null && lastDay < curDay ? '，D' + curDay + ' 的实测通常次日才出' : ''}。上面的「今日预计」只是沿用最近一天的权重与池批准规模，实际以官方次日结算为准。</div>
+        ` : `
+        <div class="kv"><span class="k" style="font-size:16px">今日（D${curDay}）社区动态收益</span><span class="v pp big" style="font-size:30px">0 枚</span></div>
+        <div style="font-size:16px;color:var(--dm);margin-top:4px">该地址目前没有动态奖励记录（增长/网络/共识池权重均为 0 或尚未结算）。</div>
+        `}
       </div>
       <div class="note w" style="margin-top:10px">
-        数据来源：官方 /api/v1/level（个人算力）、/api/v1/community（网络算力、动态奖励记录）、/api/v1/power（全网算力）、/api/v1/emission（当日系数与执行预算）。
-        三池比例为预算上限（增长 30%/网络 40%/共识 30%），实际批准量以官方根为准；社区动态池收益不构成固定收益承诺。
+        数据来源：官方 /api/v1/level（个人算力、P 等级）、/api/v1/community（团队算力、动态奖励记录、累计奖励）、/api/v1/power（全网算力）、/api/v1/emission（当日系数、执行预算、recentDays 各池批准额度）、/api/v1/overview（参考价）。
+        口径：<b>动态池预算上限</b> = 执行预算 × 50%（再拆增长 30% / 网络 40% / 共识 30% 为各池上限）；<b>实际批准</b> = 官方每日审批的 growthApproved / networkApproved / consensusApproved；钱包在池内的权重算力是 growthPower / networkPower / consensusPower（不是 selfPower / teamActivePower）。社区动态收益不构成固定收益承诺。
       </div>`;
   } catch (e) {
     $('r6Result').innerHTML = '<span class="rd">查询失败（浏览器跨域限制或网络不可达）。请直接在官方 DApp 查，或稍后重试。</span>';
   }
 }
+
 $('btnRight').onclick = queryRight;
 
 // ---------- P 级成员名单（链上扫描数据，jsDelivr 动态加载）----------
@@ -1919,9 +1932,9 @@ function renderPList() {
       const addr = a.dataset.addr;
       tr.querySelectorAll('.dyn').forEach(td => td.textContent = '…');
       try {
-        const cm = await fetch(API + 'community/' + addr).then(r => r.json());
+        const cm = await fetch(API + 'community/' + String(addr).toLowerCase()).then(r => r.json());
         const g = cm && cm.latest ? fmt(Number(cm.latest.growthPower), 0) : '—';
-        const n = cm && cm.teamActivePower != null ? fmt(Number(cm.teamActivePower), 0) : '—';
+        const n = cm && cm.latest && cm.latest.networkPower != null ? fmt(Number(cm.latest.networkPower), 0) : '—';
         const rw = cm && cm.rewardsCum
           ? fmt(Number(cm.rewardsCum.growth) + Number(cm.rewardsCum.network) + Number(cm.rewardsCum.consensus), 4)
           : '—';
@@ -2023,36 +2036,37 @@ async function queryAddress() {
     return;
   }
   $('qResult').innerHTML = '查询中…';
+  const addrL = addr.toLowerCase();
   try {
     const [lv, cm] = await Promise.all([
-      fetch(API + 'level/' + addr).then(r => r.json()),
-      fetch(API + 'community/' + addr).then(r => r.json())
+      fetch(API + 'level/' + addrL).then(r => r.json()),
+      fetch(API + 'community/' + addrL).then(r => r.json())
     ]);
     const selfPower = lv && lv.selfPower != null ? Number(lv.selfPower) : null;
     const teamPower = cm && cm.teamActivePower != null ? Number(cm.teamActivePower) : null;
     const totalActive = Number(S.official.totalActivePowerOfficial || S.live.activePower);
+    const staticActual = (S.official.lastSettled.staticActual != null) ? Number(S.official.lastSettled.staticActual) : Number(S.official.lastSettled.actual);
     const todayEarn = selfPower != null
-      ? Number(S.official.lastSettled.actual) * selfPower / totalActive
+      ? staticActual * selfPower / totalActive
       : null;
     const pct = v => (v != null && totalActive > 0) ? (v / totalActive * 100).toFixed(6) + '%' : '—';
     $('qResult').innerHTML = `
       <div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:12px 16px;margin-top:10px">
         <div class="kv"><span class="k">地址</span><span class="v" style="font-size:16px">${addr}</span></div>
         <div class="kv"><span class="k">个人算力 selfPower（左螺旋）</span><span class="v cy">${selfPower != null ? fmt(selfPower, 2) : '—'} · 占全网 ${pct(selfPower)}</span></div>
-        <div class="kv"><span class="k">网络算力 teamActivePower（动态池权重）</span><span class="v pp">${teamPower != null ? fmt(teamPower, 2) : '—'} · 占全网 ${pct(teamPower)}</span></div>
-        <div class="kv"><span class="k">个人 + 网络合计</span><span class="v">${(selfPower != null || teamPower != null) ? fmt((selfPower || 0) + (teamPower || 0), 2) : '—'}</span></div>
+        <div class="kv"><span class="k">团队算力 teamActivePower（团队口径，Power）</span><span class="v pp">${teamPower != null ? fmt(teamPower, 2) + ' Power · ≈ ' + fmt(teamPower / 2.5, 0) + ' DAI 业绩' : '—'}${teamPower != null ? ' · 占全网 ' + pct(teamPower) : ''}</span></div>
         <div class="kv"><span class="k">全网活跃算力（官方）</span><span class="v">${fmt(totalActive, 0)}</span></div>
         <div class="kv"><span class="k">官方 P 等级评估（D${lv && lv.day != null ? lv.day : '—'}）</span><span class="v pp">${lv && lv.level != null ? 'P' + lv.level : '—'}${lv && lv.reason ? '（' + lv.reason + '）' : ''}</span></div>
         <div class="kv"><span class="k">ve 锁仓价值</span><span class="v">${lv && lv.veUsd ? fmt(Number(lv.veUsd), 0) : '0' + ' DAI' + (S.official.priceLive > 0 ? ' ≈ ' + fmt(Number(lv.veUsd) / S.official.priceLive, 1) + ' 枚 AiLGNS' : '')} DAI</span></div>
         <div class="kv"><span class="k">推荐绑定</span><span class="v">${cm && cm.bound ? '是（' + (cm.boundAt || '').slice(0, 10) + '）' : '否'}</span></div>
         <div class="kv"><span class="k">直推人数 / 团队业绩</span><span class="v">${cm ? (cm.direct || 0) : '—'} / ${cm ? fmt(Number(cm.team || 0), 0) : '—'} DAI</span></div>
         <div class="kv"><span class="k">累计动态奖励（增长/网络/共识）</span><span class="v">${cm && cm.rewardsCum ? fmt(Number(cm.rewardsCum.growth), 2) + ' / ' + fmt(Number(cm.rewardsCum.network), 2) + ' / ' + fmt(Number(cm.rewardsCum.consensus), 2) : '—'}</span></div>
-        ${todayEarn != null ? `<div class="kv"><span class="k">按左螺旋公式的今日所得（实际排放 × 占比）</span><span class="v gd">${fmt(todayEarn, 8)} 枚</span></div>` : ''}
+        ${todayEarn != null ? `<div class="kv"><span class="k">个人算力池今日所得（静态池实际 × 个人算力占比）</span><span class="v gd">${fmt(todayEarn, 8)} 枚</span></div>` : ''}
       </div>
       <div style="font-size:17px;color:var(--dm);margin-top:6px">
         注：①「个人算力」取官方 level API 的 selfPower（含算力生命周期结算，可能与你按「买入 DAI × 2.5」口算的值不同）；
-        ②「网络算力」取 community API 的 teamActivePower（团队生效算力）；
-        ③ 左螺旋用个人算力占比；社区动态池（同属左螺旋）用网络算力/等级/小区算力权重计算，见「社区动态池」页。
+        ②「团队算力」取 community API 的 teamActivePower（团队生效算力，用于等级/团队口径，<b>不是动态池权重</b>）；
+        ③ 个人算力池按「个人算力 ÷ 全网活跃算力」分；社区动态池的权重是 growthPower / networkPower / consensusPower，见「社区动态收益」页。
       </div>`;
   } catch (e) {
     $('qResult').innerHTML = '<span class="rd">查询失败（浏览器跨域限制或网络不可达）。请直接在官方 DApp 查，或保持内置快照数据。</span>';
@@ -2749,7 +2763,7 @@ function p3Render() {
   html += '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:15.5px">' +
     '<span>直推线：<b class="pp">' + directCount + '</b> 条</span>' +
     '<span>团队人数：<b>' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + '</b></span>' +
-    '<span>团队算力：<b class="cy">' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' DAI' : '—') + '</b></span>' +
+    '<span>团队算力：<b class="cy">' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' Power（≈ ' + fmt(Number(cm.teamActivePower) / 2.5, 0) + ' DAI 业绩）' : '—') + '</b></span>' +
     '<span>P 等级：<b class="gd">' + (lv && lv.level != null ? 'P' + lv.level : '未评估') + '</b></span>' +
     (lv && lv.veUsd ? '<span>ve 锁仓：<b>' + fmt(Number(lv.veUsd), 0) + ' DAI</b> ≈ <b>' + (p3Price > 0 ? fmt(Number(lv.veUsd) / p3Price, 1) : '—') + ' 枚 AiLGNS</b></span>' : '') +
     '</div>';
@@ -2758,7 +2772,10 @@ function p3Render() {
     html += '<div style="display:flex;gap:36px;flex-wrap:wrap;align-items:center;margin-bottom:16px">';
     topLines.forEach(function (l, i) {
       const sz = sizeList[i] || 208;
+      const ownDai = (Number(l.own) || 0) / 2.5;
+      const ownTxt = fmt(ownDai, Math.abs(ownDai - Math.round(ownDai)) < 0.005 ? 0 : 2);
       html += '<div class="p3ball" data-addr="' + l.addr + '" title="点击进入 ' + p3Short(l.addr) + ' 的区线" style="cursor:pointer;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:' + grad[i] + ';box-shadow:0 12px 32px rgba(109,74,255,.30)">' +
+        '<div style="font-size:13px;opacity:.95;margin-bottom:1px">本号 <b>' + ownTxt + '</b> DAI</div>' +
         '<div style="font-size:15px;font-weight:700;color:#4ADE80;margin-bottom:2px">尾号 ' + p3Suffix(l.addr) + '</div>' +
         '<div style="font-size:13.5px;opacity:.95">第 ' + (i + 1) + ' 大区</div>' +
         '<div style="font-size:' + (i === 0 ? 31 : 26) + 'px;font-weight:800;font-family:ui-monospace,monospace;line-height:1.25">' + fmt(ballVals[i] || 0, 0) + '</div>' +
@@ -2782,7 +2799,7 @@ function p3Render() {
     html += '<div class="note w" style="margin:0 0 12px">这个地址下面没有直推线（没有下级）——可以点「⬅ 退一级」回去。</div>';
   }
   html += '<div style="font-size:12.5px;color:var(--dm);margin-top:10px">' +
-    '说明：球上数字 = 官方 level 接口的「前三大区业绩」（DAI）；官方不公开区对应的地址，球上的「尾号」按<b>团队算力最大的 3 条直推线</b>对应。' +
+    '说明：<b>本号</b> = 该尾号地址本人的 <b>DAI 业绩</b>（= 官方个人算力 ÷ 2.5，1 DAI → 2.5 算力）；球上数字 = 官方 level 接口的「前三大区业绩」（DAI）；官方不公开区对应的地址，球上的「尾号」按<b>团队算力最大的 3 条直推线</b>对应（其余直推线括号里的数字 = 团队算力 Power，÷2.5 ≈ DAI 业绩）。' +
     '点球或下面的线可以<b>进一级</b>查看那个地址的三区，顶部有「⬅ 退一级」。官方接口每条最多返回 20 条直推明细。</div>';
   resEl.innerHTML = html;
   resEl.querySelectorAll('.p3ball, .p3line').forEach(function (el) {
@@ -3002,17 +3019,18 @@ async function loadPoolReality() {
     const days = (em.recentDays || []).map(function (d) {
       const base = Number(d.communityBase) || 0;
       const fac = Number(d.factorBps) / 10000;
+      const g0 = Number(d.growthApproved) || 0, n0 = Number(d.networkApproved) || 0, c0 = Number(d.consensusApproved) || 0;
       return {
         day: Number(d.day), base: base, factor: fac,
         budget: base * fac * 0.5,
-        dyn: Number(d.dynamicApproved) || 0,
-        g: Number(d.growthApproved) || 0,
-        n: Number(d.networkApproved) || 0,
-        c: Number(d.consensusApproved) || 0
+        // 有些结算日 dynamicApproved 为 null，但各池批准额度已出 → 用三池合计
+        dyn: Number(d.dynamicApproved) || (g0 + n0 + c0),
+        g: g0, n: n0, c: c0
       };
     });
     if (!days.length) { box.innerHTML = '<div class="note w">暂无数据</div>'; return; }
-    const last = days[days.length - 1];
+    let last = days[days.length - 1];
+    for (let i = days.length - 1; i >= 0; i--) { if (days[i].dyn > 0 || (days[i].g + days[i].n + days[i].c) > 0) { last = days[i]; break; } }
     const cur = (em.clock && em.clock.currentDay != null) ? em.clock.currentDay : null;
     const facToday = em.factor ? Number(em.factor.factorBps) / 100 : null;
     const pct = function (v, tt) { return tt > 0 ? (v / tt * 100).toFixed(2) + '%' : '—'; };
@@ -3030,7 +3048,7 @@ async function loadPoolReality() {
     html += '<div style="font-size:13px;color:var(--dm);margin-top:8px">数据：官方 /api/v1/emission 最近 ' + n + ' 天（D' + days[0].day + '–D' + last.day + '）；每次进入本页或点刷新时更新。' +
       (facToday != null && cur != null ? ' 今日 D' + cur + ' 执行系数 ' + (facToday * 100).toFixed(0) + '%。' : '') + '</div>';
     box.innerHTML = html;
-    if ($('p12RealityH')) $('p12RealityH').textContent = '实际发放（D' + last.day + ' 实测，链上 DynamicRootSubmitted 事件）';
+    if ($('p12RealityH')) $('p12RealityH').textContent = '实际批准（D' + last.day + '，官方 recentDays 各池批准合计）';
     if ($('p12Key')) $('p12Key').innerHTML = 'D' + last.day + ' 实测：动态池预算 ' + fmt(last.budget, 0) + ' 枚，实际只批了 <b>' + fmt(last.dyn, 2) + ' 枚（' + pct(last.dyn, last.budget) + '）</b>。';
   } catch (e) {
     // 官方接口不可达 → 用监测站 data.json 最近一天兜底
@@ -3041,8 +3059,8 @@ async function loadPoolReality() {
       const base = Number(lt.base) || 31500;
       const fac = Number(lt.factorBps) / 10000;
       const budget = base * fac * 0.5;
-      const dyn = Number(lt.total) || 0;
       const g = Number(lt.growth) || 0, nn = Number(lt.network) || 0, c = Number(lt.consensus) || 0;
+      const dyn = Number(lt.total) || (g + nn + c);
       const pc = function (v, tt) { return tt > 0 ? (v / tt * 100).toFixed(2) + '%' : '—'; };
       let h2 = '<table><tr><th>项目</th><th class="num">数值</th><th>说明</th></tr>';
       h2 += '<tr><td>动态池预算（D' + lt.day + '：执行预算 ' + fmt(base * fac, 0) + ' × 50%）</td><td class="num">' + fmt(budget, 0) + ' 枚</td><td>纸面上限（系数 ' + (fac * 100).toFixed(0) + '%）</td></tr>';
@@ -3172,7 +3190,7 @@ function renderTeamReport(addr, lv, cm) {
     tile(dayMeta[sel].mmdd + ' 新增业绩', fmt(cur.dai, 2), 'DAI', '占全网当天 ' + share.toFixed(2) + '%（全网 ' + fmt(net, 0) + ' DAI）', '#6D4AFF') +
     tile('存入地址', fmtInt(cur.users), '个', '共 ' + fmtInt(cur.cnt) + ' 笔 · 首次存入 ' + fmtInt(cur.firstN) + ' 个', '#0E9F8A') +
     tile('新人', fmtInt(cur.news), '人', '当天在推荐关系里加入（所有层级）', '#E53935') +
-    tile('官方三区累计', fmt(zonesSum, 0), 'DAI', '团队人数 ' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + ' · 团队算力 ' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) : '—') + ' DAI', '#C08A00');
+    tile('官方三区累计', fmt(zonesSum, 0), 'DAI', '团队人数 ' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + ' · 团队算力 ' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' Power（≈ ' + fmt(Number(cm.teamActivePower) / 2.5, 0) + ' DAI 业绩）' : '—'), '#C08A00');
 
   const maxD = Math.max.apply(null, days.map(function (d) { return res[d].dai; }).concat([1]));
   const bars = days.map(function (d) {
