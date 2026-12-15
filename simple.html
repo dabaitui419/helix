@@ -2666,6 +2666,41 @@ async function p3MapLimit(arr, limit, fn) {
 const P3_CACHE = {};   // addr -> 节点数据（避免重复请求）
 const P3_CM = {};      // addr -> community 接口缓存
 const P3_LV = {};      // addr -> level 接口缓存
+const P3_BS = 'https://browser.anubispace.org/api';
+const P3_BIND = '0xc9f9a8a2dbf8188ad6610e0239105cabe67c4993';
+const P3_BTOPIC = '0xd12045cbb824dccd3bf8edffc06c251eca57b57aa8af4b78ab2f2653007c808c';
+const P3_POWER = '0x9E68F61E2615cc1D2C4a2D0026bFc1EBFdf68C1b';
+const P3_DTOPIC = '0x41fd86243836b698405554ae311d223dec7e355200f05fd658fb3adffe567668';
+function p3ToTopic(a) { return '0x000000000000000000000000' + String(a).toLowerCase().slice(2); }
+function p3Sig(ms) { try { return AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined; } catch (e) { return undefined; } }
+// 某地址的全部直推（链上 bind 事件，不受官方接口「最多 20 条」限制）
+async function p3AllDirects(addr) {
+  const u = P3_BS + '?module=logs&action=getLogs&fromBlock=0&toBlock=latest&address=' + P3_BIND + '&topic0=' + P3_BTOPIC + '&topic0_2_opr=and&topic2=' + p3ToTopic(addr);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch(u, { signal: p3Sig(15000) });
+      if (!r.ok) { await new Promise(function (res) { setTimeout(res, 1200); }); continue; }
+      const j = await r.json();
+      if (!j || !Array.isArray(j.result)) { await new Promise(function (res) { setTimeout(res, 1200); }); continue; }
+      const m = new Map();
+      for (const l of j.result) { const u2 = '0x' + l.topics[1].slice(26).toLowerCase(); const b = parseInt(l.blockNumber, 16); if (!m.has(u2) || b > m.get(u2)) m.set(u2, b); }
+      return Array.from(m.entries()).sort(function (x, y) { return y[1] - x[1]; }).map(function (x) { return x[0]; });
+    } catch (e) { await new Promise(function (res) { setTimeout(res, 1200); }); }
+  }
+  return null;
+}
+// 某地址链上累计存入 DAI（本号业绩，算力 ÷ 2.5 的原始 DAI）
+async function p3OwnDai(addr) {
+  try {
+    const r = await fetch('https://browser.anubispace.org/api/eth-rpc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getLogs', params: [{ address: P3_POWER, topics: [P3_DTOPIC, p3ToTopic(addr)], fromBlock: '0x0', toBlock: 'latest' }] }), signal: p3Sig(20000) });
+    const j = await r.json();
+    if (!j || !Array.isArray(j.result)) return null;
+    let sum = 0n;
+    for (const l of j.result) sum += BigInt('0x' + l.data.slice(2, 66));
+    return Number(sum / 10000000000000000n) / 100;
+  } catch (e) { return null; }
+}
+const P3_TOTAL = {};
 async function p3FetchNode(addr) {
   const a = addr.toLowerCase();
   if (P3_CACHE[a]) return P3_CACHE[a];
@@ -2682,27 +2717,81 @@ async function p3FetchNode(addr) {
     throw new Error(em);
   }
   const price = Number((ov && (ov.latest && ov.latest.price != null ? ov.latest.price : ov.price)) || 0);
+  // 一条直推线的信息：
+  //   own        = 官方直推列表里的 activePower（本号原始算力，DAI 业绩 = ÷2.5）
+  //   lineScore  = 本人 selfPower + 其三个子区 selfPower（= 该线 ΣselfPower；直推<3 条时官方会把 zones 置 0，需靠 upper 兜底）
+  //   upper      = 该线累计存入 DAI 上限 = 本号 DAI + 团队 DAI
+  async function lineInfo(addr2, ownPower) {
+    const ca = String(addr2).toLowerCase();
+    let c = P3_CM[ca], l = P3_LV[ca];
+    const [c2, l2] = await Promise.all([
+      c ? Promise.resolve(c) : fetchJson(API + 'community/' + ca, 8000).catch(function () { return fetchJson(API + 'community/' + ca, 8000).catch(function () { return null; }); }),
+      l ? Promise.resolve(l) : fetchJson(API + 'level/' + ca, 8000).catch(function () { return fetchJson(API + 'level/' + ca, 8000).catch(function () { return null; }); })
+    ]);
+    if (c2) { c = c2; P3_CM[ca] = c; }
+    if (l2) { l = l2; P3_LV[ca] = l; }
+    const selfPower = l && l.selfPower != null ? Number(l.selfPower) || 0 : null;
+    const subZ = l && l.zones ? l.zones.map(function (x) { return Number(x) || 0; }) : null;
+    const subSum = subZ ? subZ.reduce(function (s, v) { return s + v; }, 0) : null;
+    const lineScore = (selfPower != null && subSum != null) ? (selfPower + subSum) : null;
+    return {
+      addr: addr2,
+      own: ownPower != null ? Number(ownPower) || 0 : null,
+      ownDai: null,
+      teamPower: c && c.teamActivePower != null ? Number(c.teamActivePower) : null,
+      team: c && c.team != null ? c.team : null,
+      direct: c && c.direct != null ? c.direct : null,
+      selfPower: selfPower,
+      lineScore: lineScore,
+      upper: null
+    };
+  }
   const directs = (cm && cm.directs) || [];
-  // 所有直推线团队算力一次性并发（已缓存的直接复用）
-  const lines = await Promise.all(directs.map(async function (d) {
-    const ca = String(d.address).toLowerCase();
-    let teamPower = null, team = null;
-    try {
-      let c = P3_CM[ca];
-      if (!c) { c = await fetchJson(API + 'community/' + ca, 8000); if (c) P3_CM[ca] = c; }
-      if (c) { teamPower = c.teamActivePower != null ? Number(c.teamActivePower) : null; team = c.team != null ? c.team : null; }
-    } catch (e) {}
-    return { addr: d.address, own: Number(d.activePower) || 0, teamPower: teamPower, team: team };
+  const seen = {};
+  let lines = await Promise.all(directs.map(function (d) {
+    const ca = String(d.address).toLowerCase(); seen[ca] = 1; return lineInfo(d.address, d.activePower);
   }));
+  // 官方接口最多给 20 条直推；若三区数值无法与已拉到的线业绩对上，再从链上补齐全部直推
+  const zoneVals = (lv && lv.zones ? lv.zones.map(Number) : []).filter(function (v) { return isFinite(v) && v > 0; });
+  function unmatchedZones() {
+    return zoneVals.filter(function (z) {
+      return !lines.some(function (l) { return l.lineScore != null && Math.abs(l.lineScore - z) < 0.02; });
+    });
+  }
+  if (unmatchedZones().length) {
+    const all = await p3AllDirects(a);
+    if (all && all.length) {
+      const missing = all.filter(function (ca) { return !seen[ca]; });
+      missing.forEach(function (ca) { seen[ca] = 1; });
+      const extra = await Promise.all(missing.map(function (ca) { return lineInfo(ca, null); }));
+      lines = lines.concat(extra);
+    }
+  }
+  // 本号业绩：官方直推列表有 activePower 的 → ÷2.5；链上补齐的线 → 链上累计存入 DAI（selfPower=0 视为 0）
+  const needOwn = [];
+  for (const l of lines) { if (l.own != null) l.ownDai = l.own / 2.5; else needOwn.push(l); }
+  if (needOwn.length) {
+    const todo = needOwn.filter(function (l) { return l.selfPower == null || l.selfPower > 0; });
+    needOwn.forEach(function (l) { if (todo.indexOf(l) < 0) l.ownDai = 0; });
+    const vals = await Promise.all(todo.map(function (l) { return p3OwnDai(l.addr); }));
+    todo.forEach(function (l, i) { l.ownDai = vals[i]; });
+  }
+  // 每线累计存入 DAI 上限 = 本号 DAI + 团队 DAI（用于把官方区业绩匹配到正确的线）
+  for (const l of lines) {
+    const ownDai = l.ownDai != null ? Number(l.ownDai) : (l.own != null ? l.own / 2.5 : 0);
+    const teamDai = l.teamPower != null ? l.teamPower / 2.5 : 0;
+    l.upper = ownDai + teamDai;
+  }
   lines.sort(function (x, y) {
-    const xv = x.teamPower != null ? x.teamPower : x.own;
-    const yv = y.teamPower != null ? y.teamPower : y.own;
+    const xv = x.lineScore != null ? x.lineScore : (x.upper != null ? x.upper : (x.own || 0));
+    const yv = y.lineScore != null ? y.lineScore : (y.upper != null ? y.upper : (y.own || 0));
     return yv - xv;
   });
   const res = { addr: addr, lv: lv, cm: cm, lines: lines, price: price, warn: (!cm ? ('社区接口失败' + (cmErr ? '（' + cmErr.message + '）' : '')) : (!lv ? ('等级接口失败' + (lvErr ? '（' + lvErr.message + '）' : '')) : '')) };
   P3_CACHE[a] = res;
   return res;
 }
+
 function p3Render() {
   const resEl = $('p3Res'); if (!resEl) return;
   const top = P3_STACK[P3_STACK.length - 1]; if (!top) return;
@@ -2711,13 +2800,50 @@ function p3Render() {
   const zones = (lv && lv.zones ? lv.zones.map(Number) : []).filter(function (v) { return isFinite(v) && v > 0; }).sort(function (a, b) { return b - a; });
   const hasZones = zones.length > 0;
   const directCount = (cm && cm.direct != null) ? cm.direct : lines.length;
-  const topLines = lines.slice(0, 3);
-  // 球上数字 = 官方 level 三区；没有官方数据时退回团队算力
-  const ballVals = topLines.map(function (l, i) {
-    const lineVal = l.teamPower != null ? l.teamPower : l.own;
-    return hasZones ? (zones[i] != null ? zones[i] : lineVal) : lineVal;
-  });
+  // 用官方三区数值匹配直推线：
+  //  ① 精确：线业绩（ΣselfPower）== 区业绩
+  //  ② 区间：线业绩 ≤ 区业绩 ≤ 该线累计存入 DAI 上限（本号+团队）→ 取区间最窄的线
+  //  ③ 兜底：剩余线业绩最高者
+  let picks = [];
+  if (hasZones && lines.length) {
+    const used = [];
+    picks = zones.slice(0, 3).map(function (z) {
+      let line = lines.find(function (l) { return used.indexOf(l) < 0 && l.lineScore != null && Math.abs(l.lineScore - z) < 0.02; });
+      let exact = !!line;
+      if (!line) {
+        function inRange(l) {
+          const lo = l.lineScore != null ? l.lineScore : 0;
+          const up = l.upper != null ? l.upper : lo;
+          return lo <= z + 1 && up >= z - 1;
+        }
+        const free = lines.filter(function (l) { return used.indexOf(l) < 0; });
+        const known = free.filter(function (l) { return l.lineScore != null && inRange(l); }).sort(function (a, b) {
+          return ((a.upper != null ? a.upper : a.lineScore) - a.lineScore) - ((b.upper != null ? b.upper : b.lineScore) - b.lineScore);
+        });
+        const unknown = free.filter(function (l) { return l.lineScore == null && inRange(l); }).sort(function (a, b) { return (a.upper || 0) - (b.upper || 0); });
+        line = known[0] || unknown[0] || null;
+      }
+      if (!line) {
+        const rem = lines.filter(function (l) { return used.indexOf(l) < 0; });
+        const rk = rem.filter(function (l) { return l.lineScore != null; }).sort(function (a, b) { return b.lineScore - a.lineScore; });
+        const ru = rem.filter(function (l) { return l.lineScore == null; }).sort(function (a, b) { return (b.upper || 0) - (a.upper || 0); });
+        line = rk[0] || ru[0] || null;
+      }
+      if (line) used.push(line);
+      return line ? { line: line, exact: exact, z: z } : null;
+    }).filter(Boolean);
+  } else {
+    picks = lines.slice().sort(function (a, b) {
+      const av = a.lineScore != null ? a.lineScore : (a.upper != null ? a.upper : (a.own || 0));
+      const bv = b.lineScore != null ? b.lineScore : (b.upper != null ? b.upper : (b.own || 0));
+      return bv - av;
+    }).slice(0, 3).map(function (l) { return { line: l, exact: false, z: null }; });
+  }
+  const topLines = picks.map(function (p) { return p.line; });
+  const ballVals = picks.map(function (p) { return p.z != null ? p.z : (p.line.lineScore != null ? p.line.lineScore : (p.line.upper != null ? p.line.upper : (p.line.own || 0))); });
+  const restLines = lines.filter(function (l) { return topLines.indexOf(l) < 0; });
   const sizeList = [272, 240, 208];
+
   const grad = ['linear-gradient(135deg,#6D4AFF,#A78BFA)', 'linear-gradient(135deg,#8B5CF6,#C084FC)', 'linear-gradient(135deg,#A855F7,#D8B4FE)'];
   let html = '';
   html += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">';
@@ -2740,35 +2866,36 @@ function p3Render() {
     html += '<div style="display:flex;gap:36px;flex-wrap:wrap;align-items:center;margin-bottom:16px">';
     topLines.forEach(function (l, i) {
       const sz = sizeList[i] || 208;
-      const ownDai = (Number(l.own) || 0) / 2.5;
+      const ownDai = (l.ownDai != null ? Number(l.ownDai) : ((Number(l.own) || 0) / 2.5));
       const ownTxt = fmt(ownDai, Math.abs(ownDai - Math.round(ownDai)) < 0.005 ? 0 : 2);
       html += '<div class="p3ball" data-addr="' + l.addr + '" title="点击进入 ' + p3Short(l.addr) + ' 的区线" style="cursor:pointer;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:' + grad[i] + ';box-shadow:0 12px 32px rgba(109,74,255,.30)">' +
         '<div style="font-size:13px;opacity:.95;margin-bottom:1px">本号 <b>' + ownTxt + '</b> DAI</div>' +
         '<div style="font-size:15px;font-weight:700;color:#4ADE80;margin-bottom:2px">尾号 ' + p3Suffix(l.addr) + '</div>' +
         '<div style="font-size:13.5px;opacity:.95">第 ' + (i + 1) + ' 大区</div>' +
         '<div style="font-size:' + (i === 0 ? 31 : 26) + 'px;font-weight:800;font-family:ui-monospace,monospace;line-height:1.25">' + fmt(ballVals[i] || 0, 0) + '</div>' +
-        '<div style="font-size:12px;opacity:.9">' + (hasZones ? 'DAI（官方区业绩）' : 'DAI 团队算力') + '</div>' +
+        '<div style="font-size:12px;opacity:.9">' + (hasZones ? 'DAI（官方区业绩）' : 'DAI 线业绩（估）') + '</div>' +
         '<div style="font-size:12.5px;opacity:.95;margin-top:4px">进一级 →</div>' +
         '</div>';
     });
     html += '</div>';
     html += '<div style="font-size:13.5px;color:var(--mt);margin-bottom:8px">前 3 大区合计：<b>' + fmt(ballVals.reduce(function (s, v) { return s + (Number(v) || 0); }, 0), 0) + ' DAI</b>' + (hasZones ? '（官方 level 三区）' : '') + '</div>';
-    html += '<div style="font-size:12.5px;color:var(--dm);margin-bottom:10px">尾号对应的直推线（按团队算力取前 3 条）：' +
-      topLines.map(function (l, i) { return '第 ' + (i + 1) + ' 条 ' + p3Short(l.addr); }).join(' · ') + '</div>';
-    if (lines.length > 3) {
-      html += '<details style="margin-bottom:6px"><summary style="cursor:pointer;font-size:13.5px;color:var(--mt)">其余 ' + (lines.length - 3) + ' 条直推线（点开看，也可以点击进入）</summary><div style="margin-top:6px">' +
-        lines.slice(3).map(function (l, i) {
-          const vv = l.teamPower != null ? l.teamPower : l.own;
+    html += '<div style="font-size:12.5px;color:var(--dm);margin-bottom:10px">尾号对应的直推线（用<b>线业绩</b>与官方三区数值匹配）' +
+      (picks.some(function (p) { return !p.exact; }) ? '，标「近似」的是官方接口没给全/该线下级超过 3 条时的近似' : '，全部精确匹配') + '：' +
+      picks.map(function (p, i) { return '第 ' + (i + 1) + ' 条 ' + p3Short(p.line.addr) + '（' + (p.exact ? '精确' : '近似') + '，线业绩 ' + fmt(p.line.lineScore != null ? p.line.lineScore : 0, 0) + ' DAI）'; }).join(' · ') + '</div>';
+    if (restLines.length) {
+      html += '<details style="margin-bottom:6px"><summary style="cursor:pointer;font-size:13.5px;color:var(--mt)">其余 ' + restLines.length + ' 条直推线（点开看，也可以点击进入）</summary><div style="margin-top:6px">' +
+        restLines.map(function (l, i) {
+          const vv = l.lineScore != null ? l.lineScore : (l.teamPower != null ? l.teamPower : l.own);
           return '<span class="p3line" data-addr="' + l.addr + '" style="display:inline-block;cursor:pointer;margin:3px 10px 3px 0;font-size:13px;color:var(--dm)">' +
-            (i + 4) + '. ' + p3Short(l.addr) + '（<b style="color:' + (vv > 0 ? 'var(--cy)' : 'var(--dm)') + '">' + fmt(vv, 0) + '</b>）</span>';
+            (i + 1) + '. ' + p3Short(l.addr) + '（<b style="color:' + (vv > 0 ? 'var(--cy)' : 'var(--dm)') + '">' + fmt(vv, 0) + '</b> ' + (l.lineScore != null ? 'DAI 线业绩' : 'Power') + '）</span>';
         }).join('') + '</div></details>';
     }
   } else {
     html += '<div class="note w" style="margin:0 0 12px">这个地址下面没有直推线（没有下级）——可以点「⬅ 退一级」回去。</div>';
   }
   html += '<div style="font-size:12.5px;color:var(--dm);margin-top:10px">' +
-    '说明：<b>本号</b> = 该尾号地址本人的 <b>DAI 业绩</b>（= 官方个人算力 ÷ 2.5，1 DAI → 2.5 算力）；球上数字 = 官方 level 接口的「前三大区业绩」（DAI）；官方不公开区对应的地址，球上的「尾号」按<b>团队算力最大的 3 条直推线</b>对应（其余直推线括号里的数字 = 团队算力 Power，÷2.5 ≈ DAI 业绩）。' +
-    '点球或下面的线可以<b>进一级</b>查看那个地址的三区，顶部有「⬅ 退一级」。官方接口每条最多返回 20 条直推明细。</div>';
+    '说明：<b>本号</b> = 该尾号地址累计存入 <b>DAI 业绩</b>（= 官方个人算力 activePower ÷ 2.5，1 DAI → 2.5 算力）；<b>球上数字</b> = 官方 level 接口的「前三大区业绩」（= 该区所有成员的 selfPower 之和；selfPower = 本金按 0.2795%/天衰减后的 DAI 业绩）；<b>线业绩</b> = 本人 selfPower + 其三个子区 selfPower 之和（= 该区成员的 selfPower 合计）。匹配三区：先比「线业绩 == 区业绩」；对不上时用区间（线业绩 ≤ 区业绩 ≤ 该线累计存入 DAI 上限）；仍对不上才近似取线业绩最高的线（官方在「直推 < 3 条」时会把 zones 置 0，线业绩会低估，靠区间兜底）。其余直推线括号里的数字 = 线业绩（DAI）。' +
+    '点球或下面的线可以<b>进一级</b>查看那个地址的三区，顶部有「⬅ 退一级」。</div>';
   resEl.innerHTML = html;
   resEl.querySelectorAll('.p3ball, .p3line').forEach(function (el) {
     el.addEventListener('click', function () { p3Enter(el.dataset.addr); });
@@ -2776,7 +2903,9 @@ function p3Render() {
   const back = $('p3Back');
   if (back) back.onclick = function () { P3_STACK.pop(); p3Render(); };
   renderTeamReport(top.addr, lv, cm);
-}async function p3Enter(addr) {
+}
+
+async function p3Enter(addr) {
   const resEl = $('p3Res');
   if (resEl) resEl.innerHTML = '正在进入 ' + p3Short(addr) + '：读取它的三区与直推线…（最多 20 条，稍等几秒）';
   try {
