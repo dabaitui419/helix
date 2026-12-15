@@ -376,7 +376,26 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     </div>
     <div id="p3Res" class="note i" style="margin-top:12px">输入地址后点「查询区线」：读取官方 level / community 接口，展示前 3 大区（气泡）与其余直推线（小号数字）。</div>
   </div>
-  <div class="grid">
+  <div class="card" id="p3Report" style="margin-bottom:18px">
+    <h2><span class="bar"></span>团队战报 · 每日新增业绩</h2>
+    <div id="p3RepStatus" class="note i" style="margin-top:0">查询区线后自动加载近 14 天团队战报（链上「存入 DAI」事件按协议日统计，不含本人）。</div>
+    <div id="p3Rep" style="display:none">
+      <div id="p3RepDays" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+      <div id="p3RepTiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px"></div>
+      <div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:12px 14px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--mt)"><b>近 14 天（点击柱子看当天）</b><span id="p3Rep14Sum"></span></div>
+        <div id="p3RepChart" style="margin-top:8px"></div>
+        <div style="font-size:12.5px;color:var(--dm);margin-top:6px">每天团队成员（不含本人）存入 DAI 换算力的金额，按协议日算（SGT 00:00 起）。</div>
+      </div>
+      <div id="p3RepStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px"></div>
+      <div id="p3RepLines" style="margin-bottom:12px"></div>
+      <div id="p3RepMile"></div>
+      <div style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b id="p3RepMemTitle" style="font-size:14.5px">成员名单</b><button class="btn gray" id="p3RepCsv" style="padding:6px 12px">导出 CSV</button></div>
+        <div id="p3RepMembers" style="margin-top:8px;overflow:auto"></div>
+      </div>
+    </div>
+  </div>  <div class="grid">
     <div class="card">
       <h2><span class="bar"></span>P 等级：三把锁同时开</h2>
       <div class="note i" style="margin-top:0">
@@ -2745,6 +2764,7 @@ function p3Render() {
   });
   const back = $('p3Back');
   if (back) back.onclick = function () { P3_STACK.pop(); p3Render(); };
+  renderTeamReport(top.addr, lv, cm);
 }async function p3Enter(addr) {
   const resEl = $('p3Res');
   if (resEl) resEl.innerHTML = '正在进入 ' + p3Short(addr) + '：读取它的三区与直推线…（最多 20 条，稍等几秒）';
@@ -3013,6 +3033,188 @@ async function loadPoolReality() {
       if ($('p12Key')) $('p12Key').textContent = '数据加载失败';
     }
   }
+}
+// ---------- 团队战报（链上存入事件 + 推荐关系；数据来自同目录 teamdata.json） ----------
+let TEAM_DATA = null, TEAM_ERR = null, TEAM_SEL = null;
+const TD_MILE = [1e6, 5e6, 1e7, 5e7, 1e8];
+const TD_CACHE = {};
+function tdEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function tdTail(a) { return a ? a.slice(-4).toUpperCase() : ''; }
+function tdNormalize() {
+  const T = TEAM_DATA; if (!T) return;
+  if (T.nodes && T.par) {
+    const P = {};
+    for (let i = 0; i < T.nodes.length; i++) { const pi = T.par[i]; if (pi >= 0) P[T.nodes[i]] = T.nodes[pi]; }
+    T.parents = P; delete T.nodes; delete T.par;
+  }
+  if (!TEAM_SEL) TEAM_SEL = T.updated.latestDay;
+}
+function tdFromScript() {
+  return new Promise(function (resolve) {
+    if (window.TEAM_DATA) { TEAM_DATA = window.TEAM_DATA; tdNormalize(); resolve(true); return; }
+    const s = document.createElement('script');
+    s.src = 'teamdata.js?t=' + Date.now();
+    s.onload = function () { if (window.TEAM_DATA) { TEAM_DATA = window.TEAM_DATA; tdNormalize(); } resolve(!!TEAM_DATA); };
+    s.onerror = function () { resolve(false); };
+    document.head.appendChild(s);
+  });
+}
+async function loadTeamData() {
+  if (TEAM_DATA || TEAM_ERR) return;
+  let ok = false;
+  try { ok = await tdFromScript(); } catch (e) { ok = false; }
+  if (ok) return;
+  try {
+    const r = await fetch('teamdata.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    TEAM_DATA = await r.json();
+    tdNormalize();
+  } catch (e) { TEAM_ERR = (e && e.message) || '加载失败'; }
+}
+function tdWalk(u, W, directs) {
+  let cur = u, hops = 0;
+  while (cur && cur !== W && hops < 80) {
+    const p = TEAM_DATA.parents[cur];
+    if (p === undefined) return directs.has(cur) ? cur : null;
+    if (p === W) return cur;
+    cur = p; hops++;
+  }
+  return null;
+}
+function tdComp(W, directs) {
+  if (TD_CACHE.W === W) return TD_CACHE.comp;
+  const T = TEAM_DATA, days = T.days, res = {}, first = new Map();
+  for (const day of days) {
+    const d = day.d;
+    let dai = 0, users = 0, cnt = 0; const lines = new Map(); const members = [];
+    for (const x of (T.dep[d] || [])) {
+      const u = x[0];
+      if (!first.has(u)) first.set(u, d);
+      if (u === W) continue;
+      const line = tdWalk(u, W, directs);
+      if (!line) continue;
+      dai += x[1]; users++; cnt += x[2];
+      members.push({ u: u, dai: x[1], n: x[2] });
+      const L = lines.get(line) || { dai: 0, users: 0 }; L.dai += x[1]; L.users++; lines.set(line, L);
+    }
+    let news = 0;
+    for (const u of (T.binds[d] || [])) { if (u === W) continue; if (tdWalk(u, W, directs)) news++; }
+    res[d] = { dai: dai, users: users, cnt: cnt, news: news, lines: lines, members: members, firstN: 0 };
+  }
+  const NR = T.newAddrs || {};
+  const isArr = Array.isArray(NR);
+  const newSet = isArr ? new Set(NR) : null;
+  for (const day of days) { const c = res[day.d]; for (const m of c.members) { const isNew = isArr ? (newSet.has(m.u) && first.get(m.u) === day.d) : (NR[m.u] === day.d); if (isNew) { c.firstN++; m.first = true; } } }
+  TD_CACHE.W = W; TD_CACHE.comp = { res: res, first: first };
+  return TD_CACHE.comp;
+}
+function renderTeamReport(addr, lv, cm) {
+  const wrap = $('p3Rep'), st = $('p3RepStatus');
+  if (!wrap || !st) return;
+  const W = String(addr || '').toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(W)) { st.style.display = ''; st.innerHTML = '输入地址查询后显示团队战报。'; wrap.style.display = 'none'; return; }
+  if (TEAM_ERR) { st.style.display = ''; st.innerHTML = '团队战报数据加载失败（' + tdEsc(TEAM_ERR) + '）。请确认 <b>teamdata.js</b>（或 teamdata.json）和 index.html 在同一目录；本地打开需有 teamdata.js，GitHub Pages 上请把 teamdata.js 一起上传。'; wrap.style.display = 'none'; return; }
+  if (!TEAM_DATA) { st.style.display = ''; st.innerHTML = '正在加载团队战报数据…'; loadTeamData().then(function () { renderTeamReport(addr, lv, cm); }); return; }
+  const T = TEAM_DATA;
+  const directs = new Set();
+  (cm && cm.directs ? cm.directs : []).forEach(function (x) { directs.add(String(x.address).toLowerCase()); });
+  for (const u in T.parents) { if (T.parents[u] === W) directs.add(u); }
+  const comp = tdComp(W, directs);
+  const res = comp.res;
+  const days = T.days.map(function (x) { return x.d; });
+  if (!TEAM_SEL || days.indexOf(TEAM_SEL) < 0) TEAM_SEL = days[days.length - 1];
+  const sel = TEAM_SEL, cur = res[sel];
+  const dayMeta = {}; T.days.forEach(function (x) { dayMeta[x.d] = x; });
+  st.style.display = 'none'; wrap.style.display = '';
+
+  $('p3RepDays').innerHTML = T.days.map(function (x) {
+    const on = x.d === sel;
+    return '<button class="chip" data-td="' + x.d + '" style="' + (on ? 'background:#6D4AFF;color:#fff;border-color:#6D4AFF;' : '') + '">' + x.mmdd + ' ' + x.cn.replace(/^\d+月\d+日/, '') + '</button>';
+  }).join('');
+  $('p3RepDays').querySelectorAll('[data-td]').forEach(function (b) { b.onclick = function () { TEAM_SEL = +b.dataset.td; renderTeamReport(addr, lv, cm); }; });
+
+  const zonesSum = (lv && lv.zones ? lv.zones.reduce(function (s, v) { return s + (Number(v) || 0); }, 0) : 0);
+  const net = Number(T.net[sel] || 0);
+  const share = net > 0 ? (cur.dai / net * 100) : 0;
+  const tile = function (label, val, unit, sub, color) {
+    return '<div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:12px 14px">' +
+      '<div style="font-size:13px;color:var(--dm)">' + label + '</div>' +
+      '<div style="font-size:23px;font-weight:800;color:' + (color || 'var(--tx)') + ';font-family:ui-monospace,monospace;margin:4px 0 2px">' + val + (unit ? ' <span style="font-size:12.5px;font-weight:600">' + unit + '</span>' : '') + '</div>' +
+      '<div style="font-size:12px;color:var(--dm)">' + sub + '</div></div>';
+  };
+  $('p3RepTiles').innerHTML =
+    tile(dayMeta[sel].mmdd + ' 新增业绩', fmt(cur.dai, 2), 'DAI', '占全网当天 ' + share.toFixed(2) + '%（全网 ' + fmt(net, 0) + ' DAI）', '#6D4AFF') +
+    tile('存入地址', fmtInt(cur.users), '个', '共 ' + fmtInt(cur.cnt) + ' 笔 · 首次存入 ' + fmtInt(cur.firstN) + ' 个', '#0E9F8A') +
+    tile('新人', fmtInt(cur.news), '人', '当天在推荐关系里加入（所有层级）', '#E53935') +
+    tile('官方三区累计', fmt(zonesSum, 0), 'DAI', '团队人数 ' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + ' · 团队算力 ' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) : '—') + ' DAI', '#C08A00');
+
+  const maxD = Math.max.apply(null, days.map(function (d) { return res[d].dai; }).concat([1]));
+  const bars = days.map(function (d) {
+    const v = res[d].dai;
+    const h = Math.max(4, Math.round(v / maxD * 108));
+    const on = d === sel;
+    return '<div data-td="' + d + '" title="' + dayMeta[d].mmdd + ' · ' + fmt(v, 2) + ' DAI" style="flex:1;min-width:22px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:152px;cursor:pointer">' +
+      '<div style="font-size:10.5px;color:var(--dm);margin-bottom:2px;white-space:nowrap">' + (v > 0 ? fmt(v / 10000, 1) + '万' : '') + '</div>' +
+      '<div style="width:74%;border-radius:6px 6px 0 0;height:' + h + 'px;background:' + (on ? '#6D4AFF' : '#C4B5F8') + '"></div>' +
+      '<div style="font-size:10.5px;color:' + (on ? '#6D4AFF' : 'var(--dm)') + ';margin-top:4px;font-weight:' + (on ? 700 : 400) + '">' + dayMeta[d].mmdd + '</div>' +
+      '</div>';
+  }).join('');
+  $('p3RepChart').innerHTML = '<div style="display:flex;gap:4px;align-items:flex-end">' + bars + '</div>';
+  $('p3RepChart').querySelectorAll('[data-td]').forEach(function (b) { b.onclick = function () { TEAM_SEL = +b.dataset.td; renderTeamReport(addr, lv, cm); }; });
+  const sum7 = days.slice(-7).reduce(function (s, d) { return s + res[d].dai; }, 0);
+  const sumPrev7 = days.slice(0, 7).reduce(function (s, d) { return s + res[d].dai; }, 0);
+  $('p3Rep14Sum').innerHTML = '近 7 天 <b>' + fmt(sum7, 0) + '</b> DAI · 前 7 天 ' + fmt(sumPrev7, 0) + ' · 14 天合计 ' + fmt(sum7 + sumPrev7, 0) + ' DAI';
+
+  let bestD = days[0], bestV = -1, activeDays = 0;
+  for (const d of days) { const v = res[d].dai; if (v > bestV) { bestV = v; bestD = d; } if (v > 0) activeDays++; }
+  let streak = 0;
+  for (let i = days.length - 1; i >= 0; i--) { if (res[days[i]].dai > 0) streak++; else break; }
+  const mem7 = new Set(); let first7 = 0;
+  for (const d of days.slice(-7)) { for (const m of res[d].members) { if (!mem7.has(m.u)) { mem7.add(m.u); if (m.first) first7++; } } }
+  const stat = function (label, val, unit, sub) { return '<div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:10px;padding:10px 12px"><div style="font-size:12.5px;color:var(--dm)">' + label + '</div><div style="font-size:18px;font-weight:800;margin:2px 0">' + val + (unit ? ' <span style="font-size:12px;font-weight:600">' + unit + '</span>' : '') + '</div><div style="font-size:11.5px;color:var(--dm)">' + sub + '</div></div>'; };
+  $('p3RepStats').innerHTML =
+    stat('近 7 天', fmt(sum7, 0), 'DAI', '前 7 天 ' + fmt(sumPrev7, 0) + ' DAI') +
+    stat('单日最高（14 天）', fmt(bestV, 0), 'DAI', dayMeta[bestD].mmdd + '（' + dayMeta[bestD].cn + '）') +
+    stat('有新增天数 / 连续', activeDays + ' / ' + streak, '天', '窗口 14 天内') +
+    stat('近 7 天存入成员', fmtInt(mem7.size), '人', '其中首次存入 ' + fmtInt(first7) + ' 人');
+
+  const lineAgg = {};
+  for (const d of days) {
+    for (const [line, v] of res[d].lines) {
+      const A = lineAgg[line] || { d14: 0, d7: 0, u14: 0, sel: { dai: 0, users: 0 } };
+      A.d14 += v.dai; A.u14 += v.users; if (d >= days[days.length - 7]) A.d7 += v.dai; if (d === sel) A.sel = v;
+      lineAgg[line] = A;
+    }
+  }
+  const allLines = new Set([...directs, ...Object.keys(lineAgg)]);
+  const rows = [...allLines].map(function (a) { return { a: a, v: lineAgg[a] || { d14: 0, d7: 0, u14: 0, sel: { dai: 0, users: 0 } } }; }).sort(function (x, y) { return y.v.d14 - x.v.d14; });
+  $('p3RepLines').innerHTML = '<div style="font-size:14px;font-weight:700;margin-bottom:6px">各线明细（按 14 天存入排序）</div><div style="overflow:auto"><table style="min-width:560px"><tr><th>线（尾号）</th><th class="num">' + dayMeta[sel].mmdd + ' 存入</th><th class="num">近 7 天存入</th><th class="num">14 天存入</th><th class="num">' + dayMeta[sel].mmdd + ' 人数</th><th class="num">14 天人数</th></tr>' +
+    rows.map(function (r) { return '<tr><td><b>' + tdEsc(tdTail(r.a)) + '</b> <span style="color:var(--dm);font-size:12px">' + tdEsc(r.a.slice(0, 8)) + '…</span></td><td class="num">' + fmt(r.v.sel.dai, 0) + '</td><td class="num">' + fmt(r.v.d7, 0) + '</td><td class="num">' + fmt(r.v.d14, 0) + '</td><td class="num">' + fmtInt(r.v.sel.users) + '</td><td class="num">' + fmtInt(r.v.u14) + '</td></tr>'; }).join('') +
+    '</table></div>' +
+    '<div style="font-size:11.5px;color:var(--dm);margin-top:6px">只统计近 14 天内「有存入」的线；官方 API 直推线只返回前 20 条，其余线从链上推荐关系补出。线归属按链上推荐关系（bind 事件）向上回溯。</div>';
+
+  const cum = zonesSum;
+  let next = null; for (const m of TD_MILE) { if (cum < m) { next = m; break; } }
+  $('p3RepMile').innerHTML = '<div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:12px 14px">' +
+    '<div style="font-size:14px;font-weight:700;margin-bottom:6px">里程碑</div>' +
+    '<div style="font-size:13px;color:var(--mt)">当前累计团队业绩（官方三区合计）：<b>' + fmt(cum, 0) + ' DAI</b>（' + (cum / 10000).toFixed(2) + ' 万）</div>' +
+    (next ? '<div style="font-size:13px;color:var(--mt);margin-top:4px">下一个里程碑 <b>' + fmt(next, 0) + ' DAI</b>，还差 <b>' + fmt(next - cum, 0) + ' DAI</b>（' + ((next - cum) / 10000).toFixed(2) + ' 万）</div>' : '<div style="font-size:13px;color:var(--mt);margin-top:4px">已超过 1 亿 DAI 里程碑</div>') +
+    '<div style="height:8px;background:#EDE7FA;border-radius:5px;margin-top:8px;overflow:hidden"><div style="height:8px;width:' + Math.min(100, (cum / (next || cum || 1)) * 100).toFixed(1) + '%;background:linear-gradient(90deg,#6D4AFF,#A78BFA)"></div></div>' +
+    '<div style="font-size:11.5px;color:var(--dm);margin-top:6px">口径：累计 = 官方 level 三区业绩合计（当前快照）；每日新增 = 链上「存入 DAI」事件汇总（按协议日，不含本人）；首次存入 = 该地址在链上全部历史里第一次存入发生在本日；新人 = 当日链上绑定推荐关系（所有层级）。</div></div>';
+
+  const mems = cur.members.slice().sort(function (a, b) { return b.dai - a.dai; });
+  $('p3RepMemTitle').textContent = dayMeta[sel].mmdd + ' 存入成员（' + mems.length + ' 人，按存入排序）';
+  $('p3RepMembers').innerHTML = mems.length ? '<table style="min-width:520px"><tr><th>地址</th><th class="num">当日存入 DAI</th><th class="num">笔数</th><th>标签</th></tr>' +
+    mems.slice(0, 100).map(function (m) { return '<tr><td style="font-family:ui-monospace,monospace">' + tdEsc(m.u) + '</td><td class="num">' + fmt(m.dai, 2) + '</td><td class="num">' + m.n + '</td><td>' + (m.first ? '<span class="gn">首次存入</span>' : '<span class="dm">老成员</span>') + '</td></tr>'; }).join('') +
+    '</table>' + (mems.length > 100 ? '<div style="font-size:12px;color:var(--dm);margin-top:4px">仅显示前 100 名，完整名单请点「导出 CSV」</div>' : '') : '<div style="font-size:13px;color:var(--dm)">这一天团队内没有存入记录</div>';
+  const csvBtn = $('p3RepCsv');
+  if (csvBtn) csvBtn.onclick = function () {
+    const lines = ['\ufeff地址,当日存入DAI,笔数,是否首次存入'];
+    for (const m of mems) lines.push(m.u + ',' + m.dai.toFixed(2) + ',' + m.n + ',' + (m.first ? '是' : '否'));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'helix-team-' + W.slice(0, 8) + '-' + dayMeta[sel].mmdd.replace('-', '') + '.csv'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  };
 }
 // ---------- TAB15 健康度（Gauge HealthScore） ----------
 async function loadHealth() {
