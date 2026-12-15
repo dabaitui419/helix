@@ -1803,7 +1803,7 @@ async function queryRight() {
         <div class="card" style="background:#FFFFFF">
           <h3 style="margin-top:0">该钱包</h3>
           <div class="kv"><span class="k">个人算力 selfPower（个人算力池权重）</span><span class="v cy">${fmtN(selfPower, 2)}${selfPower != null ? ' · 占全网 ' + pctOf(selfPower) : ''}</span></div>
-          <div class="kv"><span class="k">团队算力 teamActivePower（团队口径）</span><span class="v">${fmtN(teamPower, 0)}</span></div>
+          <div class="kv"><span class="k">团队算力 teamActivePower（团队口径，Power）</span><span class="v">${teamPower != null ? fmt(teamPower, 0) + ' Power（≈ ' + fmt(teamPower / 2.5, 0) + ' DAI 业绩）' : '—'}</span></div>
           <div class="kv"><span class="k">增长池权重算力 growthPower</span><span class="v gd">${last ? fmt(gW, 2) : '—'}</span></div>
           <div class="kv"><span class="k">网络池权重算力 networkPower</span><span class="v pp">${last ? fmt(nW, 2) : '—'}</span></div>
           <div class="kv"><span class="k">共识池权重算力 consensusPower</span><span class="v">${last ? fmt(cW, 2) : '—'}</span></div>
@@ -2022,7 +2022,7 @@ async function queryAddress() {
       <div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:12px 16px;margin-top:10px">
         <div class="kv"><span class="k">地址</span><span class="v" style="font-size:16px">${addr}</span></div>
         <div class="kv"><span class="k">个人算力 selfPower（左螺旋）</span><span class="v cy">${selfPower != null ? fmt(selfPower, 2) : '—'} · 占全网 ${pct(selfPower)}</span></div>
-        <div class="kv"><span class="k">团队算力 teamActivePower（团队口径）</span><span class="v pp">${teamPower != null ? fmt(teamPower, 2) : '—'}${teamPower != null ? ' · 占全网 ' + pct(teamPower) : ''}</span></div>
+        <div class="kv"><span class="k">团队算力 teamActivePower（团队口径，Power）</span><span class="v pp">${teamPower != null ? fmt(teamPower, 2) + ' Power · ≈ ' + fmt(teamPower / 2.5, 0) + ' DAI 业绩' : '—'}${teamPower != null ? ' · 占全网 ' + pct(teamPower) : ''}</span></div>
         <div class="kv"><span class="k">全网活跃算力（官方）</span><span class="v">${fmt(totalActive, 0)}</span></div>
         <div class="kv"><span class="k">官方 P 等级评估（D${lv && lv.day != null ? lv.day : '—'}）</span><span class="v pp">${lv && lv.level != null ? 'P' + lv.level : '—'}${lv && lv.reason ? '（' + lv.reason + '）' : ''}</span></div>
         <div class="kv"><span class="k">ve 锁仓价值</span><span class="v">${lv && lv.veUsd ? fmt(Number(lv.veUsd), 0) : '0' + ' DAI' + (S.official.priceLive > 0 ? ' ≈ ' + fmt(Number(lv.veUsd) / S.official.priceLive, 1) + ' 枚 AiLGNS' : '')} DAI</span></div>
@@ -2731,7 +2731,7 @@ function p3Render() {
   html += '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:15.5px">' +
     '<span>直推线：<b class="pp">' + directCount + '</b> 条</span>' +
     '<span>团队人数：<b>' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + '</b></span>' +
-    '<span>团队算力：<b class="cy">' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' DAI' : '—') + '</b></span>' +
+    '<span>团队算力：<b class="cy">' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' Power（≈ ' + fmt(Number(cm.teamActivePower) / 2.5, 0) + ' DAI 业绩）' : '—') + '</b></span>' +
     '<span>P 等级：<b class="gd">' + (lv && lv.level != null ? 'P' + lv.level : '未评估') + '</b></span>' +
     (lv && lv.veUsd ? '<span>ve 锁仓：<b>' + fmt(Number(lv.veUsd), 0) + ' DAI</b> ≈ <b>' + (p3Price > 0 ? fmt(Number(lv.veUsd) / p3Price, 1) : '—') + ' 枚 AiLGNS</b></span>' : '') +
     '</div>';
@@ -2740,7 +2740,10 @@ function p3Render() {
     html += '<div style="display:flex;gap:36px;flex-wrap:wrap;align-items:center;margin-bottom:16px">';
     topLines.forEach(function (l, i) {
       const sz = sizeList[i] || 208;
+      const ownDai = (Number(l.own) || 0) / 2.5;
+      const ownTxt = fmt(ownDai, Math.abs(ownDai - Math.round(ownDai)) < 0.005 ? 0 : 2);
       html += '<div class="p3ball" data-addr="' + l.addr + '" title="点击进入 ' + p3Short(l.addr) + ' 的区线" style="cursor:pointer;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:' + grad[i] + ';box-shadow:0 12px 32px rgba(109,74,255,.30)">' +
+        '<div style="font-size:13px;opacity:.95;margin-bottom:1px">本号 <b>' + ownTxt + '</b> DAI</div>' +
         '<div style="font-size:15px;font-weight:700;color:#4ADE80;margin-bottom:2px">尾号 ' + p3Suffix(l.addr) + '</div>' +
         '<div style="font-size:13.5px;opacity:.95">第 ' + (i + 1) + ' 大区</div>' +
         '<div style="font-size:' + (i === 0 ? 31 : 26) + 'px;font-weight:800;font-family:ui-monospace,monospace;line-height:1.25">' + fmt(ballVals[i] || 0, 0) + '</div>' +
@@ -2764,7 +2767,7 @@ function p3Render() {
     html += '<div class="note w" style="margin:0 0 12px">这个地址下面没有直推线（没有下级）——可以点「⬅ 退一级」回去。</div>';
   }
   html += '<div style="font-size:12.5px;color:var(--dm);margin-top:10px">' +
-    '说明：球上数字 = 官方 level 接口的「前三大区业绩」（DAI）；官方不公开区对应的地址，球上的「尾号」按<b>团队算力最大的 3 条直推线</b>对应。' +
+    '说明：<b>本号</b> = 该尾号地址本人的 <b>DAI 业绩</b>（= 官方个人算力 ÷ 2.5，1 DAI → 2.5 算力）；球上数字 = 官方 level 接口的「前三大区业绩」（DAI）；官方不公开区对应的地址，球上的「尾号」按<b>团队算力最大的 3 条直推线</b>对应（其余直推线括号里的数字 = 团队算力 Power，÷2.5 ≈ DAI 业绩）。' +
     '点球或下面的线可以<b>进一级</b>查看那个地址的三区，顶部有「⬅ 退一级」。官方接口每条最多返回 20 条直推明细。</div>';
   resEl.innerHTML = html;
   resEl.querySelectorAll('.p3ball, .p3line').forEach(function (el) {
@@ -3155,7 +3158,7 @@ function renderTeamReport(addr, lv, cm) {
     tile(dayMeta[sel].mmdd + ' 新增业绩', fmt(cur.dai, 2), 'DAI', '占全网当天 ' + share.toFixed(2) + '%（全网 ' + fmt(net, 0) + ' DAI）', '#6D4AFF') +
     tile('存入地址', fmtInt(cur.users), '个', '共 ' + fmtInt(cur.cnt) + ' 笔 · 首次存入 ' + fmtInt(cur.firstN) + ' 个', '#0E9F8A') +
     tile('新人', fmtInt(cur.news), '人', '当天在推荐关系里加入（所有层级）', '#E53935') +
-    tile('官方三区累计', fmt(zonesSum, 0), 'DAI', '团队人数 ' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + ' · 团队算力 ' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) : '—') + ' DAI', '#C08A00');
+    tile('官方三区累计', fmt(zonesSum, 0), 'DAI', '团队人数 ' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + ' · 团队算力 ' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' Power（≈ ' + fmt(Number(cm.teamActivePower) / 2.5, 0) + ' DAI 业绩）' : '—'), '#C08A00');
 
   const maxD = Math.max.apply(null, days.map(function (d) { return res[d].dai; }).concat([1]));
   const bars = days.map(function (d) {
