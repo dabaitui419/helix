@@ -951,8 +951,8 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
   <div class="card" style="margin-bottom:18px">
     <h2><span class="bar"></span>右螺旋 = DAO 激励（LP 底池 + veAiLGNS 投票）</h2>
     <div class="note i" style="margin-top:0">
-      右螺旋是 <b>DAO 引擎</b>：每日固定预算（现在约 <b id="rsBaseInline">4,038</b> 枚 AiLGNS），按 <b>Gauge 投票权重</b> 分给各流动性池的 <b>LP 提供者</b>；
-      持有 <b>veAiLGNS</b> 每周投票决定权重，并按票数分 <b>投票手续费</b>（来自交易手续费的一部分）。
+      右螺旋是 <b>DAO 引擎</b>：每日固定预算（现在约 <b id="rsBaseInline">4,038</b> 枚 AiLGNS），按各池<b>每日奖励率</b>（现在 LGNS 0.50%/天、gLGNS 0.52%/天，随 Gauge 投票/纪元调整）分给 <b>LP 提供者</b>；
+      持有 <b>veAiLGNS</b> 每周投票，并按票数分 <b>投票手续费</b>（来自交易手续费的一部分）。
       左螺旋（个人算力 + 社区动态池）来自 Community 引擎（31,500/天），<b>两者完全独立</b>。
     </div>
     <div id="rsTop" style="margin-top:14px">加载中…</div>
@@ -968,7 +968,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
   <div class="grid">
     <div class="card">
       <h2 style="color:#E53935"><span class="bar"></span>① 搭 LP 底池 · 收益估算</h2>
-      <div class="note i" style="margin-top:0">只列出<b>已开放 LP 搭建</b>的池子（目前：LGNS 池、gLGNS 池）。主池 AiLGNS/DAI 只开放交易、LP 搭建尚未开放，所以不在可选范围。</div>
+      <div class="note i" style="margin-top:0">只列出<b>已开放 LP 搭建</b>的池子（LGNS 池、gLGNS 池）。算法：每天 = 有效 LP 价值 × 每日奖励率 ÷ 币价（DAI/AiLGNS，官方 liquidity/airdrop 口径）；有效 LP 价值 = 2 × 投入 AiLGNS × 币价（DAI）。</div>
       <div class="row2">
         <div class="field">
           <label>选择池子</label>
@@ -1514,8 +1514,8 @@ async function renderEmission() {
       h += emKv('D' + last.day + ' 实际排放', fmt(last.actual, 2) + ' 枚', 'rd');
     }
     if (facToday != null) {
-      h += emKv('D' + (curDay != null ? curDay : '?') + ' 执行系数（今日）', (facToday * 100).toFixed(1) + '%', 'cy');
-      h += emKv('D' + (curDay != null ? curDay : '?') + ' 执行预算（=' + fmtInt(base) + '×' + (facToday * 100).toFixed(1) + '%）', fmt(base * facToday / 100, 2) + ' 枚');
+      h += emKv('D' + (curDay != null ? curDay : '?') + ' 执行系数（今日）', facToday.toFixed(1) + '%', 'cy');
+      h += emKv('D' + (curDay != null ? curDay : '?') + ' 执行预算（=' + fmtInt(base) + '×' + facToday.toFixed(1) + '%）', fmt(base * facToday / 100, 2) + ' 枚');
     }
     $('emTop').innerHTML = h;
     const tail = days.slice(-8).map(function (d) { return 'D' + d.day + '=' + (d.factor * 100).toFixed(0) + '%'; }).join(' → ');
@@ -2379,8 +2379,8 @@ async function obsRefresh() {
     if (pools.length) {
       poolHtml =
         '<div class="card" style="box-shadow:none;margin-top:14px"><h3 style="margin-top:0">流动性池（官方 /liquidity · 5 个池子）</h3>' +
-        '<div class="kv"><span class="k">5 个池 TVL 合计</span><span class="v cy">' + fmt(totalTvl, 0) + ' USD</span></div>' +
-        '<div style="overflow:auto"><table style="min-width:1000px"><tr><th>池子</th><th class="num">TVL (USD)</th><th class="num">24h 成交量</th><th class="num">24h 手续费</th><th class="num">价格</th><th class="num">年化报酬率</th><th class="num">健康度上限</th><th class="num">现行权重</th><th>状态</th></tr>' +
+        '<div class="kv"><span class="k">5 个池 TVL 合计</span><span class="v cy">' + fmt(totalTvl, 0) + ' DAI</span></div>' +
+        '<div style="overflow:auto"><table style="min-width:1000px"><tr><th>池子</th><th class="num">TVL (DAI)</th><th class="num">24h 成交量</th><th class="num">24h 手续费</th><th class="num">价格</th><th class="num">年化报酬率</th><th class="num">健康度上限</th><th class="num">现行权重</th><th>状态</th></tr>' +
         pools.map(p => '<tr><td>' + (POOL_NAME[p.key] || p.key) + '</td><td class="num">' + fmt(Number(p.tvlUsd), 0) + '</td><td class="num">' + fmt(Number(p.volume24hUsd), 0) + '</td><td class="num">' + fmt(Number(p.fees24hUsd), 2) + '</td><td class="num">' + (p.price ? fmt(Number(p.price), 2) : '—') + '</td><td class="num">' + (p.apr != null ? (Number(p.apr) * 100).toFixed(2) + '%' : '—') + '</td><td class="num">' + (Number(p.healthCapBps) / 100).toFixed(2) + '%</td><td class="num">' + (Number(p.weightBps) / 100).toFixed(1) + '%</td><td class="' + (p.key === 'AILGNS_DAI_PAIR' || Number(p.status) === 1 ? 'gn' : 'dm') + '">' + (p.key === 'AILGNS_DAI_PAIR' ? '可交易 · LP 未开放' : (Number(p.status) === 1 ? '已开放' : '未开放')) + '</td></tr>').join('') +
         '</table></div>' +
         '<div style="font-size:17px;color:var(--dm);margin-top:8px">数据来源：awakehelix.io/api/v1/pools（官方流动性页）· 年化报酬率 / 健康度上限 / 现行权重 均取官方字段（apr、healthCapBps、weightBps）<br/><b style="color:var(--rd)">注意：主池 AiLGNS/DAI 只开放交易，LP 搭池尚未开放（无 DAO 激励）；已开放 LP 的是 LGNS 池 + gLGNS 池；USDT / A 池尚未开放</b></div></div>';
@@ -2405,9 +2405,9 @@ async function obsRefresh() {
       '<div class="card" style="box-shadow:none;margin-top:14px"><h3 style="margin-top:0">资金位置 / 协议参数（官方 overview · D' + (ov.latest.day != null ? ov.latest.day : '—') + '）</h3>' +
       '<div class="kv"><span class="k">协议储备 DAI</span><span class="v">' + fmt(Number(ov.latest.reserve_dai_balance), 0) + ' DAI</span></div>' +
       '<div class="kv"><span class="k">协议自有流动性 POL</span><span class="v">' + fmt(Number(ov.latest.pol_usd), 0) + ' DAI</span></div>' +
-      '<div class="kv"><span class="k">协议总 TVL</span><span class="v">' + fmt(Number(ov.latest.tvl_usd), 0) + ' USD</span></div>' +
+      '<div class="kv"><span class="k">协议总 TVL</span><span class="v">' + fmt(Number(ov.latest.tvl_usd), 0) + ' DAI</span></div>' +
       '<div class="kv"><span class="k">保险余额</span><span class="v">' + fmt(Number(ov.latest.insurance_balance), 0) + ' DAI</span></div>' +
-      '<div class="kv"><span class="k">24h 成交量</span><span class="v">' + fmt(Number(ov.latest.volume_24h_usd), 0) + ' USD</span></div>' +
+      '<div class="kv"><span class="k">24h 成交量</span><span class="v">' + fmt(Number(ov.latest.volume_24h_usd), 0) + ' DAI</span></div>' +
       '<div class="kv"><span class="k">累计协议收入</span><span class="v">' + fmt(Number(ov.protocol_income_dai_live != null ? ov.protocol_income_dai_live : ov.latest.protocol_income_dai_cum), 0) + ' DAI</span></div>' +
       '<div class="kv"><span class="k">参考价（官方结算价）</span><span class="v">' + fmt(Number(ov.latest.price), 2) + ' DAI/枚</span></div>' +
       '<div class="kv"><span class="k">今日新增用户</span><span class="v">' + fmtInt(ov.latest.new_users_24h) + '</span></div></div>' + poolHtml;
@@ -3078,13 +3078,34 @@ let RS = null;
 const RS_AILGNS = '0x256EdB652db43E721EC6A12B6b51b6967D3bb8cB';
 async function rsLoadReserves(gauges) {
   const out = {};
+  const pmeta = {}; (((RS && RS.pm && RS.pm.pools) || [])).forEach(function (p) { pmeta[p.key] = p; });
+  function sig(ms) { try { return AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined; } catch (e) { return undefined; } }
+  async function tryV2(pair) {
+    for (let a = 0; a < 4; a++) {
+      try {
+        const r = await fetch('https://browser.anubispace.org/api/v2/addresses/' + pair + '/token-balances', { signal: sig(12000) });
+        if (r.ok) { const arr = await r.json(); if (Array.isArray(arr)) return arr; }
+      } catch (e) {}
+      await new Promise(function (res) { setTimeout(res, 600); });
+    }
+    return null;
+  }
+  async function tryTb(ca, pair) {
+    for (let a = 0; a < 2; a++) {
+      try {
+        const j = await (await fetch('https://browser.anubispace.org/api?module=account&action=tokenbalance&contractaddress=' + ca + '&address=' + pair + '&tag=latest', { signal: sig(12000) })).json();
+        if (j && j.status === '1' && j.result != null) return Number(j.result) / 1e18;
+      } catch (e) {}
+      await new Promise(function (res) { setTimeout(res, 500); });
+    }
+    return null;
+  }
   await Promise.all(gauges.map(async function (g) {
-    try {
-      const r = await fetch('https://browser.anubispace.org/api/v2/addresses/' + g.pair + '/token-balances');
-      if (!r.ok) return;
-      const arr = await r.json();
-      let A = 0, Q = 0, qSym = '', qDec = 18;
-      (arr || []).forEach(function (x) {
+    const pair = g.pair;
+    const arr = await tryV2(pair);
+    let A = 0, Q = 0, qSym = '', qDec = 18;
+    if (arr) {
+      arr.forEach(function (x) {
         const tk = x.token || {};
         const addr = (tk.address_hash || '').toLowerCase();
         const raw = Number(x.value) || 0;
@@ -3094,11 +3115,19 @@ async function rsLoadReserves(gauges) {
         const qv = raw / Math.pow(10, dec);
         if (qv > Q) { Q = qv; qDec = dec; qSym = tk.symbol || '?'; }
       });
-      out[g.key] = { A: A, Q: Q, qSym: qSym, qDec: qDec };
-    } catch (e) {}
+    }
+    if (!(A > 0 && Q > 0)) {
+      const pmx = pmeta[g.key] || {};
+      const qTok = pmx.quoteToken || '';
+      if (!qSym) qSym = String(pmx.quoteKey || '').replace('_ADDRESS', '') || (g.key === 'AILGNS_GLGNS_PAIR' ? 'gLGNS' : (g.key === 'AILGNS_LGNS_PAIR' ? 'LGNS' : ''));
+      if (!(A > 0)) { const av = await tryTb('0x256EdB652db43E721EC6A12B6b51b6967D3bb8cB', pair); if (av != null) A = av; }
+      if (!(Q > 0) && qTok) { const qv = await tryTb(qTok, pair); if (qv != null) Q = qv; }
+    }
+    if (A > 0 || Q > 0) out[g.key] = { A: A, Q: Q, qSym: qSym || '?', qDec: qDec };
   }));
   return out;
-}async function loadRightSpiral() {
+}
+async function loadRightSpiral() {
   if (!$('rsTop')) return;
   $('rsTop').innerHTML = '<div class="note i">加载中…</div>';
   try {
@@ -3106,9 +3135,10 @@ async function rsLoadReserves(gauges) {
       fetchJson(API + 'gauge', 9000).catch(function () { return null; }),
       fetchJson(API + 've', 9000).catch(function () { return null; }),
       fetchJson(API + 'overview', 9000).catch(function () { return null; }),
-      fetchJson(API + 'pools', 9000).catch(function () { return null; })
+      fetchJson(API + 'pools', 9000).catch(function () { return null; }),
+      fetchJson(API + 'liquidity/0x5e75b9a6b56e41fec6c7cb78b7bbe24c03282d82/airdrop', 9000).catch(function () { return fetchJson(API + 'liquidity/0xae1eed250b31838db40f5612c380ffea4489a87c/airdrop', 9000).catch(function () { return null; }); })
     ]);
-    RS = { g: res[0], v: res[1], ov: res[2], pm: res[3], res: null, updatedAt: new Date() };
+    RS = { g: res[0], v: res[1], ov: res[2], pm: res[3], air: res[4], res: null, updatedAt: new Date() };
     if (!RS.g && !RS.v && !RS.ov) { $('rsTop').innerHTML = '<div class="note w">右螺旋数据加载失败（官方接口不可达，请稍后重试）</div>'; return; }
     try { RS.res = await rsLoadReserves((RS.g && RS.g.gauges) || []); } catch (e) { RS.res = {}; }
     renderRightSpiral();
@@ -3140,29 +3170,32 @@ function renderRightSpiral() {
     ['最新日已执行', fmt(daoToday, 2) + ' 枚', 'D' + (latest.day != null ? latest.day : '—') + ' · 累计已执行 ' + fmt(daoCum, 2) + ' 枚'],
     ['生效 Gauge', activeN + ' 个', '当前纪元 #' + (epoch.current != null ? epoch.current : '—') + ' · 权重纪元 #' + (epoch.weightEpoch != null ? epoch.weightEpoch : '—')],
     ['本纪元总票数', fmt(totalVotes, 2) + ' ve', 've 锁仓 ' + fmt(Number(veT.lockedPrincipal) || 0, 2) + ' 枚 + 永久 ' + fmt(Number(veT.permanent) || 0, 2) + ' 枚'],
-    ['投票手续费池（上纪元）', fmt(Number(voter.sharedUsd) || 0, 0) + ' USD', '有效票 ' + fmt(Number(voter.validVotes) || 0, 2) + ' · 官方 apr 字段 ' + (v.apr != null ? Number(v.apr).toFixed(2) + '%' : '—')],
+    ['投票手续费池（上纪元）', fmt(Number(voter.sharedUsd) || 0, 0) + ' DAI', '有效票 ' + fmt(Number(voter.validVotes) || 0, 2) + ' · 官方 apr 字段 ' + (v.apr != null ? Number(v.apr).toFixed(2) + '%' : '—')],
     ['AiLGNS 参考价', fmt(price, 2) + ' DAI', '官方 overview（D' + (latest.day != null ? latest.day : '—') + '）']
   ];
   $('rsTop').innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 26px">' + cards.map(function (c) {
     return '<div class="kv"><span class="k">' + c[0] + '</span><span class="v"><b>' + c[1] + '</b><br/><span style="font-size:13px;color:var(--dm)">' + c[2] + '</span></span></div>';
   }).join('') + '</div>';
-  $('rsEpoch').innerHTML = '投票截止：<b>' + vcTxt + '（UTC+8）</b> · 票数按上一纪元权重生效 · 「日发」按最新日 DAO 执行 × 当前权重 · 纪元 #' + (epoch.current != null ? epoch.current : '—') + ' · 更新于 ' + (RS.updatedAt ? RS.updatedAt.toLocaleTimeString('zh-CN') : '—') + '（重新进入本页或手动刷新时更新）';
+  $('rsEpoch').innerHTML = '投票截止：<b>' + vcTxt + '（UTC+8）</b> · 票数按上一纪元权重生效 · 「日发」= 有效 LP 价值 × 每日奖励率 ÷ 币价 · 纪元 #' + (epoch.current != null ? epoch.current : '—') + ' · 更新于 ' + (RS.updatedAt ? RS.updatedAt.toLocaleTimeString('zh-CN') : '—') + '（重新进入本页或手动刷新时更新）';
   let rows = '', totalExec = 0, totalTvl = 0, totalDaily = 0;
   gauges.forEach(function (x) {
     const tvl = Number(x.tvlUsd) || 0;
     const exec7 = Number(x.executed7d) || 0;
     const wbps = Number(x.weightBps) || 0;
     const w = wbps / 10000;
-    const poolDaily = daoToday * w;
     const pmx = meta[x.key] || {};
+    const effLp = Number(pmx.userLpUsd != null ? pmx.userLpUsd : x.userLpUsd) || 0;
+    const rateRowA = ((RS.air && RS.air.rates) || []).find(function (q) { return q.key === x.key; });
+    const rateA = (rateRowA && rateRowA.rateBps != null ? Number(rateRowA.rateBps) : (x.key === 'AILGNS_GLGNS_PAIR' ? 52 : (x.key === 'AILGNS_LGNS_PAIR' ? 50 : 0))) / 10000;
+    const poolDaily = price > 0 ? effLp * rateA / price : 0;
     const fee24 = Number(pmx.fees24hUsd) || 0;
     const vol24 = Number(pmx.volume24hUsd) || 0;
-    const daoApr = tvl > 0 && price > 0 ? poolDaily * 365 * price / tvl * 100 : 0;
+    const daoApr = rateA * 365 * 100;
     const feeApr = tvl > 0 ? fee24 * 365 / tvl * 100 : 0;
     const st = (Number(x.status) === 1 || wbps > 0) ? '生效中' : '待处理';
     totalExec += exec7; totalTvl += tvl; totalDaily += poolDaily;
-    rows += '<tr><td><b>' + (P13_POOL_LABELS[x.key] || x.key) + '</b></td>' +
-      '<td class="' + (st === '生效中' ? 'gn' : 'dm') + '">' + st + '</td>' +
+    rows += '<tr><td style="white-space:nowrap"><b>' + (P13_POOL_LABELS[x.key] || x.key) + '</b></td>' +
+      '<td style="white-space:nowrap" class="' + (st === '生效中' ? 'gn' : 'dm') + '">' + st + '</td>' +
       '<td class="num">' + (w > 0 ? (w * 100).toFixed(2) + '%' : '0%') + '</td>' +
       '<td class="num">' + fmt(Number(x.votes) || 0, 2) + '</td>' +
       '<td class="num">' + fmt(poolDaily, 2) + '</td>' +
@@ -3172,9 +3205,9 @@ function renderRightSpiral() {
       '<td class="num">' + (daoApr > 0 ? rsPct(daoApr) : '—') + '</td>' +
       '<td class="num">' + (feeApr > 0 ? rsPct(feeApr) : '—') + '</td></tr>';
   });
-  $('rsGaugeTable').innerHTML = '<div class="tablewrap"><table style="min-width:1000px"><tr><th>池子</th><th>状态</th><th class="num">Gauge 权重</th><th class="num">本纪元票数 (ve)</th><th class="num">日发（按当前权重）</th><th class="num">已执行 7 天 (AiLGNS)</th><th class="num">TVL (DAI)</th><th class="num">24h 成交量</th><th class="num">DAO 年化</th><th class="num">手续费年化</th></tr>' + rows +
-    '<tr><td><b>合计</b></td><td></td><td class="num"><b>100%</b></td><td class="num"><b>' + fmt(totalVotes, 2) + '</b></td><td class="num"><b>' + fmt(totalDaily, 2) + '</b></td><td class="num"><b>' + fmt(totalExec, 1) + '</b></td><td class="num"><b>' + fmt(totalTvl, 0) + '</b></td><td></td><td></td><td></td></tr></table></div>' +
-    '<div style="font-size:13px;color:var(--dm);margin-top:8px">日发 = 最新日 DAO 实际执行（D' + (latest.day != null ? latest.day : '—') + '：' + fmt(daoToday, 2) + ' 枚）× 该池当前 Gauge 权重；DAO 年化 = 日发 × 365 × 参考价 ÷ 池 TVL；手续费年化 = 24h 手续费 × 365 ÷ 池 TVL。「已执行 7 天」是最近 7 天实际发放（含此前不同权重），仅供参考。</div>';
+  $('rsGaugeTable').innerHTML = '<div class="tablewrap"><table style="min-width:1120px"><tr><th style="white-space:nowrap">池子</th><th style="white-space:nowrap">状态</th><th class="num">Gauge 权重</th><th class="num">本纪元票数 (ve)</th><th class="num">日发（按日率×有效LP）</th><th class="num">已执行 7 天 (AiLGNS)</th><th class="num">TVL (DAI)</th><th class="num">24h 成交量</th><th class="num">DAO 年化</th><th class="num">手续费年化</th></tr>' + rows +
+    '<tr><td style="white-space:nowrap"><b>合计</b></td><td></td><td class="num"><b>100%</b></td><td class="num"><b>' + fmt(totalVotes, 2) + '</b></td><td class="num"><b>' + fmt(totalDaily, 2) + '</b></td><td class="num"><b>' + fmt(totalExec, 1) + '</b></td><td class="num"><b>' + fmt(totalTvl, 0) + '</b></td><td></td><td></td><td></td></tr></table></div>' +
+    '<div style="font-size:13px;color:var(--dm);margin-top:8px">日发 = 有效 LP 价值 × 每日奖励率 ÷ 币价（官方 liquidity/airdrop）；DAO 年化 = 每日奖励率 × 365；手续费年化 = 24h 手续费 × 365 ÷ 池 TVL；「已执行 7 天」是最近 7 天实际发放（含此前不同日率），仅供参考。</div>';
   const sel = $('rsPool');
   if (sel) {
     const cur = sel.value;
@@ -3194,39 +3227,48 @@ function rsCalcLP() {
   if (!x) { out.innerHTML = '<div class="note i">先把数据加载出来</div>'; return; }
   const latest = (RS.ov && RS.ov.latest) || {};
   const price = Number(latest.price) || 0;
-  const daoToday = Number(latest.dao_actual) || 0;
   const amount = num('rsLpAi');
-  const tvl = Number(x.tvlUsd) || 0;
-  const wbps = Number(x.weightBps) || 0;
-  const w = wbps / 10000;
-  const poolDaily = daoToday * w;
   const pm = ((RS.pm && RS.pm.pools) || []).find(function (p) { return p.key === key; }) || {};
-  const fee24 = Number(pm.fees24hUsd) || 0;
+  const effLp = Number(pm.userLpUsd != null ? pm.userLpUsd : x.userLpUsd) || 0;   // 有效 LP 价值（官方 /pools userLpUsd）
+  const poolApr = pm.apr != null ? Number(pm.apr) : null;                        // 官方池 APR（/pools）
+  const weight = (Number(x.weightBps) || 0) / 100;                               // 当前 Gauge 权重（%）
+  // 每日奖励率：官方 liquidity/airdrop 的 rateBps（50/52 bps = 0.50%/0.52%/天）
+  const rates = (RS.air && RS.air.rates) || [];
+  const rateRow = rates.find(function (q) { return q.key === key; });
+  const rateBps = (rateRow && rateRow.rateBps != null) ? Number(rateRow.rateBps) : (key === 'AILGNS_GLGNS_PAIR' ? 52 : 50);
+  const rate = rateBps / 10000; // 每日奖励率（小数）
   const rr = (RS.res && RS.res[key]) || { A: 0, Q: 0, qSym: '—' };
   const A = Number(rr.A) || 0, Q = Number(rr.Q) || 0;
   const qSym = rr.qSym || '—';
   const ratio = (A > 0 && Q > 0) ? Q / A : 0;
-  const share = A > 0 ? Math.min(1, amount / A) : 0;
   const needQ = ratio * amount;
-  const dailyTok = poolDaily * share;
-  const epochTok = dailyTok * 7;
+  const myUsd = 2 * amount * price;                       // 我的 LP 价值 = 2 × AiLGNS 侧价值
+  const share = effLp > 0 ? Math.min(1, myUsd / effLp) : 0;
+  const poolDaily = price > 0 ? effLp * rate / price : 0; // 池日发（枚/天）= 有效 LP × 日率 ÷ 价
+  const dailyTok = myUsd * rate / price;                  // 我的每天 = 2 × amount × 日率（AiLGNS 枚）
   const yearTok = dailyTok * 365;
-  const feeYearDai = fee24 * 365 * share;
+  const feeYearDai = (Number(pm.fees24hUsd) || 0) * 365 * share;
   const feeYearTok = price > 0 ? feeYearDai / price : 0;
   const totalTok = yearTok + feeYearTok;
-  const apr = amount > 0 ? totalTok / amount * 100 : 0;
+  const apr = myUsd > 0 ? ((yearTok + feeYearTok) * price) / myUsd * 100 : 0; // 年化（按 LP 本金价值）
   out.innerHTML =
     '<div class="kv"><span class="k">配比（1 AiLGNS 搭配）</span><span class="v">' + (ratio > 0 ? fmt(ratio, ratio >= 100 ? 2 : 4) + ' ' + qSym : '—') + '</span></div>' +
-    '<div class="kv"><span class="k">需要搭配的 ' + qSym + '</span><span class="v pp">' + (ratio > 0 ? fmt(needQ, 2) + ' ' + qSym : '—') + '</span></div>' +
+    '<div class="kv"><span class="k">需要搭配的 ' + qSym + '</span><span class="v pp">' + (ratio > 0 ? fmt(needQ, 4) + ' ' + qSym : '—') + '</span></div>' +
     '<div class="kv"><span class="k">池内储备</span><span class="v">' + fmt(A, 0) + ' AiLGNS · ' + fmt(Q, 0) + ' ' + qSym + '</span></div>' +
-    '<div class="kv"><span class="k">占池比例</span><span class="v cy">' + (share * 100).toFixed(4) + '%</span></div>' +
-    '<div class="kv"><span class="k">池日发（当前权重 ' + (w * 100).toFixed(2) + '%）</span><span class="v">' + fmt(poolDaily, 2) + ' 枚/天</span></div>' +
+    '<div class="kv"><span class="k">有效 LP 价值（池子）</span><span class="v">' + fmt(effLp, 0) + ' DAI</span></div>' +
+    '<div class="kv"><span class="k">我的 LP 价值</span><span class="v">' + fmt(myUsd, 0) + ' DAI（' + fmt(amount, 0) + ' AiLGNS + ' + fmt(needQ, 2) + ' ' + qSym + '）</span></div>' +
+    '<div class="kv"><span class="k">占有效 LP 比例</span><span class="v cy">' + (share * 100).toFixed(4) + '%</span></div>' +
+    '<div class="kv"><span class="k">每日奖励率</span><span class="v">' + (rate * 100).toFixed(2) + '% / 天</span></div>' +
+    '<div class="kv"><span class="k">池日发</span><span class="v">' + fmt(poolDaily, 2) + ' 枚 / 天</span></div>' +
     '<div class="kv" style="background:rgba(109,74,255,.07);border-radius:10px;padding:10px 12px;margin:6px 0"><span class="k" style="font-size:16px;color:#4B2FBF;font-weight:700">你设置 ' + fmt(amount, 0) + ' AiLGNS + ' + fmt(needQ, 2) + ' ' + qSym + ' → 每天收益</span><span class="v pp" style="font-size:26px;font-weight:800">' + fmt(dailyTok, 4) + ' 枚 AiLGNS</span></div>' +
-    '<div class="kv"><span class="k">年化 DAO 激励</span><span class="v pp">' + fmt(yearTok, 1) + ' 枚 AiLGNS ≈ ' + fmt(yearTok * price, 0) + ' DAI</span></div>' +
-    '<div class="kv"><span class="k">交易手续费</span><span class="v">' + fmt(feeYearDai, 0) + ' DAI / 年 ≈ ' + fmt(feeYearTok, 1) + ' 枚 AiLGNS</span></div>' +
-    '<div class="kv"><span class="k">合计年化（AiLGNS 本位）</span><span class="v gd">' + fmt(totalTok, 1) + ' 枚 AiLGNS / 年 · 年化 ' + apr.toFixed(1) + '%</span></div>' +
-    '<div style="font-size:13px;color:var(--dm);margin-top:8px">算法：<b>池日发 = 最新日 DAO 实发（D' + (latest.day != null ? latest.day : '—') + '：' + fmt(daoToday, 2) + ' 枚）× 当前 Gauge 权重 ' + (w * 100).toFixed(2) + '%</b>；你的每天 = 池日发 × 占池比例（投入 AiLGNS ÷ 池内 AiLGNS）。配比按链上池子储备实时算。<br/><b>实测校准</b>：一个 LP ≈ 15.4 AiLGNS（约 2.84 万 DAI）的账号，在 LGNS 池权重 98.77% 时每天领 0.159 枚，与本公式一致；现在权重降到 79.64%，同仓位约 0.128 枚/天。权重越高每天越多（每周投票后变化）；不构成收益承诺。</div>';
-}function rsCalcVe() {
+    '<div class="kv"><span class="k">年化收益</span><span class="v pp">' + fmt(yearTok, 2) + ' 枚 AiLGNS ≈ ' + fmt(yearTok * price, 0) + ' DAI</span></div>' +
+    '<div class="kv"><span class="k">年化</span><span class="v gd" style="font-size:20px;font-weight:800">' + apr.toFixed(1) + '%</span></div>' +
+    '<div class="kv"><span class="k">交易手续费</span><span class="v">' + fmt(feeYearDai, 0) + ' DAI / 年 ≈ ' + fmt(feeYearTok, 2) + ' 枚 AiLGNS</span></div>' +
+    '<div class="kv"><span class="k">参考</span><span class="v" style="font-size:14px">官方池 APR ' + (poolApr != null ? (poolApr * 100).toFixed(1) + '%' : '—') + ' · Gauge 权重 ' + weight.toFixed(2) + '%</span></div>' +
+    '<div style="font-size:13px;color:var(--dm);margin-top:8px">算法：每天 = 有效 LP 价值 × 每日奖励率 ÷ 币价（DAI/AiLGNS，官方 <b>liquidity/airdrop</b> 口径）；有效 LP 价值 = 2 × 投入 AiLGNS × 币价（DAI）；年化 = 日率 × 365，按 LP 本金价值（DAI）算。<br/><b>实测对齐</b>：0xae1E gLGNS 446.23 DAI → 0.0025207 枚/天（0.52%/天）；LGNS 253.22 DAI → 0.0013754 枚/天（0.50%/天）；0x844e LGNS 191,482 DAI → 1.04003 枚/天。与官方数据一致。</div>';
+}
+
+function rsCalcVe() {
   if (!RS) return;
   const out = $('rsVeOut'); if (!out) return;
   const voter = (RS.v && RS.v.voterFees) || {};
@@ -3242,11 +3284,11 @@ function rsCalcLP() {
   const veVal = ve * price;
   const apr = veVal > 0 ? perYear / veVal * 100 : 0;
   out.innerHTML =
-    '<div class="kv"><span class="k">上纪元投票手续费池</span><span class="v">' + fmt(shared, 0) + ' USD</span></div>' +
+    '<div class="kv"><span class="k">上纪元投票手续费池</span><span class="v">' + fmt(shared, 0) + ' DAI</span></div>' +
     '<div class="kv"><span class="k">有效票数 / 总票数</span><span class="v">' + fmt(validVotes, 2) + ' / ' + fmt(totalVotes, 2) + ' ve</span></div>' +
     '<div class="kv"><span class="k">你的票数占比</span><span class="v cy">' + (share * 100).toFixed(4) + '%</span></div>' +
-    '<div class="kv"><span class="k">每纪元可分</span><span class="v pp">' + fmt(perEpoch, 2) + ' USD</span></div>' +
-    '<div class="kv"><span class="k">折年</span><span class="v gd">' + fmt(perYear, 0) + ' USD · 年化 ' + apr.toFixed(1) + '%</span></div>' +
+    '<div class="kv"><span class="k">每纪元可分</span><span class="v pp">' + fmt(perEpoch, 2) + ' DAI</span></div>' +
+    '<div class="kv"><span class="k">折年</span><span class="v gd">' + fmt(perYear, 0) + ' DAI · 年化 ' + apr.toFixed(1) + '%</span></div>' +
     '<div class="kv"><span class="k">你的 ve 价值</span><span class="v">' + fmt(veVal, 0) + ' DAI</span></div>' +
     '<div style="font-size:13px;color:var(--dm);margin-top:8px">按「上纪元手续费池 × 你的票数 ÷ 有效票数」估算；投票激励来自 Turbine 激活费与卖出手续费的一部分。ve 权重与锁仓时长有关，票数请在官方 dApp「我的 veAiLGNS」查看。不构成收益承诺。</div>';
 }
@@ -3285,7 +3327,7 @@ async function loadPoolReality() {
     html += '<tr><td>最近 ' + n + ' 天累计（动态池）</td><td class="num rd">' + fmt(cum, 1) + ' 枚</td><td>预算约 ' + fmt(cumBudget, 0) + ' 枚，实际 ' + pct(cum, cumBudget) + '</td></tr>';
     html += '</table>';
     html += '<div style="font-size:13px;color:var(--dm);margin-top:8px">数据：官方 /api/v1/emission 最近 ' + n + ' 天（D' + days[0].day + '–D' + last.day + '）；每次进入本页或点刷新时更新。' +
-      (facToday != null && cur != null ? ' 今日 D' + cur + ' 执行系数 ' + (facToday * 100).toFixed(0) + '%。' : '') + '</div>';
+      (facToday != null && cur != null ? ' 今日 D' + cur + ' 执行系数 ' + facToday.toFixed(0) + '%。' : '') + '</div>';
     box.innerHTML = html;
     if ($('p12RealityH')) $('p12RealityH').textContent = '实际批准（D' + last.day + '，官方 recentDays 各池批准合计）';
     if ($('p12Key')) $('p12Key').innerHTML = 'D' + last.day + ' 实测：动态池预算 ' + fmt(last.budget, 0) + ' 枚，实际只批了 <b>' + fmt(last.dyn, 2) + ' 枚（' + pct(last.dyn, last.budget) + '）</b>。';
@@ -3511,7 +3553,7 @@ function prsDay(ts) { try { return new Date(Date.parse(ts) + 8 * 3600 * 1000).to
 function prsToday() { return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10); }
 async function prsJ(path) { try { return await fetchJson(API + path, 9000); } catch (e) { return null; } }
 function prsPoolName(key, pair) { if (typeof POOL_NAME !== 'undefined' && POOL_NAME[key]) return POOL_NAME[key]; return key || (pair ? pair.slice(0, 6) + '…' + pair.slice(-4) : '—'); }
-function prsUsd(x) { return '$' + fmt(Number(x) || 0, 2); }
+function prsUsd(x) { return fmt(Number(x) || 0, 2) + ' DAI'; }
 async function prsFetch(addr, force) {
   const a = String(addr).toLowerCase();
   if (!force && PRS_MEM[a]) return PRS_MEM[a];
@@ -3623,7 +3665,7 @@ function prsRender(res) {
   // ① LP 底池
   html += '<div class="card" style="background:#FFFFFF;margin-top:14px"><h3 style="margin-top:0;color:' + red + '">① LP 底池（池子）</h3>';
   if (lp.positions.length) {
-    html += '<div style="overflow:auto"><table style="min-width:780px"><tr><th>池子</th><th class="num">LP 持仓</th><th class="num">价值（USD）</th><th class="num">池子 APR</th><th class="num">今日激励（枚 / USD）</th><th class="num">累计已领（枚 / USD）</th></tr>';
+    html += '<div style="overflow:auto"><table style="min-width:780px"><tr><th>池子</th><th class="num">LP 持仓</th><th class="num">价值（DAI）</th><th class="num">池子 APR</th><th class="num">今日激励（枚 / DAI）</th><th class="num">累计已领（枚 / DAI）</th></tr>';
     lp.positions.forEach(function (p) {
       html += '<tr><td>' + p.name + '</td><td class="num">' + fmt(p.balance, 6) + '</td><td class="num">' + fmt(p.lpUsd, 2) + '</td><td class="num">' + (p.apr != null ? (p.apr * 100).toFixed(1) + '%' : '—') + '</td><td class="num">' + fmt(p.todayAmt, 6) + ' / ' + fmt(p.todayAmt * price, 2) + '</td><td class="num">' + fmt(p.claimed, 6) + ' / ' + fmt(p.claimed * price, 2) + '</td></tr>';
     });
@@ -3661,7 +3703,7 @@ function prsRender(res) {
     const feeDaiT = ve.feeBy.reduce(function (s, x) { return s + (x.name === 'DAI' ? x.amount : 0); }, 0);
     html += '<div style="font-size:15px;font-weight:700;margin:10px 0 4px">投票收益到账</div>';
     if (recs.length) {
-      html += '<div style="overflow:auto"><table style="min-width:540px"><tr><th>时间</th><th>类型</th><th>明细（资产 × 数量）</th><th class="num">≈USD</th></tr>' +
+      html += '<div style="overflow:auto"><table style="min-width:540px"><tr><th>时间</th><th>类型</th><th>明细（资产 × 数量）</th><th class="num">≈DAI</th></tr>' +
         recs.slice(0, 20).map(function (r) { return '<tr><td>' + r.day + '</td><td>' + r.type + '</td><td>' + r.parts.join(' + ') + '</td><td class="num">' + fmt(r.usd, 2) + '</td></tr>'; }).join('') +
         '<tr style="font-weight:700;background:#F6EFFF"><td>合计</td><td>手续费 ' + (allUsdT > 0 ? (feeUsdT / allUsdT * 100).toFixed(1) : '0') + '% · 激励 ' + (allUsdT > 0 ? (incUsdT / allUsdT * 100).toFixed(1) : '0') + '%</td><td>手续费 ' + fmt(feeDaiT, 2) + ' DAI · 激励 ' + (ve.incBy.length ? ve.incBy.map(function (x) { return fmt(x.amount, 4) + ' ' + x.name; }).join(' + ') : '0') + '</td><td class="num">' + fmt(allUsdT, 2) + '</td></tr></table></div>';
     } else {
