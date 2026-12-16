@@ -165,6 +165,218 @@ body.mobile-view .big{font-size:29px}
 body.mobile-view .card{padding:16px 16px}
 body.mobile-view .kv{font-size:14px}
 body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr!important}
+
+/* ===== 测试版 · 黑金厚重主题（v3） ===== */
+:root{
+  --bg:#0A0C11;--bg2:#0E1119;--card:#12151E;--card2:#171B26;--line:#272D3C;
+  --cy:#8AA4FF;--pp:#C7A1FF;--gd:#E9C377;--rd:#FF6B5E;--gn:#46D19A;
+  --tx:#F1EFE9;--mt:#A7AAB6;--dm:#70747F;
+  --gold:#E9C377;--gold2:#C29B4E;
+}
+html{background:#0A0C11}
+body{
+  background:
+    radial-gradient(1200px 520px at 85% -10%,rgba(233,195,119,.10),transparent 62%),
+    radial-gradient(900px 500px at 5% 0%,rgba(108,140,255,.10),transparent 62%),
+    linear-gradient(180deg,#0C0F16 0%,#0A0C11 42%,#080A0E 100%) !important;
+  color:var(--tx)
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.3) 55%,transparent);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.3) 55%,transparent);
+}
+.wrap{position:relative;z-index:1;max-width:1480px;padding:24px 26px 110px}
+/* ---- 顶部 masthead ---- */
+header{
+  background:linear-gradient(135deg,#171C28 0%,#0F121A 55%,#151A26 100%) !important;
+  border:1px solid #2B3243 !important;border-top:3px solid var(--gold) !important;
+  border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04);
+  padding:26px 30px;
+}
+header:after{background:radial-gradient(circle,rgba(233,195,119,.16),transparent 68%)}
+header:before{
+  content:"HELIX";position:absolute;right:26px;bottom:-26px;pointer-events:none;
+  font-family:Georgia,"Times New Roman",serif;font-size:104px;font-weight:900;letter-spacing:10px;
+  color:rgba(233,195,119,.055);line-height:1;
+}
+h1{
+  font-family:"Songti SC","Noto Serif SC","SimSun","Microsoft YaHei",serif;
+  font-size:38px;font-weight:900;letter-spacing:3px;color:#F6EFDF !important;
+  text-shadow:0 2px 26px rgba(233,195,119,.22);
+}
+.sub{color:#9EA3B2;font-size:15.5px;letter-spacing:.4px}
+.badge{border-color:#3A4257;color:var(--gold);background:rgba(233,195,119,.08);border-radius:8px;font-family:ui-monospace,"Consolas",monospace;font-size:13px;letter-spacing:.4px}
+.dot{background:var(--gold)}
+.snap{font-size:13.5px;color:#8F94A3;letter-spacing:.3px}
+.snap b{font-size:19px;font-family:ui-monospace,"Consolas",monospace;color:#F1E8D2}
+#refreshStatus{font-size:13px !important;color:#8B90A0 !important;letter-spacing:.3px}
+/* ---- 导航：改为顶部横向栏 ---- */
+.layout{display:block}
+.sidenav{
+  position:sticky;top:10px;z-index:80;display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;
+  background:rgba(11,13,19,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid #262C3A;border-radius:14px;padding:10px 14px;margin:18px 0 24px;
+  box-shadow:0 16px 44px rgba(0,0,0,.55);max-height:none;overflow:visible;
+}
+.navg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 14px;margin:2px 0;
+  font-size:11px;letter-spacing:1.8px;color:var(--gold);text-transform:uppercase;font-weight:700;
+  font-family:ui-monospace,"Consolas",monospace;border-left:1px solid #2C3345}
+.navg:first-child{border-left:0;padding-left:4px}
+.navg small{display:none}
+.tab{width:auto;flex:0 0 auto;margin:0;padding:8px 14px;border-radius:9px;border:1px solid transparent;
+  font-size:14.5px;color:#C9CCD6;font-weight:500;letter-spacing:.3px;transition:.16s}
+.tab:hover{background:rgba(233,195,119,.10);color:#F4E9CE}
+.tab.on{background:linear-gradient(180deg,#F2D28A,#D2A74C);color:#15110A;font-weight:800;
+  box-shadow:0 6px 20px rgba(233,195,119,.30)}
+@media(max-width:1100px){
+  .sidenav{padding:9px 10px}
+  .tab{padding:7px 11px;font-size:13.5px;background:transparent;border:1px solid #2A3142}
+  .tab.on{border-color:transparent}
+}
+body.mobile-view .sidenav{padding:9px 10px}
+body.mobile-view .tab{background:transparent;border:1px solid #2A3142}
+body.mobile-view .tab.on{border-color:transparent}
+.main{max-width:none}
+/* ---- 卡片 / 标题 ---- */
+.card{
+  background:linear-gradient(180deg,#151924 0%,#10131B 100%) !important;
+  border:1px solid #262C3A !important;border-radius:16px !important;
+  box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.035) !important;
+  padding:24px 26px !important;color:var(--tx)
+}
+.card.hl{
+  background:linear-gradient(160deg,#181D2A,#12151E 65%,#151A25) !important;
+  border-color:#4A3F27 !important;
+  box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 0 0 1px rgba(233,195,119,.10) !important;
+}
+h2{
+  font-family:"Songti SC","Noto Serif SC","SimSun","Microsoft YaHei",serif;
+  font-size:21px;font-weight:900;letter-spacing:1.4px;color:#F4EDDC;margin-bottom:16px
+}
+h2 .bar{width:4px;height:20px;border-radius:2px;background:linear-gradient(180deg,#F2D28A,#C29B4E);box-shadow:0 0 12px rgba(233,195,119,.5)}
+h3{font-size:14px;letter-spacing:1.2px;color:var(--gold);font-weight:700;font-family:ui-monospace,"Consolas",monospace;text-transform:uppercase}
+h2[style*="color:#E53935"],h3[style*="color:#E53935"]{color:var(--gold) !important}
+.big{font-size:38px;font-family:ui-monospace,"Consolas",monospace;color:#F6E9C9;letter-spacing:-.4px}
+.kv{border-bottom:1px solid rgba(255,255,255,.06);padding:11px 0;align-items:center}
+.kv .k{color:#9BA0AE;font-size:14px;letter-spacing:.3px}
+.kv .v{font-family:ui-monospace,"Consolas",monospace;font-size:16px;color:#F3F0E8;font-weight:700}
+/* ---- 表单 / 按钮 ---- */
+.field label,label{color:#9BA0AE;font-size:13.5px;letter-spacing:.4px}
+.inp{background:#0C0F15;border:1px solid #2A3142;border-radius:9px}
+.inp:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,195,119,.14)}
+.inp input{color:#F4F1EA;font-family:ui-monospace,"Consolas",monospace;font-size:18px}
+input,select,textarea{color:var(--tx)}
+input::placeholder,textarea::placeholder{color:#5C6170}
+select option{background:#0E1119;color:var(--tx)}
+.btn{padding:11px 20px;border-radius:9px;border:1px solid #D2A74C;
+  background:linear-gradient(180deg,#F2D28A,#D2A74C);color:#17120A;font-weight:800;letter-spacing:.4px;
+  box-shadow:0 8px 22px rgba(233,195,119,.22)}
+.btn:hover{background:linear-gradient(180deg,#F8DDA0,#DEB45C);border-color:#E3BA63;color:#17120A}
+.btn.gray{border-color:#2C3345;background:#141822;color:#B9BDC9;box-shadow:none;font-weight:600}
+.btn.gray:hover{background:#1A1F2B;color:#F1EFE9}
+.mini{background:#141822;border-color:#2C3345;color:#A7AAB6}
+.mini:hover{border-color:var(--gold);color:var(--gold)}
+/* ---- 提示框 ---- */
+.note{background:#121620;border:0;border-left:3px solid var(--gold);border-radius:8px;padding:14px 16px;color:#C3C7D1;font-size:14px;line-height:1.7}
+.note.i{background:#121620;border:0;border-left:3px solid #3A4763;color:#B4BAC8}
+.note.w{background:rgba(255,107,94,.07);border:0;border-left:3px solid #FF6B5E;color:#F3C3BC}
+.note.o{background:rgba(70,209,154,.07);border:0;border-left:3px solid #46D19A;color:#AFE8CF}
+.note b{color:var(--gold)}
+.formula{background:#0D1016;border:1px solid #2A3142;border-left:3px solid var(--gold);color:#C9CDD7;border-radius:8px}
+/* ---- 表格 ---- */
+th,td{border-bottom:1px solid rgba(255,255,255,.055);padding:11px 12px}
+th{color:#8D93A3;font-size:11.5px;letter-spacing:1.1px;text-transform:uppercase;font-family:ui-monospace,"Consolas",monospace;border-bottom:2px solid #2A3142;font-weight:700}
+td{font-size:15px;color:#E4E2DC}
+td.num,th.num{font-family:ui-monospace,"Consolas",monospace}
+tr:hover td{background:rgba(233,195,119,.05)}
+/* ---- chips / 其它控件 ---- */
+.chip{background:#141822;border:1px solid #2C3345;color:#B9BDC9}
+.chip:hover{border-color:#4A5480;color:#F4F0E6}
+.chip.on{background:linear-gradient(180deg,#F2D28A,#D2A74C);border-color:#D2A74C;color:#17120A;font-weight:700}
+.lv{border-bottom-color:rgba(255,255,255,.06)}
+.lv .tag{background:#141822;border-color:#2C3345;color:#8D93A3}
+.lv.ok .tag{background:linear-gradient(180deg,#F2D28A,#D2A74C);color:#17120A;border:0}
+.lv .fill{background:#1A1F2B}
+.lv .fill i{background:linear-gradient(90deg,#C29B4E,#F2D28A)}
+.bar3{border-color:#2A3142}
+.legend{color:#9BA0AE}
+footer{border-top:1px solid #232838;color:#6E7382}
+footer a{color:#9BA0AE}
+/* ---- 内联浅色底 → 深色 ---- */
+[style*="background:#FFFFFF"],[style*="background:#FFF"]{background:var(--card) !important}
+[style*="background:#F6EFFF"],[style*="background:#F5EEFF"],[style*="background:#F0E6FF"],[style*="background:#F8F3FF"],[style*="background:#F9F5FF"],[style*="background:#F5F7FE"],[style*="background:#EDE7FA"],[style*="background:#EADCF8"],[style*="background:#F8F2FF"],[style*="background:#FBF6FF"],[style*="background:#F7F0FF"]{background:var(--card2) !important}
+[style*="background:#EEF8F1"]{background:rgba(70,209,154,.08) !important}
+[style*="background:#FDF0EE"]{background:rgba(255,107,94,.08) !important}
+[style*="background:rgba(109,74,255"]{background:rgba(233,195,119,.08) !important}
+[style*="background:#F5EEFF"]{background:var(--card2) !important}
+/* ---- 内联边框浅色 → 深色 ---- */
+[style*="#D9CBF5"]{border-color:#2A3142 !important}
+[style*="#D2BEF5"]{border-color:#3A4257 !important}
+/* ---- 内联深色字 → 浅色/金 ---- */
+[style*="color:#3B2A9E"],[style*="color:#4B3A75"]{color:#F1E9D6 !important}
+[style*="color:#5B35C9"],[style*="color:#4B2FBF"],[style*="color:#5B3CE6"],[style*="color:#7C5CFF"]{color:var(--gold) !important}
+[style*="color:#9B3A2C"],[style*="color:#B03A2E"]{color:#FFB0A0 !important}
+[style*="color:#236B3C"]{color:#8FE3B0 !important}
+[style*="color:#2E9E5B"]{color:#46D19A !important}
+[style*="color:#D32F2F"]{color:#FF7B6E !important}
+[style*="color:#E53935"]{color:#FF7B6E !important}
+[style*="color:#00A896"]{color:#5FE3D0 !important}
+[style*="color:#C08A00"]{color:#E9C377 !important}
+[style*="color:#6D4AFF"]{color:#A9B8FF !important}
+[style*="color:#A855F7"]{color:#C7A1FF !important}
+/* 手机竖屏预览 */
+body.mobile-view .wrap{border-left:1px solid #232838;border-right:1px solid #232838;box-shadow:0 0 60px rgba(0,0,0,.6)}
+/* 图表在深色底的可读性 */
+svg text[fill="#A79BC4"]{fill:#B9C6E8 !important}
+svg line[stroke="#D9CBF5"]{stroke:#33518C !important}
+
+/* ===== 测试版 · 四板块分页面导航 ===== */
+.secnav{display:flex;align-items:stretch;gap:2px;flex-wrap:wrap;margin:20px 0 0;border-bottom:1px solid #262C3A}
+.secbtn{position:relative;background:none;border:0;border-bottom:3px solid transparent;padding:12px 26px 11px;cursor:pointer;color:#8F94A3;text-align:left;
+  font-family:"Songti SC","Noto Serif SC","SimSun","Microsoft YaHei",serif;font-size:21px;font-weight:900;letter-spacing:2.5px;transition:.16s}
+.secbtn small{display:block;font-family:ui-monospace,"Consolas",monospace;font-size:10px;letter-spacing:2.2px;color:#5F6575;margin-top:4px;font-weight:700}
+.secbtn:hover{color:#E9C377}
+.secbtn.on{color:#F6EFDF;border-bottom-color:var(--gold);text-shadow:0 0 22px rgba(233,195,119,.35)}
+.secbtn.on small{color:var(--gold2)}
+.sidenav{border-radius:0 0 14px 14px;border-top:0;margin-top:0;padding-top:12px}
+.sidenav .navg{display:none}
+@media(max-width:900px){
+  .secbtn{padding:9px 14px 8px;font-size:16px;letter-spacing:1.5px}
+  .secbtn small{display:none}
+}
+
+
+/* 手机竖屏预览 / 窄屏：选中子页也保持金色底 */
+body.mobile-view .tab.on,
+body.mobile-view .tab.on:hover{background:linear-gradient(180deg,#F2D28A,#D2A74C) !important;color:#15110A !important;font-weight:800;border-color:transparent !important;box-shadow:0 4px 16px rgba(233,195,119,.28) !important}
+@media(max-width:1100px){
+  .tab.on,.tab.on:hover{background:linear-gradient(180deg,#F2D28A,#D2A74C) !important;color:#15110A !important;font-weight:800;border-color:transparent !important;box-shadow:0 4px 16px rgba(233,195,119,.28) !important}
+}
+/* ===== 测试版 · 顶部四币行情条（右上角） ===== */
+.mktstrip{margin-left:auto;display:flex;align-items:stretch;gap:0;padding:2px 2px 6px 12px}
+.mk{display:flex;flex-direction:column;justify-content:center;padding:2px 14px;border-left:1px solid #262C3A;min-width:100px}
+.mk:first-child{border-left:0}
+.mk-top{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9BA0AE;letter-spacing:.3px;line-height:1.35;white-space:nowrap}
+.mk-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.mk-px{font-family:ui-monospace,"Consolas",monospace;font-size:15.5px;font-weight:800;color:#F4EFE2;line-height:1.35;white-space:nowrap}
+.mk-tax{display:flex;align-items:center;gap:5px;font-size:10.5px;line-height:1.35;white-space:nowrap}
+.mk-tax i{font-style:normal;color:#FF9D7C;background:rgba(255,120,90,.14);border-radius:4px;padding:0 4px;font-weight:700}
+.mk-tax em{font-style:normal;color:#8FE36A;font-family:ui-monospace,"Consolas",monospace;font-weight:600}
+@media(max-width:1320px){
+  .mktstrip{width:100%;margin-left:0;border-top:1px solid #222838;padding:8px 0 2px}
+  .mk{flex:1;min-width:0;padding:2px 8px;border-left:1px solid #222838}
+  .mk:first-child{border-left:0}
+  .mk-px{font-size:14px}
+}
+body.mobile-view .mktstrip{width:100%;margin-left:0;border-top:1px solid #222838;padding:8px 0 2px}
+body.mobile-view .mk{flex:1;min-width:0;padding:2px 6px}
+body.mobile-view .mk-px{font-size:13px}
+body.mobile-view .mk-top{font-size:10.5px}
+body.mobile-view .mk-tax{font-size:9.5px}
+
 </style>
 </head>
 <body>
@@ -178,7 +390,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <button class="btn" id="btnTopRefresh" style="padding:8px 18px;font-size:17px">⟳ 刷新实时数据</button>
       <button class="btn gray" id="btnViewMode" style="padding:8px 16px;font-size:13px">📱 手机版预览</button>
-      <span id="refreshStatus" style="font-size:17px;color:var(--dm)">打开页面自动刷新 · 之后每 10 分钟自动刷新一次 · 也可手动点</span>
+      <span id="refreshStatus" style="font-size:17px;color:var(--dm)">打开页面刷新一次 · 手动点「⟳ 刷新实时数据」刷新</span>
     </div>
   </div>
   <div class="snap">
@@ -189,6 +401,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 </header>
 
 <div class="layout">
+  <div class="secnav" id="secNav"></div>
   <aside class="sidenav">
     <div class="navg"><span>左螺旋</span><small>算力 · 排放</small></div>
     <button class="tab on" data-p="p1">个人算力</button>
@@ -522,21 +735,21 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
         <tr><td>DAI → 算力倍率</td><td class="num cy">× 2.5</td><td>合约 powerRateBps = 25000</td></tr>
         <tr><td>LGNS → 算力倍率</td><td class="num pp">× 2.0</td><td>实测 20万 LGNS → 40万 Power</td></tr>
         <tr><td>每日配额 base</td><td class="num gd">31,500</td><td>= 220,500 ÷ 7（白皮书启动期）</td></tr>
-        <tr><td>执行系数（D58）</td><td class="num">50%</td><td>官方 DailyFactorFinalized（每日动态结算）</td></tr>
+        <tr><td>执行系数（<span id="p5FactorDay">D—</span>）</td><td class="num" id="p5FactorVal">—</td><td>官方 DailyFactorFinalized（每日动态结算）</td></tr>
         <tr><td>静态 / 动态分配</td><td class="num">50% / 50%</td><td>白皮书第八章</td></tr>
-        <tr><td>买算力日上限</td><td class="num">2,000,000 DAI</td><td>官方 DApp 当日额度（动态参数）</td></tr>
-        <tr><td>LGNS 销毁日上限</td><td class="num">200,000 LGNS</td><td>= 400,000 Power</td></tr>
+        <tr><td>买算力日上限</td><td class="num">2,000,000 DAI</td><td>官方 DApp 当日额度（快照参数）</td></tr>
+        <tr><td>LGNS 销毁日上限</td><td class="num">200,000 LGNS</td><td>= 400,000 Power（快照参数）</td></tr>
         <tr><td>激活费</td><td class="num rd">2.5%</td><td>白皮书第九章</td></tr>
         <tr><td>卖出费</td><td class="num rd">3.0%</td><td>白皮书第十章（基础费率，含保护费 ≤28%）</td></tr>
-        <tr><td>参考价</td><td class="num gd">874.22</td><td>官方实时参考价（pools API，2026-11-25）</td></tr>
-        <tr><td>全网活跃算力（快照）</td><td class="num cy">275,121,296</td><td>合约 activePower（03:05 UTC）</td></tr>
-        <tr><td>全网活跃算力（官方最新）</td><td class="num cy">305,722,454</td><td>官方 /api/v1/power（D58）</td></tr>
-        <tr><td>总供应</td><td class="num">209,998,257</td><td>合约 totalSupply（上限 210,000,000）</td></tr>
-        <tr><td>协议储备</td><td class="num">106,264,931</td><td>合约 DAI 余额（D57 结算时点）</td></tr>
-        <tr><td>主池</td><td class="num">36,584.5 AiLGNS / 3,195.6万 DAI</td><td>pair getReserves</td></tr>
-        <tr><td>涡轮 Turbine</td><td class="num">234,995 DAI</td><td>合约余额</td></tr>
-        <tr><td>手续费归集</td><td class="num">423,327 DAI</td><td>合约余额</td></tr>
-        <tr><td>累计买入 DAI</td><td class="num">101,342,662</td><td>110,313 笔 DAI Transfer</td></tr>
+        <tr><td>参考价（DAI/枚）</td><td class="num gd" id="p5Price">—</td><td id="p5PriceSrc">官方 overview</td></tr>
+        <tr><td>全网活跃算力</td><td class="num cy" id="p5Active">—</td><td id="p5ActiveSrc">官方 /api/v1/power</td></tr>
+        <tr><td>全网总算力</td><td class="num cy" id="p5TotalPower">—</td><td id="p5TotalPowerSrc">官方 /api/v1/power</td></tr>
+        <tr><td>总供应</td><td class="num" id="p5Supply">—</td><td>合约 totalSupply（上限 210,000,000）</td></tr>
+        <tr><td>协议储备（DAI）</td><td class="num" id="p5Reserve">—</td><td id="p5ReserveSrc">官方 overview reserve_dai_balance</td></tr>
+        <tr><td>主池</td><td class="num" id="p5MainPool">—</td><td>pair getReserves（实时）</td></tr>
+        <tr><td>涡轮 Turbine（DAI）</td><td class="num" id="p5Turbine">—</td><td>合约 DAI 余额（实时）</td></tr>
+        <tr><td>手续费归集（DAI）</td><td class="num" id="p5Fee">—</td><td>合约 DAI 余额（实时）</td></tr>
+        <tr><td>协议累计收入（DAI）</td><td class="num" id="p5Income">—</td><td id="p5IncomeSrc">官方 overview protocol_income_dai_cum</td></tr>
       </table>
     </div>
 
@@ -545,9 +758,9 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
       <table>
         <tr><th>项目</th><th>白皮书（设计）</th><th>链上 / 官方（实际）</th></tr>
         <tr><td>算力倍率</td><td>7.2 示例：1 DAI → 1 Power（1:1）</td><td>DAI ×2.5、LGNS ×2（治理参数）</td></tr>
-        <tr><td>执行系数</td><td>三层门控动态测算</td><td>每日动态结算：100% → 30%（D26–54 连续 29 天）→ 35% → 40% → 45%（D57）→ 50%（D58）</td></tr>
-        <tr><td>实际排放</td><td>Actual ≤ Cap</td><td>56 天仅 38,984.2（占配额 2.2%）</td></tr>
-        <tr><td>未释放预算</td><td>8.14：50% 转 DAO 储备 + 50% 转保险池</td><td>压制量 1,319,755.5 + 动态未分配 405,260</td></tr>
+        <tr><td>执行系数</td><td>三层门控动态测算</td><td id="p5FactorSeries">—</td></tr>
+        <tr><td>实际排放</td><td>Actual ≤ Cap</td><td id="p5ActualCum">—</td></tr>
+        <tr><td>未释放预算</td><td>8.14：50% 转 DAO 储备 + 50% 转保险池</td><td id="p5Unrel">—</td></tr>
         <tr><td>P 等级三区</td><td>三个独立区域</td><td>官方后台划分未公开，链上按最大 3 条直推线估算</td></tr>
         <tr><td>结算时点</td><td>00:00 SGT（UTC+8）每日结算</td><td>链上结算事件每日 16:00 UTC ✓</td></tr>
         <tr><td>Power 生命周期</td><td>Power ≠ 固定债务，到期退出</td><td>activePower ≠ recordedPower ✓</td></tr>
@@ -575,6 +788,8 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     </div>
   </div>
 
+  <div id="p5meta" style="font-size:13px;color:var(--dm);margin-top:10px">读取实时数据中…</div>
+
   <div class="card" style="margin-top:18px">
     <h2><span class="bar"></span>计算器用的公式</h2>
     <div class="formula">＜左螺旋 · 0.7% / 0.28% 模型＞
@@ -598,6 +813,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
     </div>
   </div>
 </section>
+
 
 <!-- ============ TAB 7 合约查询 ============ -->
 <section class="panel" id="p7">
@@ -827,130 +1043,25 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
 <!-- ============ TAB 13 卖出冲击 ============ -->
 <section class="panel" id="p13">
   <div class="card">
-    <h2><span class="bar"></span>卖出冲击 · AiLGNS 大额卖出对价格的影响</h2>
+    <h2><span class="bar"></span>卖出后官方价格（AiLGNS 卖出 → 主池价格）</h2>
     <div class="note i" style="margin-top:0">
-      Helix 的规则是 <b>「限买不限卖」</b>：买入端有硬性额度上限（当日买满就停），
-      卖出端<b>没有额度上限</b>，但有六层保护机制——大额卖出不会被一次性砸进市场，
-      而是被拆成「每日释放速度」，按市场真实承载能力分批、分池、限滑点执行。
+      输入要卖多少枚 AiLGNS，直接看<b>卖后官方价</b>。按主池 AiLGNS/DAI 实时储备计算（扣 AiLGNS 卖税 <b id="p13fee">3%</b> + 池子 0.3%）；官方 Router 的 AiLGNS→DAI 只走主池。
     </div>
-
-    <table>
-      <tr><th>方向</th><th>规则</th><th>说明</th></tr>
-      <tr><td><b>买入（限）</b></td><td>买算力日上限 2,000,000 DAI</td><td>当日额度用完即停，防止资金集中涌入</td></tr>
-      <tr><td><b>买入（限）</b></td><td>LGNS 销毁日上限 200,000 LGNS</td><td>= 400,000 Power</td></tr>
-      <tr><td><b>卖出（不限量）</b></td><td>无额度上限</td><td>随时可卖，但有下面六层保护</td></tr>
-    </table>
-
-    <h3 style="color:var(--rd)">① 卖出冲击计算器</h3>
-    <div class="note i">
-      输入你要卖的数量，直接出结果：<b>卖后币价变成多少、跌多少、到手多少</b>。币价与主池储备按<b>链上真实储备</b>实时折算
-      （公式含 3% 卖出费 + RocketSwap 池内 0.3% 费）。<br/>
-      多池分流按<b>链上报价侧储备折算的 DAI 深度</b>加权：报价侧不足（池子严重失衡）或算不出价格的池<b>自动不计入</b>——
-      对应白皮书"深度不足 / 价格异常的池降低甚至暂停路由"。
-    </div>
-    <div class="row2">
+    <div class="row2" style="margin-top:12px">
       <div class="field"><label>卖出数量（AiLGNS 枚）</label><div class="inp"><input id="p13qty" type="number" value="1000" min="0" step="10"/><span class="unit">枚</span></div></div>
-      <div class="field"><label>当前币价（DAI/枚，链上自动）</label><div class="inp"><input id="p13price" type="number" value="875.52" min="0.01" step="0.01"/></div></div>
+      <div class="field"><label>当前官方价（DAI/枚，链上）</label><div class="inp"><input id="p13price" type="text" readonly/></div></div>
     </div>
-    <div class="row2">
-      <div class="field"><label>卖出费率</label><div class="inp"><input id="p13fee" type="number" value="3" min="0" max="30" step="0.1"/><span class="unit">%</span></div></div>
-      <div class="field"><label>LSP 分批天数</label><div class="inp"><input id="p13days" type="number" value="7" min="1" max="365" step="1"/><span class="unit">天</span></div></div>
-    </div>
-    <div class="field"><label>额外净买盘（DAI/天，默认 0）<span class="tip">日常买盘已用于对冲日常排放，不会额外拉升你的卖价</span></label><div class="inp"><input id="p13buy" type="number" value="0" min="0" step="10000"/><span class="unit">DAI/天</span></div></div>
-    <div class="field"><label>多池分流 · 勾选参与路由的池子<span class="tip">已开放的先勾上；以后开放新池直接勾选即可（深度按链上储备自动重算）</span></label>
-      <div class="chips" id="p13pools" style="margin-top:4px">
-        <label class="chip on" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p0" data-pool="AILGNS_DAI_PAIR" checked disabled style="width:14px;height:14px;margin:0"/> 主池 AiLGNS/DAI</label>
-        <label class="chip on" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p1" data-pool="AILGNS_LGNS_PAIR" checked style="width:14px;height:14px;margin:0"/> AiLGNS/LGNS</label>
-        <label class="chip" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p2" data-pool="AILGNS_GLGNS_PAIR" checked style="width:14px;height:14px;margin:0"/> AiLGNS/gLGNS</label>
-        <label class="chip" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p3" data-pool="AILGNS_USDT_PAIR" style="width:14px;height:14px;margin:0"/> AiLGNS/USDT</label>
-        <label class="chip" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="p13p4" data-pool="AILGNS_A_PAIR" style="width:14px;height:14px;margin:0"/> AiLGNS/A</label>
-      </div>
-      <div style="overflow:auto;margin-top:8px"><table id="p13pooltbl" style="min-width:700px;font-size:17.5px"></table></div>
-      <div style="font-size:16px;color:var(--dm);margin-top:6px">
-        深度 = min(报价侧储备 × 报价币 DAI 价, AiLGNS 储备 × 主池价)；报价侧折算不足 AiLGNS 价值 50% 的池视为"无法承接卖出"，自动不计入。<br/>报价币价来源：<b>gLGNS = 链上 gLGNS/DAI 交易对（0x8c4E…9C58D）库存比实时折算</b>；LGNS 等用浏览器兑换率；其余用官方 TVL 反推。
-        卫星池卖出拿到的是对应代币（LGNS/gLGNS/USDT/A），换回 DAI 还需再跳一次（成本未计入，结果偏乐观）。
-      </div>
-    </div>
-    <div id="p13out" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px"></div>
-
-    <h3 style="color:var(--rd)">② 为什么是这个数？逐项拆解</h3>
-    <div class="note i" style="margin-bottom:8px">卖出 <b id="p13qlbl">1000</b> 枚时，每一层保护分别把冲击降了多少：</div>
-    <div id="p13why" class="note o">计算中…</div>
-<h3 style="color:var(--rd)">③ LSP：把「潜在卖压」拆成「每日释放速度」</h3>
-    <div class="note i">
-      <b>LSP（Liquidity Split Protocol，流动性拆分协议）</b>：按市场自然释放比例 r，自适应决定多少排放直接进 Turbine（对应真实买入），
-      多少进 LSP Vault（内部结算权益，不是自由可转的 AiLGNS）。<b>它控制的是"进入市场的速度"，不是你已获得的经济权益。</b>
-    </div>
-    <table>
-      <tr><th>市场自然释放比例 r</th><th class="num">r &lt; 10%</th><th class="num">10–20%</th><th class="num">20–30%</th><th class="num">30–40%</th><th class="num">40–50%</th><th class="num">&gt; 50%</th></tr>
-      <tr><td>LSP 拆分比例</td><td class="num pp">50%</td><td class="num">40%</td><td class="num">30%</td><td class="num">20%</td><td class="num">10%</td><td class="num">0%</td></tr>
-    </table>
-    <div style="font-size:17px;color:var(--mt);margin-top:8px">
-      市场承载能力越弱 → LSP 介入越多（卖得越慢）；市场自己就能消化 → LSP 退出（r &gt; 50% 时降为 0%）。
-      LSP 比例按每日结算周期确定，当日内锁定。
-    </div>
-
-    <h3 style="color:var(--rd)">④ 卖出执行：TWAP + 多池路由 + 滑点控制</h3>
-    <div class="grid" style="gap:14px">
-      <div class="note o" style="margin:0">
-        <b>时间加权（TWAP）</b><br/>
-        卖出需求按每日结算批次汇总后分散到不同时间段，不做一次性抛售。
-      </div>
-      <div class="note o" style="margin:0">
-        <b>小额分批 + 深度控制</b><br/>
-        按实时市场深度拆单；标准执行周期 24 小时，市场不足可延至 48 小时，未成交顺延下一批次。
-      </div>
-      <div class="note o" style="margin:0">
-        <b>多池动态路由</b><br/>
-        不集中在主池卖，按流动性/深度/成交量/滑点/风险分配：<br/>
-        AiLGNS/DAI 主池 · /LGNS · /gLGNS · /USDT · /A<br/>
-        <span style="color:var(--rd)"><b>注意：主池 AiLGNS/DAI 只开放交易，LP 搭池尚未开放（无 DAO 激励）；已开放 LP 的是 LGNS 池 + gLGNS 池；USDT / A 池尚未开放</b></span>
-      </div>
-      <div class="note o" style="margin:0">
-        <b>滑点控制</b><br/>
-        超过协议安全范围时降低、暂停或延后执行——可以延迟成交，但不为了完成时间目标制造集中卖压。
-      </div>
-    </div>
-
-    <h3 style="color:var(--rd)">⑤ 费用 + 双向对冲</h3>
-    <div class="grid" style="gap:14px">
-      <div class="note i" style="margin:0">
-        <b>费用</b>：LSP 释放同样承担 <b>2.5% 激活费 + 3% 卖出费</b>，
-        理论净结算约 <b>94.5%</b>（不含滑点与执行成本）。
-      </div>
-      <div class="note i" style="margin:0">
-        <b>Turbine 买盘对冲</b>：Turbine 激活的排放需要 <b>1:1 真实市场买入</b>，
-        与 LSP 卖出形成双向流量（ILB = Turbine买入 ÷ LSP卖出，ILB=1 时双向平衡）。
-      </div>
-    </div>
-
-    <h3 style="color:var(--rd)">⑥ 库存反馈：卖得掉不等于无压力</h3>
-    <div class="note w">
-      如果 LSP 库存持续堆积、结算时间延长、市场深度下降 → 协议会<b>反向收缩上游排放</b>
-      （收紧 Community Actual Emission，必要时可降至 0）。
-      所以真正要盯的不是"现在卖了多少"，而是"库存要几天才能消化完"。
-    </div>
-
-                            <h3 style="color:var(--rd)">⑦ 结论：为什么大额卖出不等于一次性砸盘</h3>
-    <div class="note o">
-      1. <b>卖出被拆成时间</b>：LSP 按每日批次 + TWAP 分批执行，一天只释放市场能承受的量；<br/>
-      2. <b>卖出被拆成池子</b>：五个官方池按深度动态路由，单池冲击被摊薄；<br/>
-      3. <b>买入端有对冲</b>：Turbine 激活排放需要 1:1 真实买入，与卖出流量形成双向对冲；<br/>
-      4. <b>滑点有刹车</b>：超过安全范围就降低/暂停/延后，不硬砸；<br/>
-      5. <b>压力有反馈</b>：库存堆积会反过来收紧上游排放，从源头减少新增卖压。
-    </div>
-    <div class="note w">
-      但要说清楚：保护机制控制的是<b>速度和路径</b>，不是"价格不会跌"。
-      若市场自然买盘长期不足，LSP 库存持续堆积，释放速度会变慢、周期拉长——<b>能卖，但可能卖得慢、卖得便宜</b>。
-    </div>
+    <div id="p13out" class="note i" style="margin-top:14px">读取链上主池数据中…</div>
+    <div style="font-size:13px;color:var(--dm);margin-top:8px"><span id="p13meta">—</span> <button class="mini" id="p13reload" style="margin-left:8px">⟳ 刷新</button></div>
   </div>
 </section>
+
 <!-- ============ TAB 14 右螺旋收益（DAO 激励 · LP 底池 · veAiLGNS 投票） ============ -->
 <section class="panel" id="p14">
   <div style="font-size:26px;font-weight:800;color:#E53935;text-align:center;margin:2px 0 16px;letter-spacing:2px">右螺旋收益请向下滑动 ↓</div>
   <div class="card" style="margin-bottom:18px">
     <h2><span class="bar"></span>右螺旋 = DAO 激励（LP 底池 + veAiLGNS 投票）</h2>
-    <div class="note i" style="margin-top:0">
+    <div class="note i" style="margin-top:0;display:none">
       右螺旋是 <b>DAO 引擎</b>：每日固定预算（现在约 <b id="rsBaseInline">4,038</b> 枚 AiLGNS），按各池<b>每日奖励率</b>（现在 LGNS 0.50%/天、gLGNS 0.52%/天，随 Gauge 投票/纪元调整）分给 <b>LP 提供者</b>；
       持有 <b>veAiLGNS</b> 每周投票，并按票数分 <b>投票手续费</b>（来自交易手续费的一部分）。
       左螺旋（个人算力 + 社区动态池）来自 Community 引擎（31,500/天），<b>两者完全独立</b>。
@@ -968,7 +1079,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
   <div class="grid">
     <div class="card">
       <h2 style="color:#E53935"><span class="bar"></span>① 搭 LP 底池 · 收益估算</h2>
-      <div class="note i" style="margin-top:0">只列出<b>已开放 LP 搭建</b>的池子（LGNS 池、gLGNS 池）。算法：每天 = 有效 LP 价值 × 每日奖励率 ÷ 币价（DAI/AiLGNS，官方 liquidity/airdrop 口径）；有效 LP 价值 = 2 × 投入 AiLGNS × 币价（DAI）。</div>
+      <div class="note i" style="margin-top:0;display:none">只列出<b>已开放 LP 搭建</b>的池子（LGNS 池、gLGNS 池）。算法：每天 = 有效 LP 价值 × 每日奖励率 ÷ 币价（DAI/AiLGNS，官方 liquidity/airdrop 口径）；有效 LP 价值 = 2 × 投入 AiLGNS × 币价（DAI）。</div>
       <div class="row2">
         <div class="field">
           <label>选择池子</label>
@@ -993,7 +1104,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
           <div class="inp"><input id="rsVeTotal" type="text" value="—" readonly/></div>
         </div>
       </div>
-      <div class="note i" style="margin-top:0">
+      <div class="note i" style="margin-top:0;display:none">
         票数请在官方 dApp「我的 veAiLGNS」查看（ve 权重与锁仓时长有关）。投票激励来自 Turbine 激活费和卖出手续费的一部分，按票数占比分。
       </div>
       <div id="rsVeOut" style="margin-top:12px"></div>
@@ -1087,7 +1198,7 @@ body.mobile-view [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-colu
   <a href="https://dixonwei.github.io/ailgns-monitor/" target="_blank" rel="noopener">阿郎老师的 AiLGNS 观测站</a>（链上直读，非官方）·
   <a href="https://awake-helix.gitbook.io/whitepaper-cn" target="_blank" rel="noopener">AWAKE HELIX 白皮书</a> ·
   <a href="https://browser.anubispace.org" target="_blank" rel="noopener">Anubis 区块浏览器</a><br/>
-  快照于区块 19,841,840（Day 57，2026-11-23 03:05 UTC）；官方 emission/power/overview/level API 数据核对于 2026-11-23。
+  页面优先实时读取官方 API / 链上 RPC；带「快照参数」的为 Day 57（2026-11-23，区块 19,841,840）核对值；实时数据以读取时刻为准。
 </footer>
 </div>
 
@@ -1265,15 +1376,8 @@ async function refreshTop(silent) {
     st.textContent = '刷新失败：' + ((e && e.message) ? e.message : '网络/跨域限制');
   }
 }if ($('btnTopRefresh')) $('btnTopRefresh').onclick = () => refreshTop(false);
-// 自动刷新：打开页面即拉一次；之后每 10 分钟一次；切回标签页时（超过 5 分钟）补拉
-let lastRefreshAt = 0;
-const origRefresh = refreshTop;
-refreshTop = async function (silent) { const r = await origRefresh(silent); lastRefreshAt = Date.now(); return r; };
+// 只在打开页面时刷新一次（之后手动点「⟳ 刷新实时数据」）；已删除定时/切标签页自动刷新
 setTimeout(() => { refreshTop(true); }, 300);
-setInterval(() => { if (!document.hidden) refreshTop(true); }, 10 * 60 * 1000);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && Date.now() - lastRefreshAt > 5 * 60 * 1000) refreshTop(true);
-});
 
 // ---------- 电脑版 / 手机竖屏版 切换 ----------
 function applyViewMode(mode) {
@@ -1299,6 +1403,7 @@ document.querySelectorAll('.tab').forEach(t => {
     if (t.dataset.p === 'p2') renderEmission();
     if (t.dataset.p === 'p3') calcLevel();
     if (t.dataset.p === 'p4') calcRoi();
+    if (t.dataset.p === 'p5') p5Refresh();
     if (t.dataset.p === 'p6' && $('r6Addr') && $('r6Addr').value.trim()) queryRight();
     if (t.dataset.p === 'p7') c7build();
     if (t.dataset.p === 'p9') c9build();
@@ -1310,6 +1415,135 @@ document.querySelectorAll('.tab').forEach(t => {
     if (t.dataset.p === 'p15') loadHealth();
   };
 });
+
+
+// ---------- 四板块分页面（左螺旋 / 右螺旋 / 交易与流动性 / 工具与查询）----------
+(function initSections() {
+  var nav = document.querySelector('.sidenav');
+  var secNav = $('secNav');
+  if (!nav || !secNav) return;
+  var secKeys = ['left', 'right', 'market', 'tools'];
+  var secEn = { left: 'LEFT HELIX', right: 'RIGHT HELIX', market: 'MARKET', tools: 'TOOLS' };
+  var groups = [], cur = null;
+  Array.prototype.forEach.call(nav.children, function (el) {
+    if (el.classList.contains('navg')) {
+      if (cur) groups.push(cur);
+      var sp = el.querySelector('span');
+      cur = { label: (sp ? sp.textContent : el.textContent).trim(), tabs: [], last: null };
+    } else if (el.classList.contains('tab') && cur) {
+      cur.tabs.push(el);
+    }
+  });
+  if (cur) groups.push(cur);
+  groups.forEach(function (g, i) { g.key = secKeys[i] || ('sec' + i); });
+  secNav.innerHTML = groups.map(function (g) {
+    return '<button class="secbtn" data-sec="' + g.key + '">' + g.label + '<small>' + (secEn[g.key] || '') + '</small></button>';
+  }).join('');
+  var btns = Array.prototype.slice.call(secNav.querySelectorAll('.secbtn'));
+  function groupOf(key) { return groups.filter(function (g) { return g.key === key; })[0] || groups[0]; }
+  function applySec(key, tabId) {
+    var g = groupOf(key);
+    btns.forEach(function (b) { b.classList.toggle('on', b.dataset.sec === g.key); });
+    groups.forEach(function (gg) {
+      var show = gg === g;
+      gg.tabs.forEach(function (t) { t.style.display = show ? '' : 'none'; });
+    });
+    var target = null;
+    if (tabId) target = g.tabs.filter(function (t) { return t.dataset.p === tabId; })[0] || null;
+    if (!target) target = (g.last && g.tabs.indexOf(g.last) >= 0 ? g.last : g.tabs[0]);
+    if (target) {
+      if (!target.classList.contains('on')) target.click();
+      g.last = target;
+    }
+    try { history.replaceState(null, '', '#' + g.key + (target ? '/' + target.dataset.p : '')); } catch (e) {}
+  }
+  btns.forEach(function (b) {
+    b.onclick = function () {
+      var key = b.dataset.sec;
+      if (location.hash === '#' + key) applySec(key, null);
+      else location.hash = '#' + key;
+    };
+  });
+  groups.forEach(function (g) {
+    g.tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        g.last = t;
+        try { history.replaceState(null, '', '#' + g.key + '/' + t.dataset.p); } catch (e) {}
+      });
+    });
+  });
+  function fromHash() {
+    var m = /^#([a-z]+)(?:\/([A-Za-z0-9]+))?/.exec(location.hash || '');
+    if (m && groups.some(function (g) { return g.key === m[1]; })) return { key: m[1], tab: m[2] || null };
+    var active = nav.querySelector('.tab.on');
+    var g = groups.filter(function (gg) { return active && gg.tabs.indexOf(active) >= 0; })[0] || groups[0];
+    return { key: g.key, tab: active ? active.dataset.p : null };
+  }
+  window.addEventListener('hashchange', function () { var s = fromHash(); applySec(s.key, s.tab); });
+  var init = fromHash();
+  applySec(init.key, init.tab);
+})();
+
+
+// ---------- 顶部四币行情条（LGNS-P / LGNS-A / gLGNS / AiLGNS）：链上池子储备实时取价 ----------
+(function initMktStrip() {
+  var secNav = $('secNav');
+  if (!secNav) return;
+  var POL = ['https://polygon-bor-rpc.publicnode.com', 'https://polygon.drpc.org'];
+  var ANB = ['https://rpc3.anubispace.org', 'https://rpc2.anubispace.org', 'https://rpc.anubispace.org'];
+  var TOK = [
+    { key: 'pol', label: 'LGNS-P', dot: '#ef4444', rpcs: POL, pair: '0x882df4B0fB50a229C3B4124EB18c759911485bFb', quoteIsToken0: true, quoteDec: 18, baseDec: 9, taxAddr: '0xeb51d9a39ad5eef215dc0bf39a8821ff804a0f01', taxFixed: null },
+    { key: 'anb', label: 'LGNS-A', dot: '#22c55e', rpcs: ANB, pair: '0x32A4586797E3f561F41C0F47CA57eD08D64f3dC0', quoteIsToken0: false, quoteDec: 18, baseDec: 9, taxFixed: 0.50 },
+    { key: 'glgns', label: 'gLGNS', dot: '#f59e0b', rpcs: ANB, pair: '0x8c4Ea5dAC01E2E8Fb67F50201Aa2e10A6949C58D', quoteIsToken0: true, quoteDec: 18, baseDec: 18, taxAddr: '0xf140a92C156e76F5A1d3D6f96284b250330F8F4c', taxFixed: null },
+    { key: 'ailgns', label: 'AiLGNS', dot: '#a855f7', rpcs: ANB, pair: '0x0a1Cce65d995C6C5100e6F5bA3c388Ef34CEcaf0', quoteIsToken0: false, quoteDec: 18, baseDec: 18, taxFixed: 0.03 }
+  ];
+  var box = document.createElement('div');
+  box.className = 'mktstrip';
+  box.id = 'mktStrip';
+  box.innerHTML = TOK.map(function (t) {
+    return '<div class="mk" data-k="' + t.key + '">' +
+      '<div class="mk-top"><span class="mk-dot" style="background:' + t.dot + '"></span><span style="color:' + t.dot + '">' + t.label + '</span></div>' +
+      '<div class="mk-px" data-px>—</div>' +
+      '</div>';
+  }).join('');
+  secNav.appendChild(box);
+  async function ethCall(rpcs, to, data) {
+    for (var i = 0; i < rpcs.length; i++) {
+      try {
+        var c = new AbortController();
+        var tid = setTimeout(function () { c.abort(); }, 9000);
+        var r = await fetch(rpcs[i], { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: c.signal, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: to, data: data }, 'latest'] }) });
+        clearTimeout(tid);
+        var j = await r.json();
+        if (j && j.result && j.result !== '0x') return j.result;
+      } catch (e) {}
+    }
+    return null;
+  }
+  function priceOf(t, hex) {
+    hex = (hex || '').replace(/^0x/, '');
+    if (hex.length < 128) return null;
+    var r0 = BigInt('0x' + hex.slice(0, 64)), r1 = BigInt('0x' + hex.slice(64, 128));
+    var q = t.quoteIsToken0 ? r0 : r1, b = t.quoteIsToken0 ? r1 : r0;
+    var quote = Number(q) / Math.pow(10, t.quoteDec), base = Number(b) / Math.pow(10, t.baseDec);
+    return base > 0 ? quote / base : null;
+  }
+  async function refresh() {
+    await Promise.all(TOK.map(async function (t) {
+      var el = box.querySelector('.mk[data-k="' + t.key + '"]');
+      if (!el) return;
+      try {
+        var hex = await ethCall(t.rpcs, t.pair, '0x0902f1ac');
+        var pq = hex ? priceOf(t, hex) : null;
+        el.querySelector('[data-px]').textContent = pq != null ? '$' + pq.toFixed(4) : '—';
+      } catch (e) {}
+    }));
+  }
+  window.loadMktStrip = refresh;
+  refresh();
+  var b = $('btnTopRefresh');
+  if (b) b.onclick = function () { refreshTop(false); refresh(); };
+})();
 
 // ---------- TAB1 左螺旋收益（0.7% / 0.28% 模型）----------
 // 实测基准：26,300 DAI → 65,750 Power；首日 0.21098 枚 ≈ 183.8 DAI（本金 0.7%）；算力 −183.73（0.2795%）
@@ -1441,6 +1675,7 @@ function drawSettleChartLive(days) {
   for (let i = 0; i < H.length; i += step) {
     ticks += '<text x="' + x(i) + '" y="' + (PT + ih + 22) + '" text-anchor="middle" fill="#A79BC4" font-size="12">D' + H[i].day + '</text>';
   }
+  if ((H.length - 1) % step !== 0) ticks += '<text x="' + x(H.length - 1) + '" y="' + (PT + ih + 22) + '" text-anchor="end" fill="#A79BC4" font-size="12">D' + H[H.length - 1].day + '</text>';
   el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + HT + '" class="chart"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9534F" stop-opacity=".30"/><stop offset="1" stop-color="#D9534F" stop-opacity="0"/></linearGradient></defs>' +
     grid +
     '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y(31500) + '" y2="' + y(31500) + '" stroke="#C08A00" stroke-width="1.5" stroke-dasharray="6 4" opacity=".85"/>' +
@@ -2464,24 +2699,104 @@ if ($('c11v')) $('c11v').addEventListener('input', c11calc);
 if ($('c11n')) $('c11n').addEventListener('change', c11calc);
 if ($('c11h')) $('c11h').addEventListener('input', c11hex);
 
-// —— ⑬ 卖出冲击（链上储备 + 报价侧深度 + 多池勾选 + 六层拆解） ——
-const P13_PAIRS = [
-  { key: 'AILGNS_DAI_PAIR', pair: '0x0a1Cce65d995C6C5100e6F5bA3c388Ef34CEcaf0', quote: 'DAI' },
-  { key: 'AILGNS_LGNS_PAIR', pair: '0xc5029d6e80D2FDCE321B2b51010E9Ce3b1eDf1a2', quote: 'LGNS' },
-  { key: 'AILGNS_GLGNS_PAIR', pair: '0xbfAaE809C1803eC4ae73A506309b3036c48D65A8', quote: 'GLGNS' },
-  { key: 'AILGNS_USDT_PAIR', pair: '0x8A36A456E95Cd55eA8cbd79CcC798fd1f716db68', quote: 'USDT' },
-  { key: 'AILGNS_A_PAIR', pair: '0x39BA6313F3C59CaC5611b8CF308D084551E9D60F', quote: 'A' }
-];
-const P13_AILGNS = '0x256Edb652db43E721EC6A12B6b51b6967D3bb8cB';
-const P13_QTOK = {
-  DAI: '0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14',
-  LGNS: '0x4D1D808a081FdAc440703b3765FC61f8028C06B8',
-  GLGNS: '0xf140a92C156e76F5A1d3D6f96284b250330F8F4c',
-  USDT: '0xDfb6a28BC6DC51fed17c27C880F2c66cDd040A3e',
-  A: '0xA921267c56B3a57696d6Fd7949c9FaD0A8E0c177'
-};
-const P13_QDEC = { DAI: 18, LGNS: 9, GLGNS: 18, USDT: 6, A: 18 };
-const P13_QPRICE = { DAI: 1, USDT: 1, LGNS: 0.1236, GLGNS: 0, A: 0 };   // 报价币 → DAI 价（0 = 无法估价）
+// —— ⑤ 参数与来源：动态数值实时刷新 ——
+async function p5Refresh() {
+  const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+  const meta = $('p5meta');
+  if (meta) meta.textContent = '读取实时数据中…';
+  const getj = function (p) {
+    try { return fetch(API + p, { signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    catch (e) { return Promise.resolve(null); }
+  };
+  const res = await Promise.all([getj('overview'), getj('power'), getj('emission')]);
+  const ov = res[0], pw = res[1], em = res[2];
+  let ok = false;
+  if (ov && ov.latest) {
+    ok = true;
+    const L = ov.latest;
+    set('p5Price', fmt(Number(L.price), 2));
+    set('p5PriceSrc', '官方 overview（D' + L.day + '）');
+    set('p5Reserve', fmt(Number(L.reserve_dai_balance), 0));
+    set('p5ReserveSrc', '官方 overview reserve_dai_balance（D' + L.day + '）');
+    set('p5Income', fmt(Number(L.protocol_income_dai_cum), 0));
+    set('p5IncomeSrc', '官方 overview protocol_income_dai_cum（D' + L.day + ' 累计）');
+  }
+  if (pw) {
+    ok = true;
+    set('p5Active', fmt(Number(pw.totalActivePower), 0));
+    set('p5ActiveSrc', '官方 /api/v1/power（D' + pw.day + '）');
+    set('p5TotalPower', fmt(Number(pw.totalPower), 0));
+    set('p5TotalPowerSrc', '官方 /api/v1/power（D' + pw.day + '）');
+  }
+  if (em && em.factor) {
+    ok = true;
+    set('p5FactorDay', 'D' + em.factor.day);
+    set('p5FactorVal', (Number(em.factor.factorBps) / 100).toFixed(1) + '%');
+    const rd = em.recentDays || [];
+    const tail = rd.slice(-8).map(function (d) { return 'D' + d.day + '=' + (Number(d.factorBps) / 100).toFixed(0) + '%'; }).join(' → ');
+    if (tail) set('p5FactorSeries', '每日动态结算（最近 ' + Math.min(8, rd.length) + ' 天）：' + tail);
+  }
+  if (em && em.community) {
+    ok = true;
+    const c = em.community;
+    const settledDay = ov && ov.latest ? Number(ov.latest.day) : (em.clock && em.clock.currentDay ? em.clock.currentDay - 1 : null);
+    const base = Number(c.budgetToday) || 31500;
+    const rel = Number(c.releasedCum) || 0;
+    const sup = Number(c.suppressedCum) || 0;
+    if (settledDay) {
+      const quota = base * settledDay;
+      const dyn = quota - rel - sup;
+      set('p5ActualCum', 'D1–D' + settledDay + '：' + fmt(rel, 1) + ' 枚（占配额 ' + (quota > 0 ? (rel / quota * 100).toFixed(2) : '0') + '%）');
+      set('p5Unrel', '压制量 ' + fmt(sup, 1) + ' + 动态未分配 ' + fmt(dyn, 1));
+    }
+  }
+  // 链上：总供应 / 主池储备 / 涡轮与手续费归集 DAI 余额
+  try {
+    const RPCS = ['https://rpc3.anubispace.org', 'https://rpc2.anubispace.org', 'https://rpc.anubispace.org', 'https://browser.anubispace.org/api/eth-rpc'];
+    const pad = function (h) { return h.replace(/^0x/, '').toLowerCase().padStart(64, '0'); };
+    const AILGNS = '0x256EdB652db43E721EC6A12B6b51b6967D3bb8cB';
+    const DAI = '0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14';
+    const MAIN = '0x0a1Cce65d995C6C5100e6F5bA3c388Ef34CEcaf0';
+    const TURBINE = '0xE884A336550a4482Ca6A17A3F93aa30Ed4eD9BaD';
+    const FEE = '0x7088e192b9b7f41A07bB3f79378e13454D8a80D5';
+    const items = [
+      { to: AILGNS, data: '0x18160ddd' },                                    // totalSupply()
+      { to: MAIN, data: '0x0902f1ac' },                                      // getReserves()
+      { to: DAI, data: '0x70a08231' + pad(TURBINE) },                        // balanceOf(turbine)
+      { to: DAI, data: '0x70a08231' + pad(FEE) }                             // balanceOf(feeCollector)
+    ];
+    const body = items.map(function (c, i) { return { jsonrpc: '2.0', id: i + 1, method: 'eth_call', params: [{ to: c.to, data: c.data }, 'latest'] }; });
+    let out = null;
+    for (const u of RPCS) {
+      try {
+        const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
+        const j = await r.json();
+        if (Array.isArray(j)) {
+          const map = {};
+          j.forEach(function (x) { if (x && x.id) map[x.id] = x.result || null; });
+          out = items.map(function (_, i) { return map[i + 1] !== undefined ? map[i + 1] : null; });
+          break;
+        }
+      } catch (e) {}
+    }
+    if (out) {
+      ok = true;
+      if (out[0]) set('p5Supply', fmt(Number(BigInt(out[0])) / 1e18, 0));
+      if (out[1]) {
+        const h = out[1].replace(/^0x/, '');
+        const A = Number(BigInt('0x' + h.slice(0, 64))) / 1e18, D = Number(BigInt('0x' + h.slice(64, 128))) / 1e18;
+        set('p5MainPool', fmt(A, 1) + ' AiLGNS / ' + (D / 10000).toFixed(1) + '万 DAI');
+      }
+      if (out[2]) set('p5Turbine', fmt(Number(BigInt(out[2])) / 1e18, 0));
+      if (out[3]) set('p5Fee', fmt(Number(BigInt(out[3])) / 1e18, 0));
+    }
+  } catch (e) {}
+  if (meta) meta.textContent = ok ? ('数据更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '（官方 API + 链上 RPC 实时）；「快照参数」为固定核对值') : '实时数据读取失败，稍后重试';
+}
+
+if ($('p5') && $('p5').classList.contains('on')) setTimeout(function () { p5Refresh(); }, 60);
+
+// —— ⑬ 卖出冲击（极简：卖出后主池官方价） ——
 const P13_POOL_LABELS = {
   AILGNS_DAI_PAIR: '主池 AiLGNS/DAI',
   AILGNS_LGNS_PAIR: 'AiLGNS/LGNS',
@@ -2489,181 +2804,90 @@ const P13_POOL_LABELS = {
   AILGNS_USDT_PAIR: 'AiLGNS/USDT',
   AILGNS_A_PAIR: 'AiLGNS/A'
 };
-let P13A = 37219, P13D = 32585898;
-let P13POOL = {};   // { key: { A, Q, V, implied } }
-function p13poolState() {
-  const main = P13POOL['AILGNS_DAI_PAIR'] || {};
-  const mainP = main.A > 0 ? (main.V / main.A) : Math.max(1e-6, num('p13price'));
-  const rows = [];
-  document.querySelectorAll('#p13pools input[data-pool]').forEach(cb => {
-    const key = cb.dataset.pool;
-    const rec = P13POOL[key] || {};
-    const A = rec.A || 0, V = rec.V || 0;
-    const implied = A > 0 ? V / A : 0;
-    let st, ok = false, depth = 0;
-    if (key === 'AILGNS_DAI_PAIR') { ok = true; depth = V; st = '计入（主池）'; }
-    else if (!A || A <= 0 || !rec.Q || rec.Q <= 0) { st = '报价侧为空 · 不计入'; }
-    else if (!V || V <= 0) { st = '报价币无法估价 · 不计入'; }
-    else if (implied > 0 && Math.abs(implied / mainP - 1) > 0.30) { st = '严重失衡 · 不计入'; }
-    else if (V < A * mainP * 0.5) { st = '报价侧不足 · 不计入'; }
-    else if (!cb.checked) { st = '未勾选'; }
-    else { ok = true; depth = Math.min(V, A * mainP); st = '计入'; }
-    rows.push({ key: key, label: P13_POOL_LABELS[key] || key, A: A, V: V, P: rec.Q || 0, qp: rec.qp || 0, qpSrc: rec.qpSrc || '', implied: implied, st: st, ok: ok, depth: depth });
-  });
-  const mainOn = rows.find(r => r.key === 'AILGNS_DAI_PAIR');
-  const mainDepth = mainOn && mainOn.V > 0 ? mainOn.V : (mainP * P13A);
-  let sumDepth = 0;
-  rows.forEach(r => { if (r.ok) sumDepth += r.depth; });
-  return { rows: rows, scale: (mainDepth > 0 && sumDepth > 0) ? sumDepth / mainDepth : 1 };
-}
-function p13poolTable(st) {
-  const t = $('p13pooltbl');
-  if (!t) return;
-  t.innerHTML = '<tr><th>池子</th><th class="num">AiLGNS 储备</th><th class="num">报价币价(DAI)</th><th class="num">报价侧(DAI 折算)</th><th class="num">反推价</th><th>状态</th></tr>' +
-    st.rows.map(r => '<tr><td>' + r.label + '</td><td class="num">' + (r.A ? fmt(r.A, 0) : '—') + '</td><td class="num">' + (r.qp ? (r.qp >= 10 ? fmt(r.qp, 2) : fmt(r.qp, 4)) : '—') + '</td><td class="num">' + (r.V ? fmt(r.V, 0) : '—') + '</td><td class="num">' + (r.implied ? r.implied.toFixed(2) : '—') + '</td><td class="' + (r.ok ? 'gn' : 'dm') + '">' + r.st + '</td></tr>').join('') +
-    '<tr><td><b>有效深度合计</b></td><td></td><td></td><td class="num"><b>' + fmt(st.rows.filter(r => r.ok).reduce((s, r) => s + r.depth, 0), 0) + '</b></td><td></td><td class="gn"><b>×' + st.scale.toFixed(2) + ' 主池</b></td></tr>';
-}
-function p13calc() {
-  const qty = Math.max(0, num('p13qty'));
-  const price = Math.max(1e-6, num('p13price'));
-  const fee = Math.min(30, Math.max(0, num('p13fee'))) / 100;
-  const n = Math.max(1, Math.round(num('p13days')));
-  const B = Math.max(0, num('p13buy'));
-  const A0 = P13A, D0 = price * A0;
-  const st = p13poolState();
-  const scale = st.scale;
-  p13poolTable(st);
-  const sell = (a, d, amt) => { const dx = amt * (1 - fee) * 0.997; const got = d * dx / (a + dx); return { A: a + dx, D: d - got, got: got }; };
-  const buy = (a, d, dy) => { if (dy <= 0) return { A: a, D: d }; const ai = a * dy / (d + dy); return { A: a - ai, D: d + dy }; };
+(function () {
+  const S = {
+    RPCS: ['https://rpc3.anubispace.org', 'https://rpc2.anubispace.org', 'https://rpc.anubispace.org', 'https://browser.anubispace.org/api/eth-rpc'],
+    AILGNS: '0x256EdB652db43E721EC6A12B6b51b6967D3bb8cB',
+    MAIN: '0x0a1Cce65d995C6C5100e6F5bA3c388Ef34CEcaf0',
+    SEL: { reserves: '0x0902f1ac', totalSellFee: '0xfd6d5ad8', dynamicFee: '0xfe023865' }
+  };
+  const st = { A: 0, D: 0, price: 0, fee: 300, dyn: 0, ts: null, loaded: false };
+  window.P13 = { reload: null };
 
-  const r1 = sell(A0, D0, qty);
-  const p1 = r1.D / r1.A, chg1 = (p1 / price - 1) * 100;
-  let A2 = A0 * scale, D2 = D0 * scale, got2 = 0;
-  for (let i = 0; i < n; i++) {
-    const r = sell(A2, D2, qty / n); got2 += r.got; A2 = r.A; D2 = r.D;
-    const b = buy(A2, D2, B); A2 = b.A; D2 = b.D;
-  }
-  const p2 = D2 / A2, chg2 = (p2 / price - 1) * 100;
-  const rd = sell(A0, D0, qty / n);
-  const chgDay = (rd.D / rd.A / price - 1) * 100;
-
-  const kv = (k, v, cls) => '<div class="kv" style="border:0;padding:5px 0"><span class="k">' + k + '</span><span class="v ' + (cls || '') + '">' + v + '</span></div>';
-  const card = (title, sub, big, rowsHtml, extra) =>
-    '<div class="card hl" style="box-shadow:none;margin:0;padding:18px 20px">' +
-    '<div style="font-size:17px;color:var(--mt);font-weight:700">' + title + '</div>' +
-    '<div class="big" style="font-size:34px;margin:4px 0">' + big + '</div>' +
-    '<div style="font-size:16px;color:var(--dm);margin-bottom:6px">' + sub + '</div>' +
-    rowsHtml + '<div style="font-size:16px;color:var(--dm);margin-top:6px">' + extra + '</div></div>';
-
-  if ($('p13out')) $('p13out').innerHTML =
-    card('直接砸进主池（理论最坏）', '一次性全卖 · 只走主池',
-      p1.toFixed(2),
-      kv('价格变化', (chg1 >= 0 ? '+' : '') + chg1.toFixed(2) + '%', chg1 < 0 ? 'rd' : 'gn') +
-      kv('到手 DAI', fmt(r1.got, 0)),
-      '名义价值 ' + fmt(qty * price, 0) + ' DAI') +
-    card('LSP 分批释放（' + n + ' 天 · 深度 ×' + scale.toFixed(2) + '）', '每天只卖 ' + fmt(qty / n, 2) + ' 枚',
-      p2.toFixed(2),
-      kv('单日冲击（第一批）', (chgDay >= 0 ? '+' : '') + chgDay.toFixed(2) + '%', chgDay < 0 ? 'rd' : 'gn') +
-      kv('累计价格变化', (chg2 >= 0 ? '+' : '') + chg2.toFixed(2) + '%', chg2 < 0 ? 'rd' : 'gn') +
-      kv('到手 DAI', fmt(got2, 0)),
-      B > 0 ? '含额外净买盘 ' + fmt(B, 0) + ' DAI/天' : '净买盘 0：分批不改变总冲击（AMM 路径无关），但避免一次性砸盘、给滑点刹车留时间');
-  if ($('p13qlbl')) $('p13qlbl').textContent = fmt(qty, 0);
-
-  const used = st.rows.filter(r => r.ok);
-  const dxFee = qty * (1 - fee) * 0.997;
-  const noFee = Math.pow(A0 / (A0 + qty * 0.997), 2);
-  const feeImp = Math.pow(A0 / (A0 + dxFee), 2);
-  const poolImp = Math.pow(A0 / (A0 + dxFee / scale), 2);
-  const dayImp = Math.pow(A0 / (A0 + (qty / n) * (1 - fee) * 0.997), 2) - 1;
-  if ($('p13why')) $('p13why').innerHTML =
-    '<div style="line-height:2.15">' +
-    '1️⃣ <b>卖出费 ' + (fee * 100).toFixed(1) + '%</b>：进池的只有 <b>' + fmt(dxFee, 2) + '</b> 枚（不是 ' + fmt(qty, 2) + ' 枚），冲击从 ' + ((noFee - 1) * 100).toFixed(2) + '% 降到 <b>' + ((feeImp - 1) * 100).toFixed(2) + '%</b>；<br/>' +
-    '2️⃣ <b>主池深度</b>：主池 ' + fmt(A0, 0) + ' 枚 ↔ ' + fmt(D0, 0) + ' DAI，卖 ' + fmt(qty, 0) + ' 枚 = 池子的 ' + (qty / A0 * 100).toFixed(2) + '%，恒定乘积滑点 <b>' + ((feeImp - 1) * 100).toFixed(2) + '%</b>；<br/>' +
-    '3️⃣ <b>多池分流（有效 ' + used.length + ' 池，深度 ×' + scale.toFixed(2) + '）</b>：' + (used.map(r => r.label).join(' + ') || '无') + ' → 冲击从 ' + ((feeImp - 1) * 100).toFixed(2) + '% 降到 <b>' + ((poolImp - 1) * 100).toFixed(2) + '%</b>；<br/>' +
-    '4️⃣ <b>LSP 分批</b>：分 ' + n + ' 天卖，单日只卖 <b>' + fmt(qty / n, 2) + '</b> 枚，单日冲击仅 <b>' + (dayImp * 100).toFixed(2) + '%</b>；<br/>' +
-    '5️⃣ <b>日常买盘对冲</b>：每天约 40 万 DAI 的 Turbine/自然买盘主要用于对冲日常排放卖压，不会额外拉升你的卖价（想要乐观情形可在上面填额外净买盘）；<br/>' +
-    '6️⃣ <b>滑点刹车</b>：超过协议安全范围就降低/暂停/延后（可延至 48 小时、未成交顺延）——大单<b>不会被一次性成交</b>，而是被拆到很多天。' +
-    '</div>' +
-    '<div style="margin-top:8px;font-size:17.5px">结论：卖 <b>' + fmt(qty, 0) + '</b> 枚，一次性砸主池是 <b>' + chg1.toFixed(2) + '%</b>；分批后单日只有 <b>' + (dayImp * 100).toFixed(2) + '%</b>，累计 ' + n + ' 天后总冲击 <b>' + (chg2 >= 0 ? '+' : '') + chg2.toFixed(2) + '%</b>。</div>';
-}
-const GLGNS_DAI_PAIR = '0x8c4Ea5dAC01E2E8Fb67F50201Aa2e10A6949C58D';
-async function loadP13Data() {
-  const tasks = P13_PAIRS.map(async p => {
-    let A = 0, Q = 0, exRate = 0;
-    try {
-      const r = await fetch('https://browser.anubispace.org/api/v2/addresses/' + p.pair + '/token-balances');
-      if (!r.ok) return null;
-      const arr = await r.json();
-      const qdec = P13_QDEC[p.quote];
-      arr.forEach(x => {
-        const tok = ((x.token && x.token.address_hash) || '').toLowerCase();
-        const raw = Number(x.value);
-        if (!isFinite(raw) || raw <= 0) return;
-        if (tok === P13_AILGNS.toLowerCase()) A = raw / 1e18;
-        else if (tok === P13_QTOK[p.quote].toLowerCase()) {
-          Q = raw / Math.pow(10, qdec);
-          exRate = Number(x.token && x.token.exchange_rate) || 0;
+  const units = (bi, dec) => Number(bi) / Math.pow(10, dec);
+  const fmtN = (v, d) => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 0 : d });
+  async function rpcBatch(items) {
+    const body = items.map((c, i) => ({ jsonrpc: '2.0', id: i + 1, method: 'eth_call', params: [{ to: c.to, data: c.data }, 'latest'] }));
+    for (const u of S.RPCS) {
+      try {
+        const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(12000) });
+        const j = await r.json();
+        if (Array.isArray(j)) {
+          const map = {};
+          j.forEach(x => { if (x && x.id) map[x.id] = x.result || null; });
+          return items.map((_, i) => (map[i + 1] !== undefined ? map[i + 1] : null));
         }
-      });
-    } catch (e) { return null; }
-    return { key: p.key, A: A, Q: Q, quote: p.quote, exRate: exRate };
-  });
-  const pairTask = fetch('https://browser.anubispace.org/api/v2/addresses/' + GLGNS_DAI_PAIR + '/token-balances')
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (arr) {
-      let dai = 0, gl = 0;
-      (arr || []).forEach(function (x) {
-        const tok = ((x.token && x.token.address_hash) || '').toLowerCase();
-        const raw = Number(x.value);
-        if (!isFinite(raw) || raw <= 0) return;
-        if (tok === P13_QTOK.DAI.toLowerCase()) dai = raw / 1e18;
-        else if (tok === P13_QTOK.GLGNS.toLowerCase()) gl = raw / 1e18;
-      });
-      return (gl > 0 && dai > 0) ? dai / gl : 0;
-    }).catch(function () { return 0; });
-  const all = await Promise.all(tasks.concat([pairTask]));
-  const glgnsPairPrice = all.pop() || 0;
-  let pools = [];
-  try { const pd = await fetch(API + 'pools').then(r => r.json()); pools = pd.pools || []; } catch (e) {}
-  const tvlByKey = {}, statusByKey = {};
-  pools.forEach(function (p) { tvlByKey[p.key] = Number(p.tvlUsd) || 0; statusByKey[p.key] = Number(p.status); });
-  P13POOL = {};
-  all.forEach(function (r) { if (!r) return; P13POOL[r.key] = { A: r.A, Q: r.Q, quote: r.quote, exRate: r.exRate, V: 0, qp: 0, qpSrc: '', tvl: tvlByKey[r.key] || 0, status: statusByKey[r.key] }; });
-  const mainRec = P13POOL['AILGNS_DAI_PAIR'];
-  const mainPrice = (mainRec && mainRec.A > 0 && mainRec.Q > 0) ? (mainRec.Q / mainRec.A) : 0;
-  Object.keys(P13POOL).forEach(function (k) {
-    const rec = P13POOL[k];
-    if (!rec || !(rec.Q > 0)) return;
-    let qp = 0, src = '';
-    if (rec.quote === 'DAI') { qp = 1; src = 'DAI'; }
-    else if (rec.quote === 'GLGNS' && glgnsPairPrice > 0) { qp = glgnsPairPrice; src = '链上 gLGNS/DAI 对'; }
-    else if (rec.exRate > 0) { qp = rec.exRate; src = '浏览器兑换率'; }
-    else if (rec.tvl > 0 && mainPrice > 0) { qp = (rec.tvl - rec.A * mainPrice) / rec.Q; src = '官方TVL反推'; }
-    if (!(qp > 0) || !isFinite(qp)) { qp = P13_QPRICE[rec.quote] || 0; src = '内置价'; }
-    rec.qp = qp; rec.qpSrc = src;
-    rec.V = rec.Q * qp;
-  });
-  const mainBase = P13POOL['AILGNS_DAI_PAIR'];
-  if (mainBase && mainBase.A > 0 && mainBase.V > 0) {
-    P13A = mainBase.A; P13D = mainBase.V;
-    if ($('p13price')) $('p13price').value = (mainBase.V / mainBase.A).toFixed(2);
-  } else {
-    const main = pools.find(function (p) { return p.key === 'AILGNS_DAI_PAIR'; });
-    if (main && main.price && main.tvlUsd) {
-      P13A = Number(main.tvlUsd) / 2 / Number(main.price);
-      P13D = Number(main.tvlUsd) / 2;
-      if ($('p13price')) $('p13price').value = Number(main.price).toFixed(2);
+      } catch (e) {}
     }
-    P13POOL['AILGNS_DAI_PAIR'] = { A: P13A, Q: P13D, V: P13D, quote: 'DAI', qp: 1, qpSrc: 'DAI', tvl: P13D * 2, status: 0 };
+    return null;
   }
-  P13_PAIRS.forEach(function (p) {
-    if (p.key === 'AILGNS_DAI_PAIR') return;
-    const cb = document.querySelector('#p13pools input[data-pool="' + p.key + '"]');
-    if (!cb) return;
-    const st = statusByKey[p.key];
-    if (st != null) cb.checked = (st === 1);
-  });
-}// ---------- ④ P 等级页：按地址查区线（尾号 / 进一级 / 退一级） ----------
+  async function p13Load() {
+    const out = $('p13out');
+    if (out) out.innerHTML = '读取链上主池数据中…';
+    const res = await rpcBatch([
+      { to: S.MAIN, data: S.SEL.reserves },
+      { to: S.AILGNS, data: S.SEL.totalSellFee },
+      { to: S.AILGNS, data: S.SEL.dynamicFee }
+    ]);
+    if (!res || !res[0]) { if (out) out.innerHTML = '<div class="note w">链上数据读取失败，点「⟳ 刷新」重试</div>'; return; }
+    const h = res[0].replace(/^0x/, '');
+    if (h.length < 128) { if (out) out.innerHTML = '<div class="note w">主池储备读取异常</div>'; return; }
+    st.A = units(BigInt('0x' + h.slice(0, 64)), 18);
+    st.D = units(BigInt('0x' + h.slice(64, 128)), 18);
+    st.price = st.A > 0 ? st.D / st.A : 0;
+    st.fee = res[1] ? Number(BigInt(res[1])) : 300;
+    st.dyn = res[2] ? Number(BigInt(res[2])) : 0;
+    st.ts = new Date();
+    st.loaded = true;
+    if ($('p13fee')) $('p13fee').textContent = (st.fee / 100).toFixed(st.fee % 100 === 0 ? 0 : 1) + '%';
+    if ($('p13meta')) $('p13meta').textContent = '数据 ' + st.ts.toLocaleTimeString('zh-CN', { hour12: false });
+    p13calc();
+  }
+  function p13calc() {
+    if (!st.loaded) return;
+    const outEl = $('p13out');
+    if (!outEl) return;
+    const qty = Math.max(0, num('p13qty'));
+    if ($('p13price')) $('p13price').value = fmtN(st.price, 2) + ' DAI';
+    const fee = st.fee / 10000;
+    const A = st.A, D = st.D, mid = st.price;
+    const dx = qty * (1 - fee) * 0.997;
+    const got = D * dx / (A + dx);
+    const A2 = A + dx, D2 = D - got;
+    const p2 = A2 > 0 ? D2 / A2 : 0;
+    const chg = mid > 0 ? (p2 / mid - 1) * 100 : 0;
+    outEl.innerHTML =
+      '<div style="font-size:15px;color:var(--mt)">卖 ' + fmtN(qty, 2) + ' 枚 AiLGNS 后，官方价变成</div>' +
+      '<div class="big" style="font-size:42px;margin:4px 0 2px">' + fmtN(p2, 2) + ' <span style="font-size:16px;color:var(--mt)">DAI/枚</span></div>' +
+      '<div class="kv"><span class="k">当前官方价</span><span class="v">' + fmtN(mid, 2) + ' DAI/枚</span></div>' +
+      '<div class="kv"><span class="k">跌幅</span><span class="v ' + (chg < 0 ? 'rd' : 'gn') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span></div>' +
+      '<div class="kv"><span class="k">到手 DAI</span><span class="v">' + fmtN(got, 2) + ' DAI</span></div>' +
+      '<div class="kv" style="border:0"><span class="k">成交均价</span><span class="v">' + (qty > 0 ? fmtN(got / qty, 2) : '—') + ' DAI/枚</span></div>' +
+      '<div class="note i" style="margin-top:8px;font-size:13px;line-height:1.8"><b>为什么是这个价：</b>卖出后池子里的 AiLGNS 变多、DAI 变少，价格就下来了。<br/>' +
+      'AiLGNS：' + fmtN(A, 2) + ' + ' + fmtN(dx, 2) + '（有效输入）= <b>' + fmtN(A2, 2) + ' 枚</b><br/>' +
+      'DAI：' + fmtN(D, 2) + ' − ' + fmtN(got, 2) + '（到手）= <b>' + fmtN(D2, 2) + ' DAI</b><br/>' +
+      '卖后价 = ' + fmtN(D2, 2) + ' ÷ ' + fmtN(A2, 2) + ' = <b>' + fmtN(p2, 2) + ' DAI/枚</b>' +
+      '（事前已扣 ' + (fee * 100).toFixed(2) + '% 卖税 + 池子 0.3%，有效输入 ' + fmtN(dx, 2) + ' 枚）</div>';
+    if ($('p13meta')) $('p13meta').textContent = '按主池实时储备：进池 = 数量×' + (1 - fee).toFixed(2) + '，AMM 输入×0.997；数据 ' + (st.ts ? st.ts.toLocaleTimeString('zh-CN', { hour12: false }) : '—');
+  }
+  window.P13.reload = p13Load;
+  if ($('p13qty')) $('p13qty').addEventListener('input', p13calc);
+  if ($('p13reload')) $('p13reload').onclick = function () { p13Load(); };
+  if ($('p13') && $('p13').classList.contains('on')) p13Load();
+})();
+async function p13init() { if (window.P13 && window.P13.reload) await window.P13.reload(); }
+
+// ---------- ④ P 等级页：按地址查区线（尾号 / 进一级 / 退一级） ----------
 // 速度优化：① 所有请求并行（节点 level/community/overview/链上直推 + 全部直推线 level 一次并发）
 //          ② 结果 & 链上直推/本号存入写入 localStorage：再查同一地址 / 点进下级 / 后退 = 本地秒开（后台静默刷新）
 //          ③ 渲染后自动预取前 3 条大线，点击「进一级」也秒开
@@ -2908,7 +3132,7 @@ function p3Render() {
   const ballVals = picks.map(ballVal);
   const restLines = d.restLines || lines.filter(function (l) { return topLines.indexOf(l) < 0; });
   const sizeList = [272, 240, 208];
-  const grad = ['linear-gradient(135deg,#6D4AFF,#A78BFA)', 'linear-gradient(135deg,#8B5CF6,#C084FC)', 'linear-gradient(135deg,#A855F7,#D8B4FE)'];
+  const grad = ['linear-gradient(135deg,#0F4CC4,#3B82F6)', 'linear-gradient(135deg,#1558D6,#4B90FF)', 'linear-gradient(135deg,#1A63E9,#5AA0FF)'];
   let html = '';
   html += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">';
   if (P3_STACK.length > 1) {
@@ -3735,7 +3959,7 @@ function prsRender(res) {
   if (!lp.positions.length && !ve.count && !ve.hasIdentity && !ve.current && !ve.history.length && !anyOther) {
     html += '<div class="note w" style="margin-top:12px">该地址没有右螺旋参与记录</div>';
   }
-  html += '<div style="font-size:12px;color:var(--dm);margin-top:8px">数据时间 ' + new Date(res.ts).toLocaleTimeString('zh-CN', { hour12: false }) + '（本机缓存，超 5 分钟自动刷新）</div>';
+  html += '<div style="font-size:12px;color:var(--dm);margin-top:8px">数据时间 ' + new Date(res.ts).toLocaleTimeString('zh-CN', { hour12: false }) + '（本机缓存，再次查询时刷新）</div>';
   out.innerHTML = html;
 }
 
