@@ -485,7 +485,7 @@ body.mobile-view .mk-tax{font-size:9.5px}
         <div class="kv"><span class="k" style="color:#00A896;font-weight:600">算力剩余</span><span class="v" id="outLife" style="color:#00A896">—</span></div>
       </div>
 
-      <div id="reBox" style="display:none;background:#FFFFFF;border:1px solid #6D4AFF66;border-radius:12px;padding:14px 16px;margin-bottom:14px">
+      <div id="reBox" style="display:none;background:var(--card);border:1px solid #6D4AFF66;border-radius:12px;padding:14px 16px;margin-bottom:14px">
         <div class="kv"><span class="k"><span style="color:#D32F2F">复投</span>后第 <b id="reLblN">30</b> 天算力</span><span class="v cy" id="rePowerN">—</span></div>
         <div class="kv"><span class="k"><span style="color:#D32F2F">复投</span>注资累计（净 DAI）</span><span class="v" id="reInjected">—</span></div>
         <div class="kv"><span class="k"><b>到期卖出所得（现金 DAI）</b></span><span class="v gd big" style="font-size:23px" id="reCash">—</span></div>
@@ -3414,7 +3414,8 @@ function renderRightSpiral() {
     const poolDaily = price > 0 ? effLp * rateA / price : 0;
     const fee24 = Number(pmx.fees24hUsd) || 0;
     const vol24 = Number(pmx.volume24hUsd) || 0;
-    const daoApr = rateA * 365 * 100;
+    const rateApr = rateA * 365 * 100;                                        // 按每日奖励率×365 的理论年化
+    const officialApr = (pmx.apr != null ? Number(pmx.apr) * 100 : null);     // 官方 /pools apr（排放年化报酬率）
     const feeApr = tvl > 0 ? fee24 * 365 / tvl * 100 : 0;
     const st = (Number(x.status) === 1 || wbps > 0) ? '生效中' : '待处理';
     totalExec += exec7; totalTvl += tvl; totalDaily += poolDaily;
@@ -3426,12 +3427,12 @@ function renderRightSpiral() {
       '<td class="num">' + fmt(exec7, 1) + '</td>' +
       '<td class="num">' + fmt(tvl, 0) + '</td>' +
       '<td class="num">' + fmt(vol24, 0) + '</td>' +
-      '<td class="num">' + (daoApr > 0 ? rsPct(daoApr) : '—') + '</td>' +
+      '<td class="num">' + (officialApr != null ? rsPct(officialApr) : (rateApr > 0 ? rsPct(rateApr) : '—')) + '</td>' +
       '<td class="num">' + (feeApr > 0 ? rsPct(feeApr) : '—') + '</td></tr>';
   });
-  $('rsGaugeTable').innerHTML = '<div class="tablewrap"><table style="min-width:1120px"><tr><th style="white-space:nowrap">池子</th><th style="white-space:nowrap">状态</th><th class="num">Gauge 权重</th><th class="num">本纪元票数 (ve)</th><th class="num">日发（按日率×有效LP）</th><th class="num">已执行 7 天 (AiLGNS)</th><th class="num">TVL (DAI)</th><th class="num">24h 成交量</th><th class="num">DAO 年化</th><th class="num">手续费年化</th></tr>' + rows +
+  $('rsGaugeTable').innerHTML = '<div class="tablewrap"><table style="min-width:1120px"><tr><th style="white-space:nowrap">池子</th><th style="white-space:nowrap">状态</th><th class="num">Gauge 权重</th><th class="num">本纪元票数 (ve)</th><th class="num">日发（按日率×有效LP）</th><th class="num">已执行 7 天 (AiLGNS)</th><th class="num">TVL (DAI)</th><th class="num">24h 成交量</th><th class="num">官方年化 APR</th><th class="num">手续费年化</th></tr>' + rows +
     '<tr><td style="white-space:nowrap"><b>合计</b></td><td></td><td class="num"><b>100%</b></td><td class="num"><b>' + fmt(totalVotes, 2) + '</b></td><td class="num"><b>' + fmt(totalDaily, 2) + '</b></td><td class="num"><b>' + fmt(totalExec, 1) + '</b></td><td class="num"><b>' + fmt(totalTvl, 0) + '</b></td><td></td><td></td><td></td></tr></table></div>' +
-    '<div style="font-size:13px;color:var(--dm);margin-top:8px">日发 = 有效 LP 价值 × 每日奖励率 ÷ 币价（官方 liquidity/airdrop）；DAO 年化 = 每日奖励率 × 365；手续费年化 = 24h 手续费 × 365 ÷ 池 TVL；「已执行 7 天」是最近 7 天实际发放（含此前不同日率），仅供参考。</div>';
+    '<div style="font-size:13px;color:var(--dm);margin-top:8px">日发 = 有效 LP 价值 × 每日奖励率 ÷ 币价（官方 liquidity/airdrop）；官方年化 APR = 官方 /pools apr 字段（排放年化报酬率）；日率×365 是理论年化（当前 LGNS 182.5% / gLGNS 189.8%，与官方 165.3% / 184.9% 不同，年化以官方 apr 为准）；手续费年化 = 24h 手续费 × 365 ÷ 池 TVL；「已执行 7 天」是最近 7 天实际发放（含此前不同日率），仅供参考。</div>';
   const sel = $('rsPool');
   if (sel) {
     const cur = sel.value;
@@ -3474,7 +3475,9 @@ function rsCalcLP() {
   const feeYearDai = (Number(pm.fees24hUsd) || 0) * 365 * share;
   const feeYearTok = price > 0 ? feeYearDai / price : 0;
   const totalTok = yearTok + feeYearTok;
-  const apr = myUsd > 0 ? ((yearTok + feeYearTok) * price) / myUsd * 100 : 0; // 年化（按 LP 本金价值）
+  const aprRate = myUsd > 0 ? ((yearTok + feeYearTok) * price) / myUsd * 100 : 0; // 按日率×365 理论年化
+  const aprOff = poolApr != null ? poolApr * 100 : null;                         // 官方 apr（排放年化报酬率）
+  const offYearTok = (myUsd > 0 && poolApr != null) ? (myUsd * poolApr / price) : null; // 官方 apr 口径年收益（枚）
   out.innerHTML =
     '<div class="kv"><span class="k">配比（1 AiLGNS 搭配）</span><span class="v">' + (ratio > 0 ? fmt(ratio, ratio >= 100 ? 2 : 4) + ' ' + qSym : '—') + '</span></div>' +
     '<div class="kv"><span class="k">需要搭配的 ' + qSym + '</span><span class="v pp">' + (ratio > 0 ? fmt(needQ, 4) + ' ' + qSym : '—') + '</span></div>' +
@@ -3485,11 +3488,13 @@ function rsCalcLP() {
     '<div class="kv"><span class="k">每日奖励率</span><span class="v">' + (rate * 100).toFixed(2) + '% / 天</span></div>' +
     '<div class="kv"><span class="k">池日发</span><span class="v">' + fmt(poolDaily, 2) + ' 枚 / 天</span></div>' +
     '<div class="kv" style="background:rgba(109,74,255,.07);border-radius:10px;padding:10px 12px;margin:6px 0"><span class="k" style="font-size:16px;color:#4B2FBF;font-weight:700">你设置 ' + fmt(amount, 0) + ' AiLGNS + ' + fmt(needQ, 2) + ' ' + qSym + ' → 每天收益</span><span class="v pp" style="font-size:26px;font-weight:800">' + fmt(dailyTok, 4) + ' 枚 AiLGNS</span></div>' +
-    '<div class="kv"><span class="k">年化收益</span><span class="v pp">' + fmt(yearTok, 2) + ' 枚 AiLGNS ≈ ' + fmt(yearTok * price, 0) + ' DAI</span></div>' +
-    '<div class="kv"><span class="k">年化</span><span class="v gd" style="font-size:20px;font-weight:800">' + apr.toFixed(1) + '%</span></div>' +
+    '<div class="kv"><span class="k">官方年化 APR（/pools apr）</span><span class="v gd" style="font-size:20px;font-weight:800">' + (aprOff != null ? aprOff.toFixed(1) + '%' : '—') + '</span></div>' +
+    '<div class="kv"><span class="k">官方口径年收益</span><span class="v">' + (offYearTok != null ? fmt(offYearTok, 2) + ' 枚 AiLGNS ≈ ' + fmt(offYearTok * price, 0) + ' DAI' : '—') + '</span></div>' +
+    '<div class="kv"><span class="k">按日率×365 理论年化</span><span class="v">' + aprRate.toFixed(1) + '%</span></div>' +
+    '<div class="kv"><span class="k">按日率×365 年收益</span><span class="v">' + fmt(yearTok, 2) + ' 枚 AiLGNS ≈ ' + fmt(yearTok * price, 0) + ' DAI</span></div>' +
     '<div class="kv"><span class="k">交易手续费</span><span class="v">' + fmt(feeYearDai, 0) + ' DAI / 年 ≈ ' + fmt(feeYearTok, 2) + ' 枚 AiLGNS</span></div>' +
     '<div class="kv"><span class="k">参考</span><span class="v" style="font-size:14px">官方池 APR ' + (poolApr != null ? (poolApr * 100).toFixed(1) + '%' : '—') + ' · Gauge 权重 ' + weight.toFixed(2) + '%</span></div>' +
-    '<div style="font-size:13px;color:var(--dm);margin-top:8px">算法：每天 = 有效 LP 价值 × 每日奖励率 ÷ 币价（DAI/AiLGNS，官方 <b>liquidity/airdrop</b> 口径）；有效 LP 价值 = 2 × 投入 AiLGNS × 币价（DAI）；年化 = 日率 × 365，按 LP 本金价值（DAI）算。<br/><b>实测对齐</b>：0xae1E gLGNS 446.23 DAI → 0.0025207 枚/天（0.52%/天）；LGNS 253.22 DAI → 0.0013754 枚/天（0.50%/天）；0x844e LGNS 191,482 DAI → 1.04003 枚/天。与官方数据一致。</div>';
+    '<div style="font-size:13px;color:var(--dm);margin-top:8px">算法：每天 = 有效 LP 价值 × 每日奖励率 ÷ 币价（DAI/AiLGNS，官方 <b>liquidity/airdrop</b> 口径）；有效 LP 价值 = 2 × 投入 AiLGNS × 币价（DAI）；日发按该口径与官方 airdrop latestDay.amount 一致。<b>年化口径：</b>官方页面同时显示「每日奖励率（0.50%/0.52%）」与「排放年化报酬率（/pools apr，当前 165.28%/184.87%）」，两者不同；本页「官方年化 APR」取官方 apr，日率×365 仅作理论参考。<br/><b>实测对齐</b>：0xae1E 当天 gLGNS 448.67 DAI → 0.0025207 枚/天（0.52%/天）；LGNS 254.60 DAI → 0.0013754 枚/天（0.50%/天），与官方 liquidity/airdrop latestDay.amount 一致。</div>';
 }
 
 function rsCalcVe() {
