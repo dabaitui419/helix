@@ -1401,7 +1401,7 @@ document.querySelectorAll('.tab').forEach(t => {
     t.classList.add('on');
     $(t.dataset.p).classList.add('on');
     if (t.dataset.p === 'p2') renderEmission();
-    if (t.dataset.p === 'p3') calcLevel();
+    if (t.dataset.p === 'p3' && typeof calcLevel === 'function') setTimeout(calcLevel, 0);
     if (t.dataset.p === 'p4') calcRoi();
     if (t.dataset.p === 'p5') p5Refresh();
     if (t.dataset.p === 'p6' && $('r6Addr') && $('r6Addr').value.trim()) queryRight();
@@ -2977,9 +2977,42 @@ async function p3OwnDai(addr) {
     return val;
   } catch (e) { return null; }
 }
+// 铁律（2026-12-26 续）：DAI 业绩要按 0.2795%/天 衰减、每天随 currentDay 更新；只显示买入 DAI，不显示 Power/×2.5。
+// 读官方 /power 记录：按每条 active 记录的 activeFromDay 衰减到当天 → 本号今日业绩（DAI）。
+// 官方已评估节点可直接用 level.selfPower（官方每天更新，与这里同率）；未评估的新节点用本函数算，日切后自动变成前一天值。
+const P3_DECAY = 0.997205;
+const P3_PW = {}, P3_PW_T = {};
+async function p3PowerDecay(addr) {
+  const a = String(addr).toLowerCase();
+  if (P3_PW[a] && Date.now() - (P3_PW_T[a] || 0) < P3_TTL_API) return P3_PW[a];
+  let pw = null;
+  try { pw = await fetchJson(API + 'power/' + a, 7000); } catch (e) { pw = null; }
+  if (!pw || !pw.summary) return null;
+  const day = Number(pw.day != null ? pw.day : 0);
+  let principal = 0, decayed = 0, pending = 0, oldestDay = null, activeCount = 0;
+  (pw.records || []).forEach(function (r) {
+    if (r.method === 'PowerDaiReleased' && r.status === 'active' && r.power != null) {
+      const p = Number(r.power) / 2.5;                 // power ÷ 2.5 = 买入 DAI 本金
+      if (!isFinite(p) || p <= 0) return;
+      const af = r.activeFromDay != null ? Number(r.activeFromDay) : day;
+      const age = Math.max(0, day - af);
+      principal += p;
+      decayed += p * Math.pow(P3_DECAY, age);
+      activeCount++;
+      if (oldestDay == null || af < oldestDay) oldestDay = af;
+    }
+  });
+  if (!activeCount && pw.summary.activePower != null && Number(pw.summary.activePower) > 0) {
+    principal = Number(pw.summary.activePower) / 2.5; decayed = principal;   // 记录缺失兜底：按今天计
+  }
+  if (pw.summary.pendingPower != null) pending = Number(pw.summary.pendingPower) / 2.5;
+  const out = { day: day, principal: principal, decayed: decayed, pending: pending, oldestDay: oldestDay };
+  P3_PW[a] = out; P3_PW_T[a] = Date.now();
+  return out;
+}
 // 官方三区数值 → 直推线匹配：① 精确（线业绩==区业绩）② 区间（线业绩 ≤ 区业绩 ≤ 本号+团队累计存入 DAI）③ 兜底
 function p3MatchLines(zones, lines) {
-  const val = function (l) { return l.lineScore != null ? l.lineScore : (l.upper != null ? l.upper : (l.own || 0)); };
+  const val = function (l) { return l.calcDecayed != null ? l.calcDecayed : (l.upper != null ? l.upper : (l.ownDai != null ? l.ownDai : 0)); };
   if (!zones.length || !lines.length) {
     return lines.slice().sort(function (a, b) { return val(b) - val(a); }).slice(0, 3).map(function (l) { return { line: l, exact: false, z: null }; });
   }
@@ -3055,53 +3088,58 @@ async function p3FetchNodeDo(addr, force) {
       lines = lines.concat(extra);
     } else bsOk = false;
   }
-  let picks = [];
-  if (!zones.length && directKnown != null && directKnown < 3 && lines.length) {
-    // 直推 < 3 条：官方三区被置 0；按「本号 + 团队 累计存入 DAI」显示各线
-    await Promise.all(lines.map(async function (l) {
+  // 当前节点 /power → 本号今日衰减后业绩、累计买入 DAI、待生效 DAI、currentDay（日切后重算 = 每天更新）
+  const selfPw = await p3PowerDecay(a);
+  const curDay = (selfPw && selfPw.day) || (lv && lv.currentDay) || 90;
+  // 所有直推线补 community（团队人数 / teamActivePower）与 /power（activeFromDay → 当日衰减后业绩）
+  // DAI 金额 = 累计买入 DAI 按 0.2795%/天 衰减到当天；每天随 currentDay 更新。买入本金仅作明细/顶部括号参考。
+  await Promise.all(lines.map(async function (l) {
+    try {
       const c = await p3Api('community', l.addr);
       if (c) { l.teamPower = c.teamActivePower != null ? Number(c.teamActivePower) : null; l.team = c.team != null ? c.team : null; }
-      if (l.ownDai == null) l.ownDai = (l.selfPower == null || l.selfPower > 0) ? await p3OwnDai(l.addr) : 0;
-      l.upper = (l.ownDai != null ? Number(l.ownDai) : 0) + (l.teamPower != null ? l.teamPower / 2.5 : 0);
-    }));
-    lines.sort(function (x, y) { return (y.upper || 0) - (x.upper || 0); });
-    picks = lines.slice(0, 3).map(function (l) { return { line: l, exact: false, z: null }; });
-  } else {
-    // 只给「可能落在区间里」的候选线补 community（算 upper）与 ownDai —— 通常 0~3 条
-    const exactOf = function (z) { return lines.some(function (l) { return l.lineScore != null && Math.abs(l.lineScore - z) < 0.02; }); };
-    const needComm = [];
-    zones.slice(0, 3).forEach(function (z) {
-      if (exactOf(z)) return;
-      lines.forEach(function (l) { if (l.lineScore != null && l.lineScore <= z + 1 && needComm.indexOf(l) < 0) needComm.push(l); });
+    } catch (e) {}
+    const pd = await p3PowerDecay(l.addr);
+    const rawOwn = (l.ownDai != null ? Number(l.ownDai) : (pd ? pd.principal : 0));   // 本号累计买入 DAI（本金）
+    l.ownBuyDai = rawOwn;
+    // 已评估节点用官方 selfPower（官方每日衰减）；未评估的新节点用 /power activeFromDay 按同率算
+    l.ownDai = (l.selfPower != null ? Number(l.selfPower) : (pd ? pd.decayed : rawOwn));
+    l.oldestDay = (pd && pd.oldestDay != null) ? pd.oldestDay : null;
+    l.pendingDai = pd ? pd.pending : 0;
+    const teamBuy = (l.teamPower != null ? l.teamPower / 2.5 : 0);
+    l.teamBuyDai = teamBuy;
+    l.upper = rawOwn + teamBuy;             // 本线累计买入 DAI（本金；用于官方三区区间匹配）
+    const age = (l.oldestDay != null) ? Math.max(0, curDay - l.oldestDay) : 0;
+    l.calcDecayed = l.ownDai + teamBuy * Math.pow(P3_DECAY, age);   // 当日衰减后业绩（未评估/无官方区时用）
+  }));
+  // 官方三区正数先匹配；不足 3 条时用剩余直推线补齐（第三条线不再消失）
+  let picks = p3MatchLines(zones, lines);
+  if (picks.length < 3) {
+    const used = picks.map(function (p) { return p.line; });
+    const rem = lines.filter(function (l) { return used.indexOf(l) < 0; });
+    rem.sort(function (x, y) {
+      const xv = x.calcDecayed != null ? x.calcDecayed : (x.upper != null ? x.upper : 0);
+      const yv = y.calcDecayed != null ? y.calcDecayed : (y.upper != null ? y.upper : 0);
+      return yv - xv;
     });
-    if (needComm.length) {
-      await Promise.all(needComm.map(async function (l) {
-        const c = await p3Api('community', l.addr);
-        if (c) { l.teamPower = c.teamActivePower != null ? Number(c.teamActivePower) : null; l.team = c.team != null ? c.team : null; }
-        if (l.ownDai == null) l.ownDai = (l.selfPower == null || l.selfPower > 0) ? await p3OwnDai(l.addr) : 0;
-        l.upper = (l.ownDai != null ? Number(l.ownDai) : 0) + (l.teamPower != null ? l.teamPower / 2.5 : 0);
-      }));
-    }
-    picks = p3MatchLines(zones, lines);
-    // 给被选中的线补本号 DAI（链上补齐的线才需要）
-    await Promise.all(picks.map(async function (p) {
-      const l = p.line;
-      if (l.ownDai == null) l.ownDai = (l.selfPower == null || l.selfPower > 0) ? await p3OwnDai(l.addr) : 0;
-    }));
+    rem.slice(0, 3 - picks.length).forEach(function (l) { picks.push({ line: l, exact: false, z: null }); });
   }
-  lines.sort(function (x, y) {
-    const xv = x.lineScore != null ? x.lineScore : (x.upper != null ? x.upper : (x.own || 0));
-    const yv = y.lineScore != null ? y.lineScore : (y.upper != null ? y.upper : (y.own || 0));
-    return yv - xv;
-  });
+  // 今日业绩（衰减后）：官方已评估区用官方 zone；官方未评估/无区的线用 calcDecayed
+  picks.forEach(function (p) { if (p.z != null) p.line.finalDai = p.z; });
+  lines.forEach(function (l) { if (l.finalDai == null) l.finalDai = (l.calcDecayed != null ? l.calcDecayed : 0); });
+  const teamToday = lines.reduce(function (s, l) { return s + (Number(l.finalDai) || 0); }, 0);
+  const teamBuyDai = (cm && cm.teamActivePower != null) ? Number(cm.teamActivePower) / 2.5 : null;
+  const selfDecayed = selfPw ? selfPw.decayed : null;
+  const selfBuy = selfPw ? selfPw.principal : null;
+  const selfPendingDai = selfPw ? selfPw.pending : 0;
+  lines.sort(function (x, y) { return (Number(y.finalDai) || 0) - (Number(x.finalDai) || 0); });
   const picked = {}; picks.forEach(function (p) { picked[p.line.addr] = 1; });
   const restLines = lines.filter(function (l) { return !picked[l.addr]; });
   const res = {
-    addr: addr, lv: lv, cm: cm, lines: lines, picks: picks, restLines: restLines, price: price, ts: Date.now(),
+    addr: addr, lv: lv, cm: cm, lines: lines, picks: picks, restLines: restLines, price: price, selfDai: selfDecayed, selfBuy: selfBuy, selfPendingDai: selfPendingDai, teamToday: teamToday, teamBuy: teamBuyDai, day: curDay, ts: Date.now(),
     warn: (!cm ? '社区接口失败' : (!lv ? '等级接口失败' : (!bsOk ? '链上直推查询失败（只用官方前 20 条）' : '')))
   };
   P3_CACHE[a] = res;
-  p3LsSet('node:' + a, res);
+  p3LsSet('node4:' + a, res);
   return res;
 }
 
@@ -3116,19 +3154,14 @@ function p3Render() {
   let picks = d.picks;
   if (!picks) picks = p3MatchLines(zones, lines);
   const topLines = picks.map(function (p) { return p.line; });
+  // 球上数字 = 该直推线「今日业绩·衰减后」DAI（官方已评估区用官方 zone；未评估新线按 activeFromDay 同率衰减）
   const ballVal = function (p) {
-    if (p.z != null) return p.z;
     const l = p.line;
-    const under = l.directCount != null && l.directCount < 3;
-    if (under && l.upper != null) return l.upper;
-    return l.lineScore != null ? l.lineScore : (l.upper != null ? l.upper : (l.own || 0));
+    if (l.finalDai != null) return l.finalDai;
+    if (l.calcDecayed != null) return l.calcDecayed;
+    return 0;
   };
-  const ballLabel = function (p) {
-    if (p.z != null && hasZones) return 'DAI（官方区业绩）';
-    const l = p.line;
-    if (l.directCount != null && l.directCount < 3 && l.upper != null) return 'DAI 累计存入（估）';
-    return 'DAI 线业绩（估）';
-  };
+  const ballLabel = function () { return 'DAI（今日业绩·衰减后）'; };
   const ballVals = picks.map(ballVal);
   const restLines = d.restLines || lines.filter(function (l) { return topLines.indexOf(l) < 0; });
   const sizeList = [272, 240, 208];
@@ -3143,10 +3176,17 @@ function p3Render() {
   }
   html += (d.ts ? '<span style="font-size:12px;color:var(--dm);margin-left:auto">数据：' + new Date(d.ts).toLocaleTimeString('zh-CN', { hour12: false }) + (Date.now() - d.ts > P3_REF_AGE ? '（后台刷新中…）' : '') + '</span>' : '');
   html += '</div>';
+  const selfDaiVal = (d.selfDai != null ? Number(d.selfDai) : null);
+  const selfDaiTxt = selfDaiVal != null ? fmt(selfDaiVal, Math.abs(selfDaiVal - Math.round(selfDaiVal)) < 0.005 ? 0 : 2) : '—';
+  const selfBuyVal = (d.selfBuy != null ? Number(d.selfBuy) : null);
+  const selfPendingVal = (d.selfPendingDai != null ? Number(d.selfPendingDai) : 0);
+  const teamBuyDai = (d.teamBuy != null ? Number(d.teamBuy) : ((cm && cm.teamActivePower != null) ? Number(cm.teamActivePower) / 2.5 : null));
+  const teamToday = (d.teamToday != null ? Number(d.teamToday) : null);
   html += '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:15.5px">' +
+    '<span>本号：<b class="cy">' + selfDaiTxt + ' DAI</b>（今日业绩·衰减后' + (selfBuyVal != null ? '；买入 ' + fmt(selfBuyVal, Math.abs(selfBuyVal - Math.round(selfBuyVal)) < 0.005 ? 0 : 2) + ' DAI' : '') + '）' + (selfPendingVal > 0 ? '，另有 <b>' + fmt(selfPendingVal, 2) + ' DAI</b> 待生效' : '') + '</span>' +
     '<span>直推线：<b class="pp">' + directCount + '</b> 条</span>' +
     '<span>团队人数：<b>' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + '</b></span>' +
-    '<span>团队算力：<b class="cy">' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' Power（≈ ' + fmt(Number(cm.teamActivePower) / 2.5, 0) + ' DAI 业绩）' : '—') + '</b></span>' +
+    '<span>团队今日业绩：<b class="cy">' + (teamToday != null ? fmt(teamToday, 0) : '—') + ' DAI</b>' + (teamBuyDai != null ? '（衰减后；买入 ' + fmt(teamBuyDai, 0) + ' DAI）' : '') + '</span>' +
     '<span>P 等级：<b class="gd">' + (lv && lv.level != null ? 'P' + lv.level : '未评估') + '</b></span>' +
     (lv && lv.veUsd ? '<span>ve 锁仓：<b>' + fmt(Number(lv.veUsd), 0) + ' DAI</b> ≈ <b>' + (p3Price > 0 ? fmt(Number(lv.veUsd) / p3Price, 1) : '—') + ' 枚 AiLGNS</b></span>' : '') +
     '</div>';
@@ -3168,39 +3208,42 @@ function p3Render() {
         '</div>';
     });
     html += '</div>';
-    html += '<div style="font-size:13.5px;color:var(--mt);margin-bottom:8px">前 3 大区合计：<b>' + fmt(ballVals.reduce(function (s, v) { return s + (Number(v) || 0); }, 0), 0) + ' DAI</b>' + (hasZones ? '（官方 level 三区）' : '') + '</div>';
-    const approx = picks.some(function (p) { return !p.exact; });
+    const sumToday = ballVals.reduce(function (s, v) { return s + (Number(v) || 0); }, 0);
+    const sumBuy = picks.reduce(function (s, p) { return s + (p.line.upper != null ? Number(p.line.upper) : 0); }, 0);
+    html += '<div style="font-size:13.5px;color:var(--mt);margin-bottom:8px">前 3 大区合计：<b>' + fmt(sumToday, 0) + ' DAI</b>（今日业绩·衰减后；对应买入 ' + fmt(sumBuy, 0) + ' DAI，不含本号）</div>';
     html += '<div style="font-size:12.5px;color:var(--dm);margin-bottom:10px">' +
-      (hasZones ? ('尾号对应的直推线（用<b>线业绩</b>与官方三区数值匹配' + (approx ? '，标「近似」的是按区间匹配的' : '，全部精确匹配') + '）：') : '该地址直推不足 3 条或三区为 0，没有官方区业绩；按累计存入 DAI 列出主要直推线：') +
+      (hasZones ? '直推线按官方三区顺序排列（官方评估只用于分区排序）：' : '官方三区暂无有效分区（直推不足 3 条或未评估等），按今日业绩从高到低显示直推线：') +
       picks.map(function (p, i) {
         const l = p.line;
-        let v = '';
-        if (p.z != null) v = '线业绩 ' + fmt(l.lineScore != null ? l.lineScore : 0, 0) + ' DAI';
-        else if (l.directCount != null && l.directCount < 3 && l.upper != null) v = '累计存入 ≈ ' + fmt(l.upper, 0) + ' DAI';
-        else v = '线业绩 ' + fmt(l.lineScore != null ? l.lineScore : 0, 0) + ' DAI';
-        return '第 ' + (i + 1) + ' 条 ' + p3Short(l.addr) + '（' + (p.exact ? '精确' : (hasZones ? '近似' : '估')) + '，' + v + '）';
+        const od = l.ownDai != null ? Number(l.ownDai) : 0;
+        const buy = l.upper != null ? Number(l.upper) : 0;
+        const today = ballVals[i] || 0;
+        const tv = Math.max(0, today - od);
+        return '第 ' + (i + 1) + ' 条 ' + p3Short(l.addr) + '（买入 ' + fmt(buy, 0) + ' DAI → 今日业绩 <b>' + fmt(today, 0) + '</b> DAI = 本号 ' + fmt(od, 0) + ' + 团队 ' + fmt(tv, 0) + '）';
       }).join(' · ') + '</div>';
     if (restLines.length) {
       html += '<details style="margin-bottom:6px"><summary style="cursor:pointer;font-size:13.5px;color:var(--mt)">其余 ' + restLines.length + ' 条直推线（点开看，也可以点击进入）</summary><div style="margin-top:6px">' +
         restLines.map(function (l, i) {
-          const vv = l.lineScore != null ? l.lineScore : (l.upper != null ? l.upper : l.own);
+          const vv = l.finalDai != null ? l.finalDai : (l.calcDecayed != null ? l.calcDecayed : 0);
+          const vvLbl = 'DAI 今日业绩（衰减后）';
           return '<span class="p3line" data-addr="' + l.addr + '" style="display:inline-block;cursor:pointer;margin:3px 10px 3px 0;font-size:13px;color:var(--dm)">' +
-            (i + 1) + '. ' + p3Short(l.addr) + '（<b style="color:' + (vv > 0 ? 'var(--cy)' : 'var(--dm)') + '">' + fmt(vv, 0) + '</b> ' + (l.lineScore != null ? 'DAI 线业绩' : (l.upper != null ? 'DAI 累计存入' : 'Power')) + '）</span>';
+            (i + 1) + '. ' + p3Short(l.addr) + '（<b style="color:' + (vv > 0 ? 'var(--cy)' : 'var(--dm)') + '">' + fmt(vv, 0) + '</b> ' + vvLbl + '）</span>';
         }).join('') + '</div></details>';
     }
   } else {
     html += '<div class="note w" style="margin:0 0 12px">这个地址下面没有直推线（没有下级）——可以点「⬅ 退一级」回去。</div>';
   }
   html += '<div style="font-size:12.5px;color:var(--dm);margin-top:10px">' +
-    '说明：<b>本号</b> = 该尾号地址累计存入 <b>DAI 业绩</b>（= 官方个人算力 activePower ÷ 2.5，1 DAI → 2.5 算力）；<b>球上数字</b> = 官方 level 接口的「前三大区业绩」（= 该区所有成员的 selfPower 之和；selfPower = 本金按 0.2795%/天衰减后的 DAI 业绩）；<b>线业绩</b> = 本人 selfPower + 其三个子区 selfPower 之和（= 该区成员的 selfPower 合计）。匹配三区：先比「线业绩 == 区业绩」；对不上时用区间（线业绩 ≤ 区业绩 ≤ 该线累计存入 DAI 上限）；仍对不上才近似取线业绩最高的线（官方在「直推 < 3 条」时会把 zones 置 0，线业绩会低估，靠区间兜底）。其余直推线括号里的数字 = 线业绩（DAI）。' +
-    '点球或下面的线可以<b>进一级</b>查看那个地址的三区，顶部有「⬅ 退一级」。查过的地址/点过的线都缓存在本机，再查秒开（数据超过 5 分钟会自动后台刷新）。</div>';
+    '说明（铁律）：<b>本页所有 DAI 金额 = 买入 DAI 按 0.2795%/天 衰减到当天的「今日业绩」，每天随 currentDay 自动更新；只显示 DAI，不显示 Power、不显示 ×2.5 的倍数。</b>算法：本金 × 0.997205^(currentDay − activeFromDay)；官方已评估地址用官方 selfPower（同样每日衰减），未评估的新地址用官方 /power 的 activeFromDay 按同率计算。' +
+    '<b>本号</b> = 当前地址今日业绩（顶部括号里是累计买入本金）；球里的「本号」= 该直推线地址今日业绩。<b>球上数字</b> = 该直推线今日业绩 = 本号 + 团队；已评估的线直接用官方区业绩（官方衰减值），官方未评估的线用同率计算并补齐（第三条线不再消失）。<b>前 3 大区合计</b> = 显示的前 3 条线今日业绩之和（不含本号）；明细里给出「买入 DAI → 今日业绩」。' +
+    '大区排序仍按官方三区（selfPower 只用于排序/匹配，不作为额外金额）；其余直推线在下方折叠列表，同样显示今日业绩。点球或下面的线可以<b>进一级</b>，顶部「⬅ 退一级」。查过的地址/线缓存在本机，超过 5 分钟后台刷新；第二天打开/刷新会按新的 currentDay 重新衰减。</div>';
   resEl.innerHTML = html;
   resEl.querySelectorAll('.p3ball, .p3line').forEach(function (el) {
     el.addEventListener('click', function () { p3Enter(el.dataset.addr); });
   });
   const back = $('p3Back');
   if (back) back.onclick = function () { P3_STACK.pop(); p3Render(); };
-  renderTeamReport(top.addr, lv, cm);
+  renderTeamReport(top.addr, lv, cm, d);
 }
 // 后台静默刷新（不阻塞界面）
 function p3Refresh(addr) {
@@ -3222,7 +3265,7 @@ function p3Prefetch() {
     (async function () {
       for (const x of list) {
         if (P3_CACHE[x]) continue;
-        if (p3LsGet('node:' + x, P3_TTL_NODE)) continue;
+        if (p3LsGet('node4:' + x, P3_TTL_NODE)) continue;
         try { await p3FetchNode(x); } catch (e) {}
         await new Promise(function (r) { setTimeout(r, 250); });
       }
@@ -3232,7 +3275,7 @@ function p3Prefetch() {
 async function p3Enter(addr) {
   const resEl = $('p3Res');
   const a = String(addr).toLowerCase();
-  const cached = P3_CACHE[a] || p3LsGet('node:' + a, P3_TTL_NODE);
+  const cached = P3_CACHE[a] || p3LsGet('node4:' + a, P3_TTL_NODE);
   if (cached) {
     P3_CACHE[a] = cached;
     P3_STACK.push({ addr: addr, data: cached });
@@ -3256,7 +3299,7 @@ async function p3QueryZones() {
   const addr = (addrEl && addrEl.value || '').trim();
   if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) { resEl.innerHTML = '<span class="rd">地址格式不对（0x + 40 位十六进制）</span>'; return; }
   const a = addr.toLowerCase();
-  const cached = P3_CACHE[a] || p3LsGet('node:' + a, P3_TTL_NODE);
+  const cached = P3_CACHE[a] || p3LsGet('node4:' + a, P3_TTL_NODE);
   if (cached) {
     P3_CACHE[a] = cached;
     P3_STACK = [{ addr: addr, data: cached }];
@@ -3283,12 +3326,12 @@ function p3Warm() {
   setTimeout(async function () {
     for (const a0 of hot) {
       const a = a0.toLowerCase();
-      if (P3_CACHE[a] || p3LsGet('node:' + a, P3_TTL_NODE)) continue;
+      if (P3_CACHE[a] || p3LsGet('node4:' + a, P3_TTL_NODE)) continue;
       try {
         const d = await p3FetchNode(a);
         for (const p of (d.picks || [])) {
           const x = p.line.addr.toLowerCase();
-          if (!P3_CACHE[x] && !p3LsGet('node:' + x, P3_TTL_NODE)) { try { await p3FetchNode(x); } catch (e) {} }
+          if (!P3_CACHE[x] && !p3LsGet('node4:' + x, P3_TTL_NODE)) { try { await p3FetchNode(x); } catch (e) {} }
         }
       } catch (e) {}
       await new Promise(function (r) { setTimeout(r, 300); });
@@ -3662,13 +3705,13 @@ function tdComp(W, directs) {
   TD_CACHE.W = W; TD_CACHE.comp = { res: res, first: first };
   return TD_CACHE.comp;
 }
-function renderTeamReport(addr, lv, cm) {
+function renderTeamReport(addr, lv, cm, extra) {
   const wrap = $('p3Rep'), st = $('p3RepStatus');
   if (!wrap || !st) return;
   const W = String(addr || '').toLowerCase();
   if (!/^0x[0-9a-f]{40}$/.test(W)) { st.style.display = ''; st.innerHTML = '输入地址查询后显示团队战报。'; wrap.style.display = 'none'; return; }
   if (TEAM_ERR) { st.style.display = ''; st.innerHTML = '团队战报数据加载失败（' + tdEsc(TEAM_ERR) + '）。请确认 <b>teamdata.js</b>（或 teamdata.json）和 index.html 在同一目录；本地打开需有 teamdata.js，GitHub Pages 上请把 teamdata.js 一起上传。'; wrap.style.display = 'none'; return; }
-  if (!TEAM_DATA) { st.style.display = ''; st.innerHTML = '正在加载团队战报数据…'; loadTeamData().then(function () { renderTeamReport(addr, lv, cm); }); return; }
+  if (!TEAM_DATA) { st.style.display = ''; st.innerHTML = '正在加载团队战报数据…'; loadTeamData().then(function () { renderTeamReport(addr, lv, cm, extra); }); return; }
   const T = TEAM_DATA;
   const directs = new Set();
   (cm && cm.directs ? cm.directs : []).forEach(function (x) { directs.add(String(x.address).toLowerCase()); });
@@ -3685,9 +3728,11 @@ function renderTeamReport(addr, lv, cm) {
     const on = x.d === sel;
     return '<button class="chip" data-td="' + x.d + '" style="' + (on ? 'background:#6D4AFF;color:#fff;border-color:#6D4AFF;' : '') + '">' + x.mmdd + ' ' + x.cn.replace(/^\d+月\d+日/, '') + '</button>';
   }).join('');
-  $('p3RepDays').querySelectorAll('[data-td]').forEach(function (b) { b.onclick = function () { TEAM_SEL = +b.dataset.td; renderTeamReport(addr, lv, cm); }; });
+  $('p3RepDays').querySelectorAll('[data-td]').forEach(function (b) { b.onclick = function () { TEAM_SEL = +b.dataset.td; renderTeamReport(addr, lv, cm, extra); }; });
 
   const zonesSum = (lv && lv.zones ? lv.zones.reduce(function (s, v) { return s + (Number(v) || 0); }, 0) : 0);
+  const teamBuyDai = (extra && extra.teamBuy != null) ? Number(extra.teamBuy) : ((cm && cm.teamActivePower != null) ? Number(cm.teamActivePower) / 2.5 : null);
+  const teamToday = (extra && extra.teamToday != null) ? Number(extra.teamToday) : null;
   const net = Number(T.net[sel] || 0);
   const share = net > 0 ? (cur.dai / net * 100) : 0;
   const tile = function (label, val, unit, sub, color) {
@@ -3697,10 +3742,10 @@ function renderTeamReport(addr, lv, cm) {
       '<div style="font-size:12px;color:var(--dm)">' + sub + '</div></div>';
   };
   $('p3RepTiles').innerHTML =
-    tile(dayMeta[sel].mmdd + ' 新增业绩', fmt(cur.dai, 2), 'DAI', '占全网当天 ' + share.toFixed(2) + '%（全网 ' + fmt(net, 0) + ' DAI）', '#6D4AFF') +
+    tile(dayMeta[sel].mmdd + ' 新增买入 DAI', fmt(cur.dai, 2), 'DAI', '占全网当天 ' + share.toFixed(2) + '%（全网 ' + fmt(net, 0) + ' DAI）', '#6D4AFF') +
     tile('存入地址', fmtInt(cur.users), '个', '共 ' + fmtInt(cur.cnt) + ' 笔 · 首次存入 ' + fmtInt(cur.firstN) + ' 个', '#0E9F8A') +
     tile('新人', fmtInt(cur.news), '人', '当天在推荐关系里加入（所有层级）', '#E53935') +
-    tile('官方三区累计', fmt(zonesSum, 0), 'DAI', '团队人数 ' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + ' · 团队算力 ' + (cm && cm.teamActivePower ? fmt(Number(cm.teamActivePower), 0) + ' Power（≈ ' + fmt(Number(cm.teamActivePower) / 2.5, 0) + ' DAI 业绩）' : '—'), '#C08A00');
+    tile('团队今日业绩（衰减后）', teamToday != null ? fmt(teamToday, 0) : '—', 'DAI', '团队人数 ' + (cm && cm.team != null ? fmtInt(cm.team) : '—') + (teamBuyDai != null ? ' · 买入 ' + fmt(teamBuyDai, 0) + ' DAI' : '') + '（不含本号）', '#C08A00');
 
   const maxD = Math.max.apply(null, days.map(function (d) { return res[d].dai; }).concat([1]));
   const bars = days.map(function (d) {
@@ -3714,7 +3759,7 @@ function renderTeamReport(addr, lv, cm) {
       '</div>';
   }).join('');
   $('p3RepChart').innerHTML = '<div style="display:flex;gap:4px;align-items:flex-end">' + bars + '</div>';
-  $('p3RepChart').querySelectorAll('[data-td]').forEach(function (b) { b.onclick = function () { TEAM_SEL = +b.dataset.td; renderTeamReport(addr, lv, cm); }; });
+  $('p3RepChart').querySelectorAll('[data-td]').forEach(function (b) { b.onclick = function () { TEAM_SEL = +b.dataset.td; renderTeamReport(addr, lv, cm, extra); }; });
   const sum7 = days.slice(-7).reduce(function (s, d) { return s + res[d].dai; }, 0);
   const sumPrev7 = days.slice(0, 7).reduce(function (s, d) { return s + res[d].dai; }, 0);
   $('p3Rep14Sum').innerHTML = '近 7 天 <b>' + fmt(sum7, 0) + '</b> DAI · 前 7 天 ' + fmt(sumPrev7, 0) + ' · 14 天合计 ' + fmt(sum7 + sumPrev7, 0) + ' DAI';
@@ -3747,14 +3792,14 @@ function renderTeamReport(addr, lv, cm) {
     '</table></div>' +
     '<div style="font-size:11.5px;color:var(--dm);margin-top:6px">只统计近 14 天内「有存入」的线；官方 API 直推线只返回前 20 条，其余线从链上推荐关系补出。线归属按链上推荐关系（bind 事件）向上回溯。</div>';
 
-  const cum = zonesSum;
+  const cum = teamToday != null ? teamToday : 0;
   let next = null; for (const m of TD_MILE) { if (cum < m) { next = m; break; } }
   $('p3RepMile').innerHTML = '<div style="background:#FFFFFF;border:1px solid #D9CBF5;border-radius:12px;padding:12px 14px">' +
     '<div style="font-size:14px;font-weight:700;margin-bottom:6px">里程碑</div>' +
-    '<div style="font-size:13px;color:var(--mt)">当前累计团队业绩（官方三区合计）：<b>' + fmt(cum, 0) + ' DAI</b>（' + (cum / 10000).toFixed(2) + ' 万）</div>' +
+    '<div style="font-size:13px;color:var(--mt)">当前团队业绩（今日·衰减后，不含本号）：<b>' + fmt(cum, 0) + ' DAI</b>（' + (cum / 10000).toFixed(2) + ' 万）</div>' +
     (next ? '<div style="font-size:13px;color:var(--mt);margin-top:4px">下一个里程碑 <b>' + fmt(next, 0) + ' DAI</b>，还差 <b>' + fmt(next - cum, 0) + ' DAI</b>（' + ((next - cum) / 10000).toFixed(2) + ' 万）</div>' : '<div style="font-size:13px;color:var(--mt);margin-top:4px">已超过 1 亿 DAI 里程碑</div>') +
     '<div style="height:8px;background:#EDE7FA;border-radius:5px;margin-top:8px;overflow:hidden"><div style="height:8px;width:' + Math.min(100, (cum / (next || cum || 1)) * 100).toFixed(1) + '%;background:linear-gradient(90deg,#6D4AFF,#A78BFA)"></div></div>' +
-    '<div style="font-size:11.5px;color:var(--dm);margin-top:6px">口径：累计 = 官方 level 三区业绩合计（当前快照）；每日新增 = 链上「存入 DAI」事件汇总（按协议日，不含本人）；首次存入 = 该地址在链上全部历史里第一次存入发生在本日；新人 = 当日链上绑定推荐关系（所有层级）。</div></div>';
+    '<div style="font-size:11.5px;color:var(--dm);margin-top:6px">口径：团队业绩 = 团队买入 DAI 按 0.2795%/天 衰减到当天的值（当前快照，不含本号；官方已评估用官方 selfPower/zone，未评估按 activeFromDay 同率算；不显示 Power、不显示 ×2.5）；每日新增 = 链上「存入 DAI」事件汇总（按协议日，不含本人，是当日买入本金）；首次存入 = 该地址在链上全部历史里第一次存入发生在本日；新人 = 当日链上绑定推荐关系（所有层级）。</div></div>';
 
   const mems = cur.members.slice().sort(function (a, b) { return b.dai - a.dai; });
   $('p3RepMemTitle').textContent = dayMeta[sel].mmdd + ' 存入成员（' + mems.length + ' 人，按存入排序）';
